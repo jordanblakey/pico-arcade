@@ -314,6 +314,6 @@ func _draw() -> void:
 		draw_rect(Rect2(floorf(p.x), floorf(p.y), sz, sz), col, true)
 
 	# Top 320x240 HUD in Silkscreen at exact native 8px bitmap size (zero fractional scaling!)
-	draw_string(SILKSCREEN_FONT, Vector2(16, 22), "SCORE %04d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_WHITE)
-	draw_string(SILKSCREEN_FONT, Vector2(130, 22), "BEST %04d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_BLUE)
+	draw_string(SILKSCREEN_FONT, Vector2(16, 22), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_WHITE)
+	draw_string(SILKSCREEN_FONT, Vector2(130, 22), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_BLUE)
 	draw_string(SILKSCREEN_FONT, Vector2(252, 22), "LEN %02d" % _snake.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_GREEN)

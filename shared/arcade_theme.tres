@@ -1,18 +1,18 @@
-[gd_resource type="Theme" load_steps=6 format=3]
+[gd_resource type="Theme" format=3 uid="uid://mdxtii02mhwt"]
 
-[ext_resource type="FontFile" path="res://shared/fonts/Silkscreen-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" uid="uid://ce4soxxkl1rm2" path="res://shared/fonts/Silkscreen-Regular.ttf" id="1_font"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
 content_margin_left = 6.0
 content_margin_top = 4.0
 content_margin_right = 6.0
 content_margin_bottom = 4.0
 bg_color = Color(0.113725, 0.168627, 0.32549, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.513726, 0.462745, 0.611765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.160784, 0.678431, 1, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
 content_margin_left = 6.0
@@ -26,17 +26,17 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.160784, 0.678431, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
 content_margin_left = 6.0
 content_margin_top = 4.0
 content_margin_right = 6.0
 content_margin_bottom = 4.0
 bg_color = Color(0.113725, 0.168627, 0.32549, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.160784, 0.678431, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.513726, 0.462745, 0.611765, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
 content_margin_left = 6.0

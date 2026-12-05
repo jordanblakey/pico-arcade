@@ -693,9 +693,9 @@ func _draw() -> void:
 	draw_set_transform(shake_off, 0.0, Vector2.ONE)
 
 	# Top HUD
-	draw_string(SILKSCREEN, Vector2(52, 14), "SC %05d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(126, 14), "HI %05d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	draw_string(SILKSCREEN, Vector2(226, 14), "LV %d" % _stage, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.YELLOW)
+	draw_string(SILKSCREEN, Vector2(52, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(138, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(218, 14), "LV %d" % _stage, HORIZONTAL_ALIGNMENT_RIGHT, 50.0, 8, P8.YELLOW)
 
 	_draw_maze()
 	_draw_pellets()

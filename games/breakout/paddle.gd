@@ -6,8 +6,8 @@ signal moved
 const P8 := preload("res://shared/pico8.gd")
 const VIEW_W := 320.0
 
-@export var base_speed: float = 178.0
-@export var boost_mult: float = 1.55
+@export var base_speed: float = 350.0
+@export var boost_mult: float = 1.40
 @export var base_width: float = 42.0
 @export var wide_width: float = 64.0
 @export var paddle_height: float = 6.0

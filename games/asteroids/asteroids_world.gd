@@ -347,7 +347,7 @@ func _draw_hud() -> void:
 		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(floorf(pp.x - 20), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 8, P8.YELLOW)
 
 	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(8, 14), "SCORE %06d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(8, 24), "BEST  %06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(8, 24), "HI    %06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
 	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(262, 14), "WAVE %d" % maxi(wave, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.BLUE)
 
 	# Mini PICO-8 ships for remaining lives

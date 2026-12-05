@@ -221,7 +221,7 @@ func _write_save_data() -> void:
 # --- Pause & Game Over Modal Routing ---
 
 func show_game_over(score: int, best: int, rank: int, on_retry: Callable) -> void:
-	_go_score_lbl.text = "SCORE %05d  HI %05d" % [score, best]
+	_go_score_lbl.text = "SCORE %06d  HI %06d" % [score, best]
 	if rank >= 1 and rank <= 3:
 		match rank:
 			1:

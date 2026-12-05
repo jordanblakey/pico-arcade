@@ -339,12 +339,12 @@ func _draw_hud() -> void:
 	hud_draw.draw_rect(Rect2(0, 0, 320, 24), P8.BLACK, true)
 	hud_draw.draw_line(Vector2(0, 24), Vector2(320, 24), P8.DARK_BLUE, 1.0, false)
 
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 14), "SC %05d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(96, 14), "HI %05d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 14), "SCORE %06d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(90, 14), "HI %06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
 	if combo >= 2:
-		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(186, 14), "x%d" % mini(combo, 8), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.YELLOW)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(218, 14), "B:%d" % maxi(lives, 0), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.GREEN)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(266, 14), "ST %d" % maxi(stage, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.BLUE)
+		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(156, 14), "x%d" % mini(combo, 8), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.YELLOW)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(182, 14), "BALL %d" % maxi(lives, 0), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.GREEN)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(244, 14), "STAGE %d" % maxi(stage, 1), HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
 
 	if _banner_timer > 0.0:
 		if _banner_timer > 0.35 or int(_banner_timer * 14.0) % 2 == 0:

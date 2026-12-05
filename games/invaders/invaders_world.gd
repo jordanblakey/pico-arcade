@@ -611,9 +611,9 @@ func _draw() -> void:
 		draw_string(SILKSCREEN, Vector2(floorf(pp.x - 16), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 32.0, 8, P8.YELLOW)
 
 	# Top 320x240 Silkscreen 8px HUD
-	draw_string(SILKSCREEN, Vector2(8, 14), "SC %05d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(106, 14), "HI %05d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	draw_string(SILKSCREEN, Vector2(262, 14), "WV %d" % maxi(_wave, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.BLUE)
+	draw_string(SILKSCREEN, Vector2(8, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(126, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(242, 14), "WAVE %d" % maxi(_wave, 1), HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
 
 	# Mini green pixel cannons for remaining lives (bottom-left below ground line)
 	for i in maxi(_lives - 1, 0):
