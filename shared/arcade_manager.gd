@@ -382,7 +382,7 @@ func _move_pause_focus(dir: int) -> void:
 
 
 func _on_pause_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouse:
+	if event is InputEventMouse and _pause_layer.visible and _pause_vp.is_inside_tree():
 		var scaled: InputEventMouse = event.duplicate()
 		var scale_v := Vector2(320.0, 240.0) / _pause_display.size
 		scaled.position = event.position * scale_v

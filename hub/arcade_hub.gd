@@ -139,7 +139,7 @@ func _ready() -> void:
 
 
 func _on_screen_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouse:
+	if event is InputEventMouse and is_inside_tree() and low_res_vp.is_inside_tree():
 		var scaled: InputEventMouse = event.duplicate()
 		var scale_v := Vector2(320.0, 240.0) / screen_display.size
 		scaled.position = event.position * scale_v
