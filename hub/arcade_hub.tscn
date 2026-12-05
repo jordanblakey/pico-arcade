@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://clwva4hlc7b8u"]
+[gd_scene load_steps=2 format=3 uid="uid://clwva4hlc7b8u"]
 
 [ext_resource type="Script" uid="uid://1n3q7k81586a" path="res://hub/arcade_hub.gd" id="1_4qfpb"]
 
@@ -18,32 +18,61 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06666667, 0.06666667, 0.105882354, 1)
+color = Color(0.031, 0.031, 0.071, 1)
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=680801584]
+[node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=126273550]
+[node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
+theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1590153059]
+[node name="Header" type="VBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 48
+theme_override_constants/separation = 4
+
+[node name="TitleLabel" type="Label" parent="Margin/VBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 40
 text = "GODOT ARCADE"
 horizontal_alignment = 1
 
-[node name="PongButton" type="Button" parent="CenterContainer/VBoxContainer" unique_id=573795956]
+[node name="SubtitleLabel" type="Label" parent="Margin/VBox/Header"]
 layout_mode = 2
-text = "Play Pong"
+theme_override_colors/font_color = Color(0.62, 0.72, 0.85, 0.85)
+theme_override_font_sizes/font_size = 13
+text = "SELECT A CARTRIDGE   •   2 / 18 PLAYABLE"
+horizontal_alignment = 1
 
-[node name="AsteroidsButton" type="Button" parent="CenterContainer/VBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Margin/VBox"]
 layout_mode = 2
-text = "Play Asteroids"
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
 
-[connection signal="pressed" from="CenterContainer/VBoxContainer/PongButton" to="." method="_on_pong_button_pressed"]
-[connection signal="pressed" from="CenterContainer/VBoxContainer/AsteroidsButton" to="." method="_on_asteroids_button_pressed"]
+[node name="GridCenter" type="CenterContainer" parent="Margin/VBox/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GameGrid" type="GridContainer" parent="Margin/VBox/ScrollContainer/GridCenter"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 24
+columns = 3
+
+[node name="FooterLabel" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.9)
+theme_override_font_sizes/font_size = 14
+text = "PONG — Classic 2-player paddle rally."
+horizontal_alignment = 1

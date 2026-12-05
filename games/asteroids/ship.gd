@@ -70,15 +70,11 @@ func _physics_process(delta: float) -> void:
 			hit_by_asteroid.emit()
 			return
 
-	# NES-style directional input mapped cleanly to Left Stick by angle from North (0 deg):
+	# NES-style directional input using universal arcade_* actions + angle-gated Left Stick:
 	#   0..22 deg  -> thrust only
 	#  22..50 deg  -> thrust + rotate (mirrors holding Up + Left/Right on D-pad)
 	#   > 50 deg   -> rotate only (zero accidental thrust)
-	var turn := 0.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT):
-		turn -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT):
-		turn += 1.0
+	var turn := Input.get_axis("arcade_left", "arcade_right")
 
 	var stick := Vector2(
 		Input.get_joy_axis(0, JOY_AXIS_LEFT_X),
@@ -96,13 +92,8 @@ func _physics_process(delta: float) -> void:
 		rotation += turn * rotation_speed * delta
 		_mark_acted()
 
-	# Thrust (W, Up, D-Pad Up, or straight-up Stick cone)
-	_is_thrusting = (
-		Input.is_physical_key_pressed(KEY_W)
-		or Input.is_physical_key_pressed(KEY_UP)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP)
-		or stick_thrust
-	)
+	# Thrust (arcade_up or straight-up Stick cone)
+	_is_thrusting = Input.is_action_pressed("arcade_up") or stick_thrust
 	if _is_thrusting:
 		velocity += Vector2.from_angle(rotation) * thrust_accel * delta
 		if velocity.length() > max_speed:
@@ -114,12 +105,8 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	_wrap_screen()
 
-	# Fire (Space, Left Mouse, Gamepad A)
-	var wants_fire := (
-		Input.is_physical_key_pressed(KEY_SPACE)
-		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
-	)
+	# Fire (arcade_a or Left Mouse)
+	var wants_fire := Input.is_action_pressed("arcade_a") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	if wants_fire and _fire_timer <= 0.0:
 		_fire_timer = fire_cooldown
 		var forward := Vector2.from_angle(rotation)
@@ -128,11 +115,8 @@ func _physics_process(delta: float) -> void:
 		fired.emit(muzzle, forward, velocity)
 		_mark_acted()
 
-	# Hyperspace warp (Shift, Gamepad B)
-	var wants_hyper := (
-		Input.is_physical_key_pressed(KEY_SHIFT)
-		or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
-	)
+	# Hyperspace warp (arcade_b)
+	var wants_hyper := Input.is_action_pressed("arcade_b")
 	if wants_hyper and _hyper_timer <= 0.0:
 		_hyper_timer = hyperspace_cooldown
 		var old_pos := position

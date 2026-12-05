@@ -3,12 +3,13 @@ extends Node
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
 const CRT_SHADER := preload("res://shared/crt.gdshader")
 const SETTINGS_PATH := "user://arcade_settings.cfg"
+const SCORES_PATH := "user://arcade_scores.cfg"
 
 const DEFAULT_CONTROLS := {
 	"Asteroids": [
-		["D-PAD / STICK", "Left/Right to Rotate, Up to Thrust"],
-		["A  /  SPACE", "Fire Laser"],
-		["B  /  SHIFT", "Hyperspace Warp"],
+		["ARROWS / D-PAD", "Left/Right to Rotate, Up to Thrust"],
+		["Z  /  A", "Fire Laser"],
+		["X  /  B", "Hyperspace Warp"],
 	],
 	"Pong": [
 		["P1  (W / S)", "Move Left Paddle"],
@@ -29,23 +30,76 @@ var _stick_dir := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_register_arcade_inputs()
 	_load_settings()
 	_build_pause_menu()
 	_build_crt_overlay()
 
+
+# --- Universal NES-Style Input Map Registration ---
+
+func _register_arcade_inputs() -> void:
+	_bind_action("arcade_up", [KEY_UP, KEY_W], [JOY_BUTTON_DPAD_UP])
+	_bind_action("arcade_down", [KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN])
+	_bind_action("arcade_left", [KEY_LEFT, KEY_A], [JOY_BUTTON_DPAD_LEFT])
+	_bind_action("arcade_right", [KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT])
+	_bind_action("arcade_a", [KEY_Z, KEY_SPACE, KEY_ENTER], [JOY_BUTTON_A])
+	_bind_action("arcade_b", [KEY_X, KEY_SHIFT], [JOY_BUTTON_B])
+	_bind_action("arcade_start", [KEY_ESCAPE], [JOY_BUTTON_START, JOY_BUTTON_BACK])
+
+
+func _bind_action(action_name: String, keys: Array[Key], joy_buttons: Array[JoyButton]) -> void:
+	if not InputMap.has_action(action_name):
+		InputMap.add_action(action_name)
+	for k in keys:
+		var ev := InputEventKey.new()
+		ev.physical_keycode = k
+		if not InputMap.action_has_event(action_name, ev):
+			InputMap.action_add_event(action_name, ev)
+	for b in joy_buttons:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = b
+		if not InputMap.action_has_event(action_name, ev):
+			InputMap.action_add_event(action_name, ev)
+
+
+# --- Centralized High Scores ---
+
+func get_best_score(game_id: String) -> int:
+	var cfg := ConfigFile.new()
+	if cfg.load(SCORES_PATH) == OK and cfg.has_section_key("best_scores", game_id):
+		return int(cfg.get_value("best_scores", game_id, 0))
+	# Migrate legacy Asteroids score file if present
+	if game_id == "asteroids":
+		var legacy := ConfigFile.new()
+		if legacy.load("user://asteroids_best.cfg") == OK:
+			var old_best := int(legacy.get_value("asteroids", "best_score", 0))
+			if old_best > 0:
+				cfg.set_value("best_scores", "asteroids", old_best)
+				cfg.save(SCORES_PATH)
+				return old_best
+	return 0
+
+
+func submit_score(game_id: String, score: int) -> int:
+	var best := get_best_score(game_id)
+	if score > best:
+		best = score
+		var cfg := ConfigFile.new()
+		cfg.load(SCORES_PATH)
+		cfg.set_value("best_scores", game_id, best)
+		cfg.save(SCORES_PATH)
+	return best
+
+
+# --- Pause Menu Input Routing ---
 
 func _input(event: InputEvent) -> void:
 	var current := get_tree().current_scene
 	if current == null or current.scene_file_path == HUB_SCENE:
 		return
 
-	var toggle_pause := false
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
-		toggle_pause = true
-	elif event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_START or event.button_index == JOY_BUTTON_BACK):
-		toggle_pause = true
-
-	if toggle_pause:
+	if event.is_action_pressed("arcade_start"):
 		get_viewport().set_input_as_handled()
 		if _pause_layer.visible:
 			_resume_game()
@@ -65,22 +119,20 @@ func _input(event: InputEvent) -> void:
 			_stick_dir = dir
 		return
 
-	if event is InputEventJoypadButton and event.pressed:
-		match event.button_index:
-			JOY_BUTTON_B:
-				get_viewport().set_input_as_handled()
-				_resume_game()
-			JOY_BUTTON_A:
-				get_viewport().set_input_as_handled()
-				var focused := get_viewport().gui_get_focus_owner()
-				if focused is BaseButton:
-					focused.pressed.emit()
-			JOY_BUTTON_DPAD_UP:
-				get_viewport().set_input_as_handled()
-				_move_pause_focus(-1)
-			JOY_BUTTON_DPAD_DOWN:
-				get_viewport().set_input_as_handled()
-				_move_pause_focus(1)
+	if event.is_action_pressed("arcade_b"):
+		get_viewport().set_input_as_handled()
+		_resume_game()
+	elif event.is_action_pressed("arcade_a"):
+		get_viewport().set_input_as_handled()
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused is BaseButton:
+			focused.pressed.emit()
+	elif event.is_action_pressed("arcade_up"):
+		get_viewport().set_input_as_handled()
+		_move_pause_focus(-1)
+	elif event.is_action_pressed("arcade_down"):
+		get_viewport().set_input_as_handled()
+		_move_pause_focus(1)
 
 
 func _open_pause_menu(current_scene: Node) -> void:
@@ -102,7 +154,7 @@ func _open_pause_menu(current_scene: Node) -> void:
 
 		var key_lbl := Label.new()
 		key_lbl.text = str(row[0])
-		key_lbl.custom_minimum_size = Vector2(150, 0)
+		key_lbl.custom_minimum_size = Vector2(160, 0)
 		key_lbl.add_theme_color_override("font_color", Color(0.22, 0.96, 1.0))
 		key_lbl.add_theme_font_size_override("font_size", 15)
 
@@ -193,7 +245,7 @@ func _build_pause_menu() -> void:
 	_pause_layer.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(460, 0)
+	panel.custom_minimum_size = Vector2(480, 0)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.06, 0.06, 0.12, 0.96)
 	style.border_color = Color(0.22, 0.96, 1.0, 0.85)

@@ -2,8 +2,8 @@ extends Node2D
 
 const BULLET_SCENE := preload("res://games/asteroids/bullet.tscn")
 const ASTEROID_SCENE := preload("res://games/asteroids/asteroid.tscn")
-const FX_BURST_SCRIPT := preload("res://games/asteroids/fx_burst.gd")
-const BEST_SCORE_PATH := "user://asteroids_best.cfg"
+const FX_BURST_SCRIPT := preload("res://shared/fx_burst.gd")
+const GAME_ID := "asteroids"
 const EXTRA_LIFE_STEP := 5000
 
 @onready var camera: Camera2D = $Camera2D
@@ -36,7 +36,7 @@ var _controls_faded := false
 
 func _ready() -> void:
 	randomize()
-	_load_best_score()
+	best_score = ArcadeManager.get_best_score(GAME_ID)
 	ship.fired.connect(_on_ship_fired)
 	ship.hit_by_asteroid.connect(_on_ship_hit)
 	ship.hyperspaced.connect(_on_ship_hyperspaced)
@@ -60,17 +60,13 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
-		controls_label.text = "D-PAD / STICK: STEER & UP THRUST   •   A: FIRE   •   B: HYPERSPACE   •   START: PAUSE"
+		controls_label.text = "D-PAD / STICK: STEER & THRUST   •   A: FIRE   •   B: HYPERSPACE   •   START: PAUSE"
 	elif event is InputEventKey and event.pressed:
-		controls_label.text = "A/D or LEFT/RIGHT: ROTATE   •   W/UP: THRUST   •   SPACE: FIRE   •   SHIFT: HYPERSPACE   •   ESC: PAUSE"
+		controls_label.text = "ARROWS: STEER & THRUST   •   Z: FIRE   •   X: HYPERSPACE   •   ESC: PAUSE"
 
 	if _game_over:
-		if event is InputEventKey and event.pressed and not event.echo:
-			if event.physical_keycode == KEY_SPACE or event.physical_keycode == KEY_R or event.physical_keycode == KEY_ENTER:
-				_start_new_game()
-		elif event is InputEventJoypadButton and event.pressed:
-			if event.button_index == JOY_BUTTON_A or event.button_index == JOY_BUTTON_X:
-				_start_new_game()
+		if event.is_action_pressed("arcade_a") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R):
+			_start_new_game()
 
 
 func _start_new_game() -> void:
@@ -149,9 +145,7 @@ func _on_ship_hyperspaced(old_pos: Vector2, new_pos: Vector2) -> void:
 func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, color: Color) -> void:
 	_asteroids_remaining = maxi(0, _asteroids_remaining - 1)
 	score += points
-	if score > best_score:
-		best_score = score
-		_save_best_score()
+	best_score = ArcadeManager.submit_score(GAME_ID, score)
 
 	if score >= _next_extra_life:
 		_next_extra_life += EXTRA_LIFE_STEP
@@ -265,15 +259,3 @@ func _on_player_acted() -> void:
 	var t := create_tween()
 	t.tween_interval(3.0)
 	t.tween_property(controls_label, "modulate:a", 0.22, 1.5)
-
-
-func _load_best_score() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(BEST_SCORE_PATH) == OK:
-		best_score = int(cfg.get_value("asteroids", "best_score", 0))
-
-
-func _save_best_score() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("asteroids", "best_score", best_score)
-	cfg.save(BEST_SCORE_PATH)

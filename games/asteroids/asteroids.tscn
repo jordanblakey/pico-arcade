@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://games/asteroids/asteroids.gd" id="1_main"]
 [ext_resource type="Script" path="res://games/asteroids/starfield.gd" id="2_stars"]
 [ext_resource type="PackedScene" path="res://games/asteroids/ship.tscn" id="3_ship"]
-[ext_resource type="Script" path="res://games/asteroids/retro_sfx.gd" id="4_sfx"]
+[ext_resource type="Script" path="res://shared/retro_sfx.gd" id="4_sfx"]
 [ext_resource type="Script" path="res://games/asteroids/lives_display.gd" id="5_lives"]
 
 [node name="Asteroids" type="Node2D"]
@@ -126,7 +126,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.22, 0.96, 1, 0.95)
 theme_override_font_sizes/font_size = 18
-text = "PRESS SPACE / R / A TO PLAY AGAIN   •   ESC / START FOR MENU"
+text = "PRESS Z / A TO PLAY AGAIN   •   ESC / START FOR MENU"
 horizontal_alignment = 1
 
 [node name="ControlsLabel" type="Label" parent="HUD"]
@@ -140,5 +140,5 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 0.78)
 theme_override_font_sizes/font_size = 14
-text = "A/D or LEFT/RIGHT: ROTATE   •   W/UP: THRUST   •   SPACE: FIRE   •   SHIFT: HYPERSPACE   •   ESC: PAUSE"
+text = "ARROWS: STEER & THRUST   •   Z: FIRE   •   X: HYPERSPACE   •   ESC: PAUSE"
 horizontal_alignment = 1
