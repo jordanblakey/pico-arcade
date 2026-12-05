@@ -83,12 +83,11 @@ func _physics_process(delta: float) -> void:
 		rotation += turn * rotation_speed * delta
 		_mark_acted()
 
-	# Thrust (W, Up, D-Pad Up, Left Stick Up, or Right Trigger)
+	# Thrust (W, Up, D-Pad Up, or Right Trigger — kept off Left Stick Y to prevent accidental thrust while turning)
 	_is_thrusting = (
 		Input.is_physical_key_pressed(KEY_W)
 		or Input.is_physical_key_pressed(KEY_UP)
 		or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP)
-		or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) < -0.35
 		or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.25
 	)
 	if _is_thrusting:

@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
-		controls_label.text = "L-STICK / D-PAD ROTATE   •   UP / RT THRUST   •   A / RB FIRE   •   B / LB HYPERSPACE   •   START HUB"
+		controls_label.text = "L-STICK / D-PAD ROTATE   •   RT / D-PAD UP THRUST   •   A / RB FIRE   •   B / LB HYPERSPACE   •   START HUB"
 	elif event is InputEventKey and event.pressed:
 		controls_label.text = "A/D or LEFT/RIGHT ROTATE   •   W/UP THRUST   •   SPACE / CLICK FIRE   •   SHIFT HYPERSPACE   •   ESC HUB"
 
