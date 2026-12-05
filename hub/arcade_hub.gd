@@ -330,7 +330,7 @@ func _move_grid_focus(delta: Vector2i) -> void:
 		return
 
 	var col := idx % COLUMNS
-	var row := idx / COLUMNS
+	var row := floori(float(idx) / float(COLUMNS))
 	var total_rows := ceili(float(_tiles.size()) / float(COLUMNS))
 
 	col = clampi(col + delta.x, 0, COLUMNS - 1)
