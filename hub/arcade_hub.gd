@@ -5,28 +5,24 @@ extends Control
 	$CenterContainer/VBoxContainer/AsteroidsButton,
 ]
 
-var _stick_nav_cooldown := 0.0
+var _stick_dir := 0
 
 
 func _ready() -> void:
 	_buttons[0].grab_focus()
 
 
-func _process(delta: float) -> void:
-	if _stick_nav_cooldown > 0.0:
-		_stick_nav_cooldown = maxf(0.0, _stick_nav_cooldown - delta)
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+		# Consume Left Stick Y so Godot's built-in ui_up/ui_down doesn't double-toggle a 2-button menu
+		get_viewport().set_input_as_handled()
+		var dir := -1 if event.axis_value < -0.55 else (1 if event.axis_value > 0.55 else 0)
+		if dir != 0 and dir != _stick_dir:
+			_move_focus(dir)
+		if absf(event.axis_value) < 0.3 or dir != 0:
+			_stick_dir = dir
 		return
 
-	var stick_y := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
-	if stick_y < -0.55:
-		_move_focus(-1)
-		_stick_nav_cooldown = 0.22
-	elif stick_y > 0.55:
-		_move_focus(1)
-		_stick_nav_cooldown = 0.22
-
-
-func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_A:

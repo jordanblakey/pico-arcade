@@ -19,29 +19,12 @@ var _title_label: Label
 var _controls_box: VBoxContainer
 var _resume_btn: Button
 var _hub_btn: Button
-var _stick_nav_cooldown := 0.0
+var _stick_dir := 0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_pause_menu()
-
-
-func _process(delta: float) -> void:
-	if _stick_nav_cooldown > 0.0:
-		_stick_nav_cooldown = maxf(0.0, _stick_nav_cooldown - delta)
-
-	if not _pause_layer.visible:
-		return
-
-	if _stick_nav_cooldown <= 0.0:
-		var stick_y := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
-		if stick_y < -0.55:
-			_move_pause_focus(-1)
-			_stick_nav_cooldown = 0.22
-		elif stick_y > 0.55:
-			_move_pause_focus(1)
-			_stick_nav_cooldown = 0.22
 
 
 func _input(event: InputEvent) -> void:
@@ -64,6 +47,15 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if not _pause_layer.visible:
+		return
+
+	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+		get_viewport().set_input_as_handled()
+		var dir := -1 if event.axis_value < -0.55 else (1 if event.axis_value > 0.55 else 0)
+		if dir != 0 and dir != _stick_dir:
+			_move_pause_focus(dir)
+		if absf(event.axis_value) < 0.3 or dir != 0:
+			_stick_dir = dir
 		return
 
 	if event is InputEventJoypadButton and event.pressed:

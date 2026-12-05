@@ -70,8 +70,10 @@ func _physics_process(delta: float) -> void:
 			hit_by_asteroid.emit()
 			return
 
-	# NES-style directional input: Left Stick separates straight-up thrust (~35 deg cone)
-	# from left/right turning so diagonal/45-deg stick turns without accidental thrust.
+	# NES-style directional input mapped cleanly to Left Stick by angle from North (0 deg):
+	#   0..22 deg  -> thrust only
+	#  22..50 deg  -> thrust + rotate (mirrors holding Up + Left/Right on D-pad)
+	#   > 50 deg   -> rotate only (zero accidental thrust)
 	var turn := 0.0
 	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT):
 		turn -= 1.0
@@ -84,12 +86,11 @@ func _physics_process(delta: float) -> void:
 	)
 	var stick_thrust := false
 	if stick.length() > 0.3:
-		if stick.y < -0.55 and absf(stick.y) > absf(stick.x) * 1.4:
-			# Straight-up cone: thrust ONLY, no turning
+		var angle_from_up := rad_to_deg(absf(Vector2.UP.angle_to(stick)))
+		if angle_from_up <= 50.0:
 			stick_thrust = true
-		elif absf(stick.x) > 0.25:
-			# Left/Right (including 45 deg NW/NE): turn ONLY, no thrusting
-			turn = clampf(turn + signf(stick.x) * clampf(absf(stick.x), 0.35, 1.0), -1.0, 1.0)
+		if angle_from_up >= 22.0 and absf(stick.x) > 0.2:
+			turn = clampf(turn + signf(stick.x), -1.0, 1.0)
 
 	if turn != 0.0:
 		rotation += turn * rotation_speed * delta
