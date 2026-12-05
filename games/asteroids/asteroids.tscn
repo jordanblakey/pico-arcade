@@ -1,0 +1,144 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://games/asteroids/asteroids.gd" id="1_main"]
+[ext_resource type="Script" path="res://games/asteroids/starfield.gd" id="2_stars"]
+[ext_resource type="PackedScene" path="res://games/asteroids/ship.tscn" id="3_ship"]
+[ext_resource type="Script" path="res://games/asteroids/retro_sfx.gd" id="4_sfx"]
+[ext_resource type="Script" path="res://games/asteroids/lives_display.gd" id="5_lives"]
+
+[node name="Asteroids" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Starfield" type="Node2D" parent="."]
+script = ExtResource("2_stars")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+
+[node name="AsteroidsLayer" type="Node2D" parent="."]
+
+[node name="BulletsLayer" type="Node2D" parent="."]
+
+[node name="FxLayer" type="Node2D" parent="."]
+
+[node name="Ship" parent="." instance=ExtResource("3_ship")]
+position = Vector2(576, 324)
+
+[node name="RetroSFX" type="Node" parent="."]
+script = ExtResource("4_sfx")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Margin" type="MarginContainer" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="TopBar" type="HBoxContainer" parent="HUD/Margin"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="LeftBox" type="VBoxContainer" parent="HUD/Margin/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ScoreLabel" type="Label" parent="HUD/Margin/TopBar/LeftBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SCORE  000000"
+
+[node name="BestLabel" type="Label" parent="HUD/Margin/TopBar/LeftBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.72, 0.85, 0.85)
+theme_override_font_sizes/font_size = 15
+text = "BEST   000000"
+
+[node name="LivesDisplay" type="Control" parent="HUD/Margin/TopBar/LeftBox"]
+custom_minimum_size = Vector2(180, 28)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_lives")
+
+[node name="WaveLabel" type="Label" parent="HUD/Margin/TopBar"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.22, 0.96, 1, 0.95)
+theme_override_font_sizes/font_size = 22
+text = "WAVE 1"
+horizontal_alignment = 2
+
+[node name="BannerLabel" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -120.0
+offset_right = 240.0
+offset_bottom = -50.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 44
+text = "WAVE 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameOverCenter" type="CenterContainer" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameOverBox" type="VBoxContainer" parent="HUD/GameOverCenter"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="GameOverTitle" type="Label" parent="HUD/GameOverCenter/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.65, 1)
+theme_override_font_sizes/font_size = 56
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="HUD/GameOverCenter/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "SCORE  000000    •    BEST  000000"
+horizontal_alignment = 1
+
+[node name="RetryHint" type="Label" parent="HUD/GameOverCenter/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.96, 1, 0.95)
+theme_override_font_sizes/font_size = 18
+text = "PRESS SPACE OR R TO PLAY AGAIN   •   ESC FOR HUB"
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.7, 0.85, 0.95, 0.78)
+theme_override_font_sizes/font_size = 14
+text = "A/D or ←/→ ROTATE   •   W/↑ THRUST   •   SPACE / CLICK FIRE   •   SHIFT HYPERSPACE   •   ESC HUB"
+horizontal_alignment = 1

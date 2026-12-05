@@ -12,3 +12,7 @@ func _process(delta: float) -> void:
 
 func _on_pong_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://games/pong/pong.tscn")
+
+
+func _on_asteroids_button_pressed() -> void:
+	get_tree().change_scene_to_file("res://games/asteroids/asteroids.tscn")
