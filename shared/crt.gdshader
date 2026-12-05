@@ -34,20 +34,15 @@ void fragment() {
 		float b = texture(screen_texture, clamp(uv - vec2(shift, 0.0), 0.0, 1.0)).b;
 		vec3 col = vec3(r, g, b);
 
-		// Unified phosphor halation (2-ring 8-tap bloom on bright pixels)
+		// Fast 4-tap phosphor halation (WebGL fullscreen friendly)
 		if (bloom_strength > 0.001) {
-			vec2 p1 = SCREEN_PIXEL_SIZE * 2.0;
-			vec2 p2 = SCREEN_PIXEL_SIZE * 4.5;
+			vec2 p = SCREEN_PIXEL_SIZE * 2.5;
 			vec3 halo = vec3(0.0);
-			halo += max(texture(screen_texture, clamp(uv + vec2( p1.x,  0.0 ), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
-			halo += max(texture(screen_texture, clamp(uv + vec2(-p1.x,  0.0 ), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
-			halo += max(texture(screen_texture, clamp(uv + vec2( 0.0,   p1.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
-			halo += max(texture(screen_texture, clamp(uv + vec2( 0.0,  -p1.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
-			halo += max(texture(screen_texture, clamp(uv + vec2( p2.x,  p2.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0)) * 0.6;
-			halo += max(texture(screen_texture, clamp(uv + vec2(-p2.x,  p2.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0)) * 0.6;
-			halo += max(texture(screen_texture, clamp(uv + vec2( p2.x, -p2.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0)) * 0.6;
-			halo += max(texture(screen_texture, clamp(uv + vec2(-p2.x, -p2.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0)) * 0.6;
-			col += (halo / 6.4) * bloom_strength;
+			halo += max(texture(screen_texture, clamp(uv + vec2( p.x,  p.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
+			halo += max(texture(screen_texture, clamp(uv + vec2(-p.x,  p.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
+			halo += max(texture(screen_texture, clamp(uv + vec2( p.x, -p.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
+			halo += max(texture(screen_texture, clamp(uv + vec2(-p.x, -p.y), 0.0, 1.0)).rgb - vec3(0.20), vec3(0.0));
+			col += (halo * 0.25) * bloom_strength;
 		}
 
 		// Horizontal CRT scanlines

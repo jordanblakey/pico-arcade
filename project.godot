@@ -21,8 +21,8 @@ ArcadeManager="*uid://dgxt36sqrolq8"
 
 [display]
 
-window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
 
 [gui]
 
