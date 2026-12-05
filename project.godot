@@ -24,6 +24,10 @@ ArcadeManager="*uid://dgxt36sqrolq8"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom="res://shared/arcade_theme.tres"
+
 [input]
 
 p1_up={
