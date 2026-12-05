@@ -28,11 +28,14 @@ const CATALOG := [
 		"color": Color(1.0, 0.42, 0.88),
 	},
 	{
+		"id": "breakout",
 		"title": "BREAKOUT",
 		"year": "1976",
 		"origin": "ATARI",
 		"subtitle": "Brick-smashing paddle arcade.",
 		"history": "Conceptualized by Nolan Bushnell and Steve Bristow as a single-player evolution of Pong, Breakout was famously engineered in four days by Steve Wozniak (with Steve Jobs). It later inspired Apple II hardware design and the entire brick-breaker genre.",
+		"scene": "res://games/breakout/breakout.tscn",
+		"icon": "breakout",
 		"color": Color(1.0, 0.78, 0.35),
 	},
 	{

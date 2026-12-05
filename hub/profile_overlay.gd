@@ -254,6 +254,30 @@ func _build_ui() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
+	var screen_stack := VBoxContainer.new()
+	screen_stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	screen_stack.add_theme_constant_override("separation", 22)
+	center.add_child(screen_stack)
+
+	# Bold arcade marquee header above the profile box
+	var marquee := VBoxContainer.new()
+	marquee.add_theme_constant_override("separation", 4)
+	screen_stack.add_child(marquee)
+
+	var brand := Label.new()
+	brand.text = "GODOT ARCADE"
+	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	brand.add_theme_font_size_override("font_size", 52)
+	brand.add_theme_color_override("font_color", Color(0.22, 0.96, 1.0))
+	marquee.add_child(brand)
+
+	var tagline := Label.new()
+	tagline.text = "CLASSIC ARCADE COLLECTION"
+	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tagline.add_theme_font_size_override("font_size", 14)
+	tagline.add_theme_color_override("font_color", Color(1.0, 0.42, 0.88, 0.95))
+	marquee.add_child(tagline)
+
 	var outer := PanelContainer.new()
 	outer.custom_minimum_size = Vector2(680, 0)
 	var style := StyleBoxFlat.new()
@@ -263,10 +287,10 @@ func _build_ui() -> void:
 	style.set_corner_radius_all(8)
 	style.content_margin_left = 34
 	style.content_margin_right = 34
-	style.content_margin_top = 28
-	style.content_margin_bottom = 26
+	style.content_margin_top = 26
+	style.content_margin_bottom = 24
 	outer.add_theme_stylebox_override("panel", style)
-	center.add_child(outer)
+	screen_stack.add_child(outer)
 
 	var root_box := VBoxContainer.new()
 	root_box.add_theme_constant_override("separation", 18)

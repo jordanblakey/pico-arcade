@@ -3,7 +3,6 @@ extends Node
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
 const CRT_SHADER := preload("res://shared/crt.gdshader")
 const CRT_WEB_SHADER := preload("res://shared/crt_web.gdshader")
-const SETTINGS_PATH := "user://arcade_settings.cfg"
 const SAVE_PATH := "user://arcade_save.json"
 const MAX_PROFILES := 3
 const MAX_TOP_SCORES := 3
@@ -30,11 +29,9 @@ var _save_data: Dictionary = {
 
 var _pause_layer: CanvasLayer
 var _crt_layer: CanvasLayer
-var _crt_enabled := true
 var _title_label: Label
 var _controls_box: VBoxContainer
 var _resume_btn: Button
-var _crt_btn: Button
 var _hub_btn: Button
 var _stick_dir := 0
 
@@ -42,7 +39,6 @@ var _stick_dir := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_arcade_inputs()
-	_load_settings()
 	_load_save_data()
 	_build_pause_menu()
 	_build_crt_overlay()
@@ -300,7 +296,7 @@ func _return_to_hub() -> void:
 
 
 func _move_pause_focus(dir: int) -> void:
-	var buttons: Array[Button] = [_resume_btn, _crt_btn, _hub_btn]
+	var buttons: Array[Button] = [_resume_btn, _hub_btn]
 	var focused := get_viewport().gui_get_focus_owner()
 	var idx := buttons.find(focused)
 	if idx == -1:
@@ -309,17 +305,9 @@ func _move_pause_focus(dir: int) -> void:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
 
 
-func _toggle_crt() -> void:
-	_crt_enabled = not _crt_enabled
-	_crt_layer.visible = _crt_enabled
-	_crt_btn.text = "CRT Filter: %s" % ("ON" if _crt_enabled else "OFF")
-	_save_settings()
-
-
 func _build_crt_overlay() -> void:
 	_crt_layer = CanvasLayer.new()
 	_crt_layer.layer = 120
-	_crt_layer.visible = _crt_enabled
 	_crt_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_crt_layer)
 
@@ -330,18 +318,6 @@ func _build_crt_overlay() -> void:
 	mat.shader = CRT_WEB_SHADER if OS.has_feature("web") else CRT_SHADER
 	rect.material = mat
 	_crt_layer.add_child(rect)
-
-
-func _load_settings() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) == OK:
-		_crt_enabled = bool(cfg.get_value("display", "crt_enabled", true))
-
-
-func _save_settings() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("display", "crt_enabled", _crt_enabled)
-	cfg.save(SETTINGS_PATH)
 
 
 func _build_pause_menu() -> void:
@@ -403,12 +379,6 @@ func _build_pause_menu() -> void:
 	_resume_btn.custom_minimum_size = Vector2(0, 40)
 	_resume_btn.pressed.connect(_resume_game)
 	vbox.add_child(_resume_btn)
-
-	_crt_btn = Button.new()
-	_crt_btn.text = "CRT Filter: %s" % ("ON" if _crt_enabled else "OFF")
-	_crt_btn.custom_minimum_size = Vector2(0, 40)
-	_crt_btn.pressed.connect(_toggle_crt)
-	vbox.add_child(_crt_btn)
 
 	_hub_btn = Button.new()
 	_hub_btn.text = "Return to Arcade Hub"

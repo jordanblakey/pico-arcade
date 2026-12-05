@@ -104,7 +104,19 @@ func _draw() -> void:
 			3: badge = "BRONZE #3"
 			_: badge = "PLAYED" if has_played else "NOT PLAYED"
 	var badge_col := Color(frame_col.r, frame_col.g, frame_col.b, 0.95) if playable else Color(0.45, 0.52, 0.62, 0.65)
-	draw_string(font, Vector2(12, size.y - 20), badge, HORIZONTAL_ALIGNMENT_CENTER, size.x - 24, 12, badge_col)
+
+	if playable and medal_rank >= 1 and medal_rank <= 3:
+		var text_w := font.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		var icon_d := 12.0
+		var gap := 7.0
+		var start_x := (size.x - (icon_d + gap + text_w)) * 0.5
+		var medal_pos := Vector2(start_x + icon_d * 0.5, size.y - 24.5)
+		draw_circle(medal_pos, 7.5, Color(frame_col.r, frame_col.g, frame_col.b, 0.30))
+		draw_circle(medal_pos, 5.5, frame_col)
+		draw_arc(medal_pos, 3.3, 0.0, TAU, 16, Color(1.0, 1.0, 1.0, 0.72), 1.1, true)
+		draw_string(font, Vector2(start_x + icon_d + gap, size.y - 20), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, badge_col)
+	else:
+		draw_string(font, Vector2(12, size.y - 20), badge, HORIZONTAL_ALIGNMENT_CENTER, size.x - 24, 12, badge_col)
 
 
 func _draw_icon(center: Vector2, col: Color, alpha: float) -> void:
@@ -144,6 +156,25 @@ func _draw_icon(center: Vector2, col: Color, alpha: float) -> void:
 			])
 			draw_polyline(rock, Color(0.76, 0.62, 1.0, alpha * 0.35), 5.0, true)
 			draw_polyline(rock, Color(0.76, 0.62, 1.0, alpha), 2.0, true)
+
+		"breakout":
+			# Mini 3-row colorful brick wall + bouncing ball + paddle
+			var row_cols := [
+				Color(1.0, 0.35, 0.45, alpha),
+				Color(1.0, 0.75, 0.25, alpha),
+				Color(0.35, 0.96, 0.55, alpha),
+			]
+			for r in 3:
+				for b in 4:
+					if r == 2 and b == 2:
+						continue  # Smashed gap!
+					var bx := center.x - 46 + b * 24
+					var by := center.y - 26 + r * 11
+					draw_rect(Rect2(bx, by, 20, 7), row_cols[r], true)
+			# Ball + paddle
+			draw_circle(center + Vector2(8, 10), 6.0, glow)
+			draw_circle(center + Vector2(8, 10), 3.5, Color(1, 1, 1, alpha))
+			draw_rect(Rect2(center.x - 24, center.y + 24, 48, 7), c, true)
 
 		_:
 			# Minimalist arcade cartridge outline
