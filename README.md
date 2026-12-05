@@ -1,8 +1,18 @@
+<p align="center">
+  <img src="marketing/itch-cover.jpg" alt="Pico Arcade Cover" width="540" />
+</p>
+
 # Pico Arcade
 
-A retro fantasy-console collection of 18 classic arcade games built in **Godot 4** and **GDScript** — locked to a crisp `320×240` (4:3) PICO-8 16-color palette, Silkscreen 1-bit pixel font, procedural retro audio, and a curved CRT shader.
+A PICO-8 palette retro fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` (4:3) resolution with 1-bit Silkscreen typography, procedural retro audio, and a curved CRT shader.
 
 **Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
+
+## Screenshots
+
+| Arcade Hub | Space Invaders | Pakku Pakku |
+| :---: | :---: | :---: |
+| ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Space Invaders](marketing/screenshots/12_invaders.png) | ![Pakku Pakku](marketing/screenshots/14_pakku.png) |
 
 ## Playable Cartridges (6 / 18)
 
