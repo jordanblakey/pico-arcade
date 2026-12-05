@@ -318,7 +318,11 @@ func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:
 			sfx.play("extra_life", 0.02, 1.0)
 		_show_banner("EXTRA LIFE!", P8.GREEN)
 	_popups.append({"pos": pos, "text": "+%d" % points, "age": 0.0})
-	var ramp: Array[Color] = [P8.WHITE, P8.PINK, P8.RED, P8.DARK_PURPLE] if is_small else [P8.WHITE, P8.YELLOW, P8.ORANGE, P8.RED]
+	var ramp: Array[Color]
+	if is_small:
+		ramp = [P8.WHITE, P8.PINK, P8.RED, P8.DARK_PURPLE]
+	else:
+		ramp = [P8.WHITE, P8.YELLOW, P8.ORANGE, P8.RED]
 	_spawn_burst(pos, ramp, 16, 78.0, 0.45)
 	_add_trauma(0.55)
 	_rumble(0.45, 0.55, 0.20)
