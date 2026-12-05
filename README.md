@@ -1,18 +1,24 @@
-# Godot Arcade
+# Pico Arcade
 
-A growing collection of classic arcade game clones built while learning **Godot 4** and **GDScript**.
+A retro fantasy-console collection of 18 classic arcade games built in **Godot 4** and **GDScript** — locked to a crisp `320×240` (4:3) PICO-8 16-color palette, Silkscreen 1-bit pixel font, procedural retro audio, and a curved CRT shader.
 
-**Play in your browser or download on itch.io:** https://jordanblakey.itch.io/godot-arcade
+**Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
 
-## Games
+## Playable Cartridges (6 / 18)
 
-- **Arcade Hub** (`hub/arcade_hub.tscn`) — Retro launcher menu. Press `Esc` from any game to return to the hub.
-- **Pong** (`games/pong/pong.tscn`) — Local 2-player (`W`/`S` and `↑`/`↓`).
-- **Asteroids — Neon Vector Edition** (`games/asteroids/asteroids.tscn`) — Procedural vector graphics, splitting rocks, waves, persistent high score, and synthesized retro audio.
-  - `A`/`D` or `←`/`→`: Rotate
-  - `W` or `↑`: Thrust
-  - `Space` or Left Click: Fire
-  - `Shift`: Hyperspace Warp
+- **Pong (1972)** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
+- **Asteroids (1979)** (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting UFOs, and Hyperspace.
+- **Breakout (1976)** (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, and Arkanoid power-ups (`W`, `3`, `+`).
+- **Snake (1976)** (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, and Turbo boost.
+- **Space Invaders (1978)** (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note heartbeat, destructible bunkers, and Mystery UFO.
+- **Pakku Pakku (1980)** (`games/pakku/pakku.tscn`) — Symmetric maze, 4 authentic ghost AIs, pre-turn cornering, power pellets, and bonus fruits.
+
+## Universal Controls
+
+- **Move / Steer:** Arrow Keys, `WASD`, Gamepad D-Pad, or Left Stick
+- **Action A:** `Z`, `Space`, `Enter`, or Gamepad `A`
+- **Action B:** `X`, `Shift`, or Gamepad `B`
+- **Pause / Menu:** `Esc` or Gamepad `Start`
 
 ## Development
 
@@ -21,7 +27,7 @@ A growing collection of classic arcade game clones built while learning **Godot 
 
 ## Publishing to itch.io
 
-Export both Web (HTML5) and Windows (`.exe`) builds and push them in place via `butler`:
+Pushes to `main` automatically build and deploy both Web (`:html5`) and Windows (`:windows`) via GitHub Actions. To publish manually:
 
 ```powershell
 .\publish.ps1

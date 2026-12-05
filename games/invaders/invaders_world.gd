@@ -1,7 +1,7 @@
 extends Node2D
 ## True 320x240 (4:3) PICO-8 Space Invaders — animated pixel aliens, destructible bunkers, UFO, accelerating tempo.
 
-signal game_over_triggered(score: int, best: int, made_top3: bool)
+signal game_over_triggered(score: int, best: int, rank: int)
 signal player_acted
 
 const P8 := preload("res://shared/pico8.gd")
@@ -365,11 +365,13 @@ func _update_aliens(delta: float) -> void:
 		return
 
 	# Iconic Space Invaders acceleration as remaining alien count drops!
-	var ratio := float(_aliens.size()) / 55.0
-	var base_interval := lerpf(0.055, maxf(0.28, 0.56 - (_wave - 1) * 0.04), pow(ratio, 0.72))
+	# Projectile speeds are unaffected — only the formation march & heartbeat accelerate.
+	var ratio := float(_aliens.size() - 1) / 54.0
+	var max_interval := maxf(0.32, 0.72 - float(_wave - 1) * 0.05)
+	var base_interval := lerpf(0.035, max_interval, pow(ratio, 0.85))
 	_march_accum += delta
 	if _march_accum >= base_interval:
-		_march_accum -= base_interval
+		_march_accum = 0.0
 		_step_aliens()
 
 	# Bottom-most aliens in random columns fire bolts
@@ -383,6 +385,8 @@ func _update_aliens(delta: float) -> void:
 
 func _step_aliens() -> void:
 	_alien_frame = 1 - _alien_frame
+	if sfx:
+		sfx.play("march_%d" % _march_step_note, 0.0, -2.0)
 	_march_step_note = (_march_step_note + 1) % 4
 
 	var step_x := 4.0 * float(_alien_dir)
@@ -483,9 +487,9 @@ func _kill_player() -> void:
 func _trigger_game_over() -> void:
 	_game_over = true
 	_alive = false
-	var made_board := ArcadeManager.record_score(GAME_ID, _score)
+	var rank := ArcadeManager.record_score(GAME_ID, _score)
 	_best = ArcadeManager.get_best_score(GAME_ID)
-	game_over_triggered.emit(_score, _best, made_board)
+	game_over_triggered.emit(_score, _best, rank)
 
 
 func _damage_bunker_at(world_pos: Vector2, radius: int) -> bool:

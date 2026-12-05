@@ -16,7 +16,7 @@ env:
   GODOT_VERSION: "4.7.2"
   GODOT_RELEASE: "4.7.2-stable"
   GODOT_TEMPLATES_DIR: "4.7.2.stable"
-  ITCH_TARGET: "jordanblakey/godot-arcade"
+  ITCH_TARGET: "jordanblakey/pico-arcade"
 
 jobs:
   build-and-deploy:

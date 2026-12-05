@@ -10,6 +10,8 @@ const SLOT_COLORS := [P8.BLUE, P8.PINK, P8.YELLOW]
 var _slot_panel: VBoxContainer
 var _edit_panel: VBoxContainer
 var _slot_buttons: Array[Button] = []
+var _quit_btn: Button
+var _last_slot_idx := 0
 var _hint_label: Label
 
 var _edit_title: Label
@@ -64,6 +66,11 @@ func handle_input(event: InputEvent) -> void:
 					_move_edit_col(dir.x)
 			elif dir.x != 0:
 				_move_slot_focus(dir.x)
+			elif dir.y > 0 and _quit_btn != null and not _is_quit_focused():
+				_last_slot_idx = _focused_slot_index()
+				_quit_btn.grab_focus()
+			elif dir.y < 0 and _is_quit_focused():
+				_slot_buttons[_last_slot_idx].grab_focus()
 		if (absf(sx) < 0.3 and absf(sy) < 0.3) or dir != Vector2i.ZERO:
 			_stick_dir = dir
 		return
@@ -75,18 +82,31 @@ func handle_input(event: InputEvent) -> void:
 
 
 func _handle_slot_input(event: InputEvent) -> void:
-	if event.is_action_pressed("arcade_left"):
+	if event.is_action_pressed("arcade_down") and _quit_btn != null and not _is_quit_focused():
 		get_viewport().set_input_as_handled()
-		_move_slot_focus(-1)
+		_last_slot_idx = _focused_slot_index()
+		_quit_btn.grab_focus()
+	elif event.is_action_pressed("arcade_up") and _is_quit_focused():
+		get_viewport().set_input_as_handled()
+		_slot_buttons[_last_slot_idx].grab_focus()
+	elif event.is_action_pressed("arcade_left"):
+		get_viewport().set_input_as_handled()
+		if not _is_quit_focused():
+			_move_slot_focus(-1)
 	elif event.is_action_pressed("arcade_right"):
 		get_viewport().set_input_as_handled()
-		_move_slot_focus(1)
+		if not _is_quit_focused():
+			_move_slot_focus(1)
 	elif event.is_action_pressed("arcade_a"):
 		get_viewport().set_input_as_handled()
-		_on_slot_activated(_focused_slot_index())
+		if _is_quit_focused():
+			get_tree().quit()
+		else:
+			_on_slot_activated(_focused_slot_index())
 	elif event.is_action_pressed("arcade_b"):
 		get_viewport().set_input_as_handled()
-		_begin_edit_slot(_focused_slot_index())
+		if not _is_quit_focused():
+			_begin_edit_slot(_focused_slot_index())
 	elif event.is_action_pressed("arcade_start") and ArcadeManager.has_active_profile():
 		get_viewport().set_input_as_handled()
 		close()
@@ -136,6 +156,10 @@ func _handle_edit_input(event: InputEvent) -> void:
 		_slot_panel.visible = true
 		_edit_panel.visible = false
 		_slot_buttons[_edit_slot].grab_focus()
+
+
+func _is_quit_focused() -> bool:
+	return _quit_btn != null and get_viewport().gui_get_focus_owner() == _quit_btn
 
 
 func _focused_slot_index() -> int:
@@ -253,7 +277,7 @@ func _build_ui() -> void:
 
 	# Marquee header inside 320x240
 	var brand := Label.new()
-	brand.text = "GODOT ARCADE"
+	brand.text = "PICO ARCADE"
 	brand.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	brand.add_theme_font_size_override("font_size", 16)
 	brand.add_theme_color_override("font_color", P8.BLUE)
@@ -313,6 +337,14 @@ func _build_ui() -> void:
 	_hint_label.add_theme_font_size_override("font_size", 8)
 	_hint_label.add_theme_color_override("font_color", P8.INDIGO)
 	_slot_panel.add_child(_hint_label)
+
+	if not OS.has_feature("web"):
+		_quit_btn = Button.new()
+		_quit_btn.text = "QUIT GAME"
+		_quit_btn.custom_minimum_size = Vector2(0, 20)
+		_quit_btn.add_theme_font_size_override("font_size", 8)
+		_quit_btn.pressed.connect(func() -> void: get_tree().quit())
+		_slot_panel.add_child(_quit_btn)
 
 	# --- 3-Letter Initial Editor Panel ---
 	_edit_panel = VBoxContainer.new()

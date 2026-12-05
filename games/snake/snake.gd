@@ -47,9 +47,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	world.handle_input(event)
 
 
-func _on_game_over(score: int, best: int, made_top3: bool) -> void:
+func _on_game_over(score: int, best: int, rank: int) -> void:
 	_game_over = true
-	ArcadeManager.show_game_over(score, best, made_top3, _start_game)
+	ArcadeManager.show_game_over(score, best, rank, _start_game)
 
 
 func _on_player_acted() -> void:

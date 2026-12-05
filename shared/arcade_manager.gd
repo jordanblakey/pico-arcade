@@ -34,6 +34,10 @@ var _pause_display: TextureRect
 var _pause_panel: PanelContainer
 var _gameover_panel: PanelContainer
 var _go_score_lbl: Label
+var _go_rank_row: HBoxContainer
+var _go_medal_icon: Control
+var _go_rank_lbl: Label
+var _go_medal_color: Color = P8.YELLOW
 var _go_retry_btn: Button
 var _go_hub_btn: Button
 var _go_retry_cb: Callable
@@ -159,9 +163,9 @@ func get_best_score(game_id: String) -> int:
 	return int(top[0].get("score", 0))
 
 
-func record_score(game_id: String, score: int) -> bool:
+func record_score(game_id: String, score: int) -> int:
 	if score <= 0:
-		return false
+		return 0
 	var tag := active_initials if active_initials != "" else "PLY"
 	var boards: Dictionary = _save_data["leaderboards"]
 	var list: Array = boards.get(game_id, []).duplicate(true)
@@ -174,7 +178,8 @@ func record_score(game_id: String, score: int) -> bool:
 		list.resize(MAX_TOP_SCORES)
 	boards[game_id] = list
 	_write_save_data()
-	return list.has(entry)
+	var idx := list.rfind(entry)
+	return idx + 1 if idx >= 0 else 0
 
 
 func _load_save_data() -> void:
@@ -215,9 +220,26 @@ func _write_save_data() -> void:
 
 # --- Pause & Game Over Modal Routing ---
 
-func show_game_over(score: int, best: int, made_board: bool, on_retry: Callable) -> void:
-	var suffix := "\nNEW TOP 3!" if made_board else ""
-	_go_score_lbl.text = "SCORE %05d  HI %05d%s" % [score, best, suffix]
+func show_game_over(score: int, best: int, rank: int, on_retry: Callable) -> void:
+	_go_score_lbl.text = "SCORE %05d  HI %05d" % [score, best]
+	if rank >= 1 and rank <= 3:
+		match rank:
+			1:
+				_go_medal_color = P8.YELLOW
+				_go_rank_lbl.text = "NEW #1 HIGH SCORE!"
+				_go_rank_lbl.add_theme_color_override("font_color", P8.YELLOW)
+			2:
+				_go_medal_color = P8.LIGHT_GRAY
+				_go_rank_lbl.text = "NEW #2 SCORE!"
+				_go_rank_lbl.add_theme_color_override("font_color", P8.WHITE)
+			3:
+				_go_medal_color = P8.ORANGE
+				_go_rank_lbl.text = "NEW #3 SCORE!"
+				_go_rank_lbl.add_theme_color_override("font_color", P8.ORANGE)
+		_go_rank_row.visible = true
+		_go_medal_icon.queue_redraw()
+	else:
+		_go_rank_row.visible = false
 	_go_retry_cb = on_retry
 	_pause_panel.visible = false
 	_gameover_panel.visible = true
@@ -520,6 +542,25 @@ func _build_pause_menu() -> void:
 	_go_score_lbl.add_theme_font_size_override("font_size", 8)
 	_go_score_lbl.add_theme_color_override("font_color", P8.WHITE)
 	go_vbox.add_child(_go_score_lbl)
+
+	_go_rank_row = HBoxContainer.new()
+	_go_rank_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_go_rank_row.add_theme_constant_override("separation", 4)
+	_go_rank_row.visible = false
+	go_vbox.add_child(_go_rank_row)
+
+	_go_medal_icon = Control.new()
+	_go_medal_icon.custom_minimum_size = Vector2(5, 9)
+	_go_medal_icon.draw.connect(func() -> void:
+		_go_medal_icon.draw_rect(Rect2(0, 2, 4, 4), _go_medal_color, true)
+		_go_medal_icon.draw_rect(Rect2(1, 3, 1, 1), P8.WHITE, true)
+	)
+	_go_rank_row.add_child(_go_medal_icon)
+
+	_go_rank_lbl = Label.new()
+	_go_rank_lbl.add_theme_font_size_override("font_size", 8)
+	_go_rank_lbl.add_theme_color_override("font_color", P8.YELLOW)
+	_go_rank_row.add_child(_go_rank_lbl)
 
 	_go_retry_btn = Button.new()
 	_go_retry_btn.text = "PLAY AGAIN"

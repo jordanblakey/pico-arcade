@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Exports Godot Arcade (Web + Windows) and pushes both channels to itch.io via butler.
+    Exports Pico Arcade (Web + Windows) and pushes both channels to itch.io via butler.
 
 .EXAMPLE
     .\publish.ps1
@@ -8,8 +8,8 @@
     .\publish.ps1 -DryRun
 #>
 param(
-    [string]$ItchTarget = "jordanblakey/godot-arcade",
-    [string]$GodotExe = (Join-Path (Split-Path $PSScriptRoot -Parent) "Godot_v4.7.2-stable_win64.exe"),
+    [string]$ItchTarget = "jordanblakey/pico-arcade",
+    [string]$GodotExe = (Join-Path $env:LOCALAPPDATA "Programs\Godot\Godot_v4.7.2-stable_win64.exe"),
     [string]$ButlerExe = (Join-Path $env:LOCALAPPDATA "butler\butler.exe"),
     [switch]$WebOnly,
     [switch]$WindowsOnly,
@@ -65,4 +65,4 @@ if ($doWin) {
     if ($LASTEXITCODE -ne 0) { throw "butler push :windows failed." }
 }
 
-Write-Host "`nDone! Live at https://jordanblakey.itch.io/godot-arcade" -ForegroundColor Cyan
+Write-Host "`nDone! Live at https://jordanblakey.itch.io/pico-arcade" -ForegroundColor Cyan

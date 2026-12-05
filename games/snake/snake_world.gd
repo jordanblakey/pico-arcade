@@ -2,7 +2,7 @@ extends Node2D
 ## True 320x240 (4:3) Snake locked strictly to the PICO-8 16-color palette — zero alpha, zero gradients.
 
 signal hud_changed(score: int, best: int, length: int, boosting: bool)
-signal game_over_triggered(score: int, best: int, made_top3: bool)
+signal game_over_triggered(score: int, best: int, rank: int)
 signal player_acted
 
 const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
@@ -187,10 +187,10 @@ func _die() -> void:
 	if sfx:
 		sfx.play("ship_explode", 0.05)
 	_rumble(0.60, 0.75, 0.35)
-	var made_board := ArcadeManager.record_score(GAME_ID, _score)
+	var rank := ArcadeManager.record_score(GAME_ID, _score)
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	hud_changed.emit(_score, _best, _snake.size(), false)
-	game_over_triggered.emit(_score, _best, made_board)
+	game_over_triggered.emit(_score, _best, rank)
 
 
 func _spawn_pixel_burst(pos: Vector2, ramp: Array[Color], count: int, max_spd: float, duration: float) -> void:

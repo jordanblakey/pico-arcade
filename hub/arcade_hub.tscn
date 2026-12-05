@@ -68,7 +68,7 @@ theme_override_constants/separation = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.160784, 0.678431, 1, 1)
 theme_override_font_sizes/font_size = 16
-text = "GODOT ARCADE"
+text = "PICO ARCADE"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="LowResViewport/HubUI/Margin/VBox/Header"]

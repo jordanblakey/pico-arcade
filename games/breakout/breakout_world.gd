@@ -1,7 +1,7 @@
 extends Node2D
 ## 320x240 PICO-8 Breakout world running inside LowResViewport.
 
-signal game_over_triggered(score: int, best: int, made_top3: bool)
+signal game_over_triggered(score: int, best: int, rank: int)
 signal player_acted
 
 const P8 := preload("res://shared/pico8.gd")
@@ -304,10 +304,10 @@ func _on_ball_lost(lost_ball: CharacterBody2D) -> void:
 		_game_over = true
 		for p in powerups_layer.get_children():
 			p.queue_free()
-		var made_board := ArcadeManager.record_score(GAME_ID, score)
+		var rank := ArcadeManager.record_score(GAME_ID, score)
 		best_score = ArcadeManager.get_best_score(GAME_ID)
 		hud_draw.queue_redraw()
-		game_over_triggered.emit(score, best_score, made_board)
+		game_over_triggered.emit(score, best_score, rank)
 	else:
 		_spawn_ball(true)
 

@@ -175,6 +175,29 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 						draw_rect(Rect2(center.x - 11 + x * 2, center.y - 10 + y * 2, 2, 2), P8.PINK, true)
 			draw_rect(Rect2(center.x - 1, center.y + 8, 2, 5), P8.YELLOW, true)
 
+		"pakku":
+			# Yellow Pakku chomping pellets toward a red ghost
+			var pts := PackedVector2Array([center + Vector2(-12, 0)])
+			for i in range(11):
+				var a := lerpf(0.55, TAU - 0.55, float(i) / 10.0)
+				pts.append(center + Vector2(-12, 0) + Vector2.from_angle(a) * 8.0)
+			draw_colored_polygon(pts, P8.YELLOW)
+			# Two peach pellets
+			draw_rect(Rect2(center.x - 1, center.y - 1, 2, 2), P8.PEACH, true)
+			draw_rect(Rect2(center.x + 5, center.y - 1, 2, 2), P8.PEACH, true)
+			# Mini red ghost
+			var gx := center.x + 15
+			var gy := center.y
+			draw_rect(Rect2(gx - 3, gy - 6, 6, 2), P8.RED, true)
+			draw_rect(Rect2(gx - 5, gy - 4, 10, 8), P8.RED, true)
+			draw_rect(Rect2(gx - 5, gy + 4, 3, 2), P8.RED, true)
+			draw_rect(Rect2(gx - 1, gy + 4, 2, 2), P8.RED, true)
+			draw_rect(Rect2(gx + 2, gy + 4, 3, 2), P8.RED, true)
+			draw_rect(Rect2(gx - 4, gy - 2, 3, 3), P8.WHITE, true)
+			draw_rect(Rect2(gx + 1, gy - 2, 3, 3), P8.WHITE, true)
+			draw_rect(Rect2(gx - 4, gy - 1, 1, 2), P8.BLUE, true)
+			draw_rect(Rect2(gx + 1, gy - 1, 1, 2), P8.BLUE, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

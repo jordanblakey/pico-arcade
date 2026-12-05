@@ -1,7 +1,7 @@
 extends Node2D
 ## 320x240 PICO-8 Asteroids world running inside the LowResViewport.
 
-signal game_over_triggered(score: int, best: int, made_top3: bool)
+signal game_over_triggered(score: int, best: int, rank: int)
 signal player_acted
 
 const P8 := preload("res://shared/pico8.gd")
@@ -210,10 +210,10 @@ func _on_ship_hit() -> void:
 
 	if lives <= 0:
 		_game_over = true
-		var made_board := ArcadeManager.record_score(GAME_ID, score)
+		var rank := ArcadeManager.record_score(GAME_ID, score)
 		best_score = ArcadeManager.get_best_score(GAME_ID)
 		hud_draw.queue_redraw()
-		game_over_triggered.emit(score, best_score, made_board)
+		game_over_triggered.emit(score, best_score, rank)
 	else:
 		get_tree().create_timer(1.4).timeout.connect(func() -> void:
 			if not _game_over:
