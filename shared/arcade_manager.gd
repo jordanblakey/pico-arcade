@@ -2,6 +2,7 @@ extends Node
 
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
 const CRT_SHADER := preload("res://shared/crt.gdshader")
+const CRT_WEB_SHADER := preload("res://shared/crt_web.gdshader")
 const SETTINGS_PATH := "user://arcade_settings.cfg"
 const SAVE_PATH := "user://arcade_save.json"
 const MAX_PROFILES := 3
@@ -326,7 +327,7 @@ func _build_crt_overlay() -> void:
 	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
-	mat.shader = CRT_SHADER
+	mat.shader = CRT_WEB_SHADER if OS.has_feature("web") else CRT_SHADER
 	rect.material = mat
 	_crt_layer.add_child(rect)
 
