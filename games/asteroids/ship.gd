@@ -70,18 +70,27 @@ func _physics_process(delta: float) -> void:
 			hit_by_asteroid.emit()
 			return
 
-	# Rotation (A/D or Left/Right)
+	# Rotation (A/D, Left/Right, D-Pad, or Left Stick X)
 	var turn := 0.0
-	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
+	if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_LEFT):
 		turn -= 1.0
-	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT):
+	if Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_RIGHT):
 		turn += 1.0
+	var stick_x := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+	if absf(stick_x) > 0.2:
+		turn = clampf(turn + stick_x, -1.0, 1.0)
 	if turn != 0.0:
 		rotation += turn * rotation_speed * delta
 		_mark_acted()
 
-	# Thrust (W or Up)
-	_is_thrusting = Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)
+	# Thrust (W, Up, D-Pad Up, Left Stick Up, or Right Trigger)
+	_is_thrusting = (
+		Input.is_physical_key_pressed(KEY_W)
+		or Input.is_physical_key_pressed(KEY_UP)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_DPAD_UP)
+		or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) < -0.35
+		or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT) > 0.25
+	)
 	if _is_thrusting:
 		velocity += Vector2.from_angle(rotation) * thrust_accel * delta
 		if velocity.length() > max_speed:
@@ -93,8 +102,14 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	_wrap_screen()
 
-	# Fire (Space or Left Mouse)
-	var wants_fire := Input.is_physical_key_pressed(KEY_SPACE) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	# Fire (Space, Left Mouse, Gamepad A / X / RB)
+	var wants_fire := (
+		Input.is_physical_key_pressed(KEY_SPACE)
+		or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_A)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_X)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER)
+	)
 	if wants_fire and _fire_timer <= 0.0:
 		_fire_timer = fire_cooldown
 		var forward := Vector2.from_angle(rotation)
@@ -103,8 +118,15 @@ func _physics_process(delta: float) -> void:
 		fired.emit(muzzle, forward, velocity)
 		_mark_acted()
 
-	# Hyperspace warp (Shift)
-	if Input.is_physical_key_pressed(KEY_SHIFT) and _hyper_timer <= 0.0:
+	# Hyperspace warp (Shift, Gamepad B / Y / LB / LT)
+	var wants_hyper := (
+		Input.is_physical_key_pressed(KEY_SHIFT)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_Y)
+		or Input.is_joy_button_pressed(0, JOY_BUTTON_LEFT_SHOULDER)
+		or Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT) > 0.35
+	)
+	if wants_hyper and _hyper_timer <= 0.0:
 		_hyper_timer = hyperspace_cooldown
 		var old_pos := position
 		var vp := get_viewport_rect().size

@@ -59,9 +59,18 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _game_over and event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_SPACE or event.physical_keycode == KEY_R or event.physical_keycode == KEY_ENTER:
-			_start_new_game()
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
+		controls_label.text = "L-STICK / D-PAD ROTATE   •   UP / RT THRUST   •   A / RB FIRE   •   B / LB HYPERSPACE   •   START HUB"
+	elif event is InputEventKey and event.pressed:
+		controls_label.text = "A/D or LEFT/RIGHT ROTATE   •   W/UP THRUST   •   SPACE / CLICK FIRE   •   SHIFT HYPERSPACE   •   ESC HUB"
+
+	if _game_over:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_SPACE or event.physical_keycode == KEY_R or event.physical_keycode == KEY_ENTER:
+				_start_new_game()
+		elif event is InputEventJoypadButton and event.pressed:
+			if event.button_index == JOY_BUTTON_A or event.button_index == JOY_BUTTON_X:
+				_start_new_game()
 
 
 func _start_new_game() -> void:
@@ -128,6 +137,7 @@ func _on_ship_fired(pos: Vector2, direction: Vector2, ship_velocity: Vector2) ->
 	bullet.setup(pos, direction, ship_velocity)
 	bullets_layer.add_child(bullet)
 	sfx.play("laser", 0.08, -2.0)
+	_rumble(0.18, 0.0, 0.05)
 
 
 func _on_ship_hyperspaced(old_pos: Vector2, new_pos: Vector2) -> void:
@@ -151,21 +161,24 @@ func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, color
 
 	_update_hud()
 
-	# Audio, screen shake, and particle burst scaled by rock size
+	# Audio, screen shake, rumble, and particle burst scaled by rock size
 	match asteroid_size:
 		0:  # LARGE -> split into 2 MEDIUM
 			sfx.play("explosion_large", 0.08)
 			_add_trauma(0.42)
+			_rumble(0.35, 0.45, 0.16)
 			_spawn_burst(pos, color, 20, 230.0, 60.0, 0.58)
 			_split_asteroid(pos, 1)
 		1:  # MEDIUM -> split into 2 SMALL
 			sfx.play("explosion_medium", 0.10)
 			_add_trauma(0.28)
+			_rumble(0.25, 0.25, 0.11)
 			_spawn_burst(pos, color, 14, 200.0, 40.0, 0.45)
 			_split_asteroid(pos, 2)
 		_:  # SMALL -> boom!
 			sfx.play("explosion_small", 0.12)
 			_add_trauma(0.18)
+			_rumble(0.20, 0.10, 0.07)
 			_spawn_burst(pos, color, 10, 175.0, 28.0, 0.35)
 
 	if _asteroids_remaining == 0 and not _game_over:
@@ -191,6 +204,7 @@ func _on_ship_hit() -> void:
 	lives -= 1
 	_update_hud()
 	_add_trauma(0.85)
+	_rumble(0.65, 0.85, 0.42)
 	sfx.play("ship_explode", 0.04, 2.0)
 	_spawn_burst(death_pos, Color(0.22, 0.96, 1.0), 28, 300.0, 82.0, 0.78)
 	_spawn_burst(death_pos, Color(1.0, 0.62, 0.2), 18, 220.0, 50.0, 0.6)
@@ -218,6 +232,11 @@ func _spawn_burst(pos: Vector2, color: Color, count: int, speed: float, ring_r: 
 
 func _add_trauma(amount: float) -> void:
 	_shake_trauma = minf(1.0, _shake_trauma + amount)
+
+
+func _rumble(weak: float, strong: float, duration: float) -> void:
+	if Input.get_connected_joypads().size() > 0:
+		Input.start_joy_vibration(0, weak, strong, duration)
 
 
 func _update_hud() -> void:
