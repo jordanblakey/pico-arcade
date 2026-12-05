@@ -282,6 +282,8 @@ func _spawn_powerup(pos: Vector2) -> void:
 
 
 func _on_powerup_collected(kind: int, pos: Vector2) -> void:
+	if _game_over:
+		return
 	sfx.play("extra_life", 0.04, -1.0)
 	_rumble(0.25, 0.25, 0.10)
 	match kind:
@@ -328,6 +330,8 @@ func _on_ball_lost(lost_ball: CharacterBody2D) -> void:
 
 func _trigger_game_over() -> void:
 	_game_over = true
+	for p in powerups_layer.get_children():
+		p.queue_free()
 	var made_board := ArcadeManager.record_score(GAME_ID, score)
 	best_score = ArcadeManager.get_best_score(GAME_ID)
 	_update_hud()
