@@ -38,18 +38,18 @@ $doWin = -not $WebOnly
 if (-not $SkipExport) {
     if ($doWeb) {
         Write-Host "`n==> Exporting Web (HTML5)..." -ForegroundColor Cyan
-        & $GodotExe --headless --path $PSScriptRoot --export-release "Web"
+        & $GodotExe --headless --path $PSScriptRoot --export-release "Web" 2>&1 | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Web export failed (exit $LASTEXITCODE)." }
     }
     if ($doWin) {
         Write-Host "`n==> Exporting Windows Desktop (.exe)..." -ForegroundColor Cyan
-        & $GodotExe --headless --path $PSScriptRoot --export-release "Windows Desktop"
+        & $GodotExe --headless --path $PSScriptRoot --export-release "Windows Desktop" 2>&1 | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Windows export failed (exit $LASTEXITCODE)." }
     }
 }
 
 if ($DryRun) {
-    Write-Host "`n==> DryRun enabled — skipping butler push." -ForegroundColor Yellow
+    Write-Host "`n==> DryRun enabled - skipping butler push." -ForegroundColor Yellow
     exit 0
 }
 
