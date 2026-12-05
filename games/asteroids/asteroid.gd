@@ -4,27 +4,30 @@ enum Size {LARGE, MEDIUM, SMALL}
 
 signal destroyed(pos: Vector2, asteroid_size: Size, points: int, color: Color)
 
+const P8 := preload("res://shared/pico8.gd")
+const VIEW_SIZE := Vector2(320.0, 240.0)
+
 const SIZE_CONFIG := {
 	Size.LARGE: {
-		"radius": 44.0,
-		"speed_min": 65.0,
-		"speed_max": 125.0,
+		"radius": 16.0,
+		"speed_min": 22.0,
+		"speed_max": 42.0,
 		"points": 20,
-		"color": Color(0.62, 0.92, 1.0),
+		"color": P8.BLUE,
 	},
 	Size.MEDIUM: {
-		"radius": 26.0,
-		"speed_min": 115.0,
-		"speed_max": 190.0,
+		"radius": 10.0,
+		"speed_min": 36.0,
+		"speed_max": 62.0,
 		"points": 50,
-		"color": Color(0.76, 0.62, 1.0),
+		"color": P8.PINK,
 	},
 	Size.SMALL: {
-		"radius": 14.0,
-		"speed_min": 165.0,
-		"speed_max": 255.0,
+		"radius": 5.5,
+		"speed_min": 52.0,
+		"speed_max": 82.0,
 		"points": 100,
-		"color": Color(1.0, 0.78, 0.35),
+		"color": P8.YELLOW,
 	},
 }
 
@@ -33,9 +36,10 @@ var velocity := Vector2.ZERO
 var spin_speed := 0.0
 var _points := PackedVector2Array()
 var _closed_points := PackedVector2Array()
-var _radius := 44.0
-var _color := Color(0.62, 0.92, 1.0)
+var _radius := 16.0
+var _color: Color = P8.BLUE
 var _destroyed := false
+
 
 func setup(spawn_pos: Vector2, size_tier: Size, speed_scale: float = 1.0) -> void:
 	position = spawn_pos
@@ -60,12 +64,12 @@ func _ready() -> void:
 
 
 func _generate_polygon() -> void:
-	var vert_count := randi_range(9, 13)
+	var vert_count := randi_range(8, 11)
 	_points = PackedVector2Array()
 	for i in vert_count:
 		var base_angle := (float(i) / float(vert_count)) * TAU
 		var angle := base_angle + randf_range(-0.18, 0.18)
-		var r := _radius * randf_range(0.72, 1.15)
+		var r := _radius * randf_range(0.74, 1.14)
 		_points.append(Vector2.from_angle(angle) * r)
 
 	_closed_points = _points.duplicate()
@@ -79,16 +83,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _wrap_screen() -> void:
-	var vp := get_viewport_rect().size
-	var margin := _radius + 10.0
+	var margin := _radius + 4.0
 	if position.x < -margin:
-		position.x = vp.x + margin
-	elif position.x > vp.x + margin:
-		position.x = - margin
+		position.x = VIEW_SIZE.x + margin
+	elif position.x > VIEW_SIZE.x + margin:
+		position.x = -margin
 	if position.y < -margin:
-		position.y = vp.y + margin
-	elif position.y > vp.y + margin:
-		position.y = - margin
+		position.y = VIEW_SIZE.y + margin
+	elif position.y > VIEW_SIZE.y + margin:
+		position.y = -margin
 
 
 func hit() -> void:
@@ -103,8 +106,5 @@ func hit() -> void:
 func _draw() -> void:
 	if _closed_points.size() < 3:
 		return
-	var fill_col := Color(_color.r * 0.14, _color.g * 0.14, _color.b * 0.22, 0.65)
-	draw_colored_polygon(_points, fill_col)
-	draw_polyline(_closed_points, Color(_color.r, _color.g, _color.b, 0.30), 6.0, true)
-	draw_polyline(_closed_points, _color, 2.2, true)
-	draw_polyline(_closed_points, Color(1.0, 1.0, 1.0, 0.65), 1.0, true)
+	draw_colored_polygon(_points, P8.DARK_BLUE)
+	draw_polyline(_closed_points, _color, 1.0, false)

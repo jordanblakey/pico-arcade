@@ -1,19 +1,22 @@
 extends Area2D
-## Falling neon power-up capsule (WIDE, MULTI, LIFE).
+## 320x240 PICO-8 falling power-up capsule (WIDE, MULTI, LIFE).
 
-enum Kind { WIDE, MULTI, LIFE }
+enum Kind {WIDE, MULTI, LIFE}
 
 signal collected(kind: Kind, pos: Vector2)
 
+const P8 := preload("res://shared/pico8.gd")
+const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
+
 const KIND_CFG := {
-	Kind.WIDE: {"label": "W", "color": Color(0.22, 0.96, 1.0)},
-	Kind.MULTI: {"label": "3X", "color": Color(1.0, 0.42, 0.88)},
-	Kind.LIFE: {"label": "+1", "color": Color(0.45, 1.0, 0.55)},
+	Kind.WIDE: {"label": "W", "color": P8.BLUE},
+	Kind.MULTI: {"label": "3", "color": P8.PINK},
+	Kind.LIFE: {"label": "+", "color": P8.GREEN},
 }
 
 var kind: Kind = Kind.WIDE
-var fall_speed := 185.0
-var _pulse := 0.0
+var fall_speed := 62.0
+var _blink := 0.0
 var _taken := false
 
 
@@ -26,7 +29,7 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 1
 	var shape := RectangleShape2D.new()
-	shape.size = Vector2(36, 18)
+	shape.size = Vector2(14, 9)
 	var col := CollisionShape2D.new()
 	col.shape = shape
 	add_child(col)
@@ -34,9 +37,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_pulse += delta * 6.0
+	_blink += delta * 10.0
 	position.y += fall_speed * delta
-	if position.y > get_viewport_rect().size.y + 30.0:
+	if position.y > 250.0:
 		queue_free()
 		return
 	queue_redraw()
@@ -54,10 +57,7 @@ func _on_body_entered(body: Node2D) -> void:
 func _draw() -> void:
 	var cfg: Dictionary = KIND_CFG[kind]
 	var c: Color = cfg["color"]
-	var rect := Rect2(-18, -9, 36, 18)
-	var glow_a := 0.25 + 0.12 * sin(_pulse)
-	draw_rect(rect.grow(3.0), Color(c.r, c.g, c.b, glow_a), true)
-	draw_rect(rect, Color(c.r * 0.2, c.g * 0.2, c.b * 0.25, 0.95), true)
-	draw_rect(rect, c, false, 2.0)
-	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(-18, 5), str(cfg["label"]), HORIZONTAL_ALIGNMENT_CENTER, 36.0, 12, Color(1, 1, 1, 0.98))
+	var border := P8.WHITE if int(_blink) % 2 == 0 else c
+	draw_rect(Rect2(-7, -5, 14, 10), P8.DARK_BLUE, true)
+	draw_rect(Rect2(-7, -5, 14, 10), border, false, 1.0)
+	draw_string(SILKSCREEN_FONT, Vector2(-7, 3), str(cfg["label"]), HORIZONTAL_ALIGNMENT_CENTER, 14.0, 8, c)

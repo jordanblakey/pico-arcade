@@ -1,6 +1,7 @@
 extends Node
 
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
+const P8 := preload("res://shared/pico8.gd")
 const CRT_SHADER := preload("res://shared/crt.gdshader")
 const CRT_WEB_SHADER := preload("res://shared/crt_web.gdshader")
 const SAVE_PATH := "user://arcade_save.json"
@@ -28,6 +29,8 @@ var _save_data: Dictionary = {
 }
 
 var _pause_layer: CanvasLayer
+var _pause_vp: SubViewport
+var _pause_display: TextureRect
 var _crt_layer: CanvasLayer
 var _title_label: Label
 var _controls_box: VBoxContainer
@@ -236,7 +239,7 @@ func _input(event: InputEvent) -> void:
 		_resume_game()
 	elif event.is_action_pressed("arcade_a"):
 		get_viewport().set_input_as_handled()
-		var focused := get_viewport().gui_get_focus_owner()
+		var focused := _pause_vp.gui_get_focus_owner()
 		if focused is BaseButton:
 			focused.pressed.emit()
 	elif event.is_action_pressed("arcade_up"):
@@ -249,7 +252,7 @@ func _input(event: InputEvent) -> void:
 
 func _open_pause_menu(current_scene: Node) -> void:
 	var game_name := current_scene.name
-	_title_label.text = "PAUSED  -  %s" % game_name.to_upper()
+	_title_label.text = "PAUSED - %s" % game_name.to_upper()
 
 	for child in _controls_box.get_children():
 		child.queue_free()
@@ -262,18 +265,18 @@ func _open_pause_menu(current_scene: Node) -> void:
 
 	for row in rows:
 		var hbox := HBoxContainer.new()
-		hbox.add_theme_constant_override("separation", 18)
+		hbox.add_theme_constant_override("separation", 8)
 
 		var key_lbl := Label.new()
 		key_lbl.text = str(row[0])
-		key_lbl.custom_minimum_size = Vector2(160, 0)
-		key_lbl.add_theme_color_override("font_color", Color(0.22, 0.96, 1.0))
-		key_lbl.add_theme_font_size_override("font_size", 15)
+		key_lbl.custom_minimum_size = Vector2(96, 0)
+		key_lbl.add_theme_color_override("font_color", P8.BLUE)
+		key_lbl.add_theme_font_size_override("font_size", 8)
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = str(row[1])
-		desc_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
-		desc_lbl.add_theme_font_size_override("font_size", 15)
+		desc_lbl.add_theme_color_override("font_color", P8.WHITE)
+		desc_lbl.add_theme_font_size_override("font_size", 8)
 
 		hbox.add_child(key_lbl)
 		hbox.add_child(desc_lbl)
@@ -297,12 +300,21 @@ func _return_to_hub() -> void:
 
 func _move_pause_focus(dir: int) -> void:
 	var buttons: Array[Button] = [_resume_btn, _hub_btn]
-	var focused := get_viewport().gui_get_focus_owner()
+	var focused := _pause_vp.gui_get_focus_owner()
 	var idx := buttons.find(focused)
 	if idx == -1:
 		buttons[0].grab_focus()
 	else:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+
+
+func _on_pause_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		var scaled: InputEventMouse = event.duplicate()
+		var scale_v := Vector2(320.0, 240.0) / _pause_display.size
+		scaled.position = event.position * scale_v
+		scaled.global_position = scaled.position
+		_pause_vp.push_input(scaled)
 
 
 func _build_crt_overlay() -> void:
@@ -327,61 +339,78 @@ func _build_pause_menu() -> void:
 	_pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_pause_layer)
 
-	var backdrop := ColorRect.new()
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.03, 0.03, 0.08, 0.78)
-	_pause_layer.add_child(backdrop)
+	_pause_vp = SubViewport.new()
+	_pause_vp.size = Vector2i(320, 240)
+	_pause_vp.transparent_bg = true
+	_pause_vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_pause_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_pause_layer.add_child(_pause_vp)
+
+	var outer_center := CenterContainer.new()
+	outer_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_layer.add_child(outer_center)
+
+	_pause_display = TextureRect.new()
+	_pause_display.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_pause_display.custom_minimum_size = Vector2(800, 600)
+	_pause_display.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pause_display.texture = _pause_vp.get_texture()
+	_pause_display.gui_input.connect(_on_pause_gui_input)
+	outer_center.add_child(_pause_display)
+
+	var vp_root := Control.new()
+	vp_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_vp.add_child(vp_root)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_pause_layer.add_child(center)
+	vp_root.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(480, 0)
+	panel.custom_minimum_size = Vector2(276, 0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.06, 0.12, 0.96)
-	style.border_color = Color(0.22, 0.96, 1.0, 0.85)
+	style.bg_color = P8.BLACK
+	style.border_color = P8.BLUE
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 28
-	style.content_margin_right = 28
-	style.content_margin_top = 24
-	style.content_margin_bottom = 24
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 7)
 	panel.add_child(vbox)
 
 	_title_label = Label.new()
 	_title_label.text = "PAUSED"
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", 28)
-	_title_label.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
+	_title_label.add_theme_font_size_override("font_size", 16)
+	_title_label.add_theme_color_override("font_color", P8.WHITE)
 	vbox.add_child(_title_label)
 
 	var controls_header := Label.new()
 	controls_header.text = "CONTROLS"
-	controls_header.add_theme_font_size_override("font_size", 13)
-	controls_header.add_theme_color_override("font_color", Color(1.0, 0.42, 0.88, 0.95))
+	controls_header.add_theme_font_size_override("font_size", 8)
+	controls_header.add_theme_color_override("font_color", P8.PINK)
 	vbox.add_child(controls_header)
 
 	_controls_box = VBoxContainer.new()
-	_controls_box.add_theme_constant_override("separation", 6)
+	_controls_box.add_theme_constant_override("separation", 3)
 	vbox.add_child(_controls_box)
 
 	var sep := HSeparator.new()
 	vbox.add_child(sep)
 
 	_resume_btn = Button.new()
-	_resume_btn.text = "Resume"
-	_resume_btn.custom_minimum_size = Vector2(0, 40)
+	_resume_btn.text = "RESUME"
+	_resume_btn.custom_minimum_size = Vector2(0, 22)
 	_resume_btn.pressed.connect(_resume_game)
 	vbox.add_child(_resume_btn)
 
 	_hub_btn = Button.new()
-	_hub_btn.text = "Return to Arcade Hub"
-	_hub_btn.custom_minimum_size = Vector2(0, 40)
+	_hub_btn.text = "RETURN TO HUB"
+	_hub_btn.custom_minimum_size = Vector2(0, 22)
 	_hub_btn.pressed.connect(_return_to_hub)
 	vbox.add_child(_hub_btn)

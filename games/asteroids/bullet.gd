@@ -1,7 +1,10 @@
 extends Area2D
 
-@export var speed: float = 760.0
-@export var lifetime: float = 0.88
+const P8 := preload("res://shared/pico8.gd")
+const VIEW_SIZE := Vector2(320.0, 240.0)
+
+@export var speed: float = 235.0
+@export var lifetime: float = 0.85
 
 var velocity := Vector2.ZERO
 var _age := 0.0
@@ -29,15 +32,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _wrap_screen() -> void:
-	var vp := get_viewport_rect().size
 	if position.x < 0.0:
-		position.x += vp.x
-	elif position.x > vp.x:
-		position.x -= vp.x
+		position.x += VIEW_SIZE.x
+	elif position.x > VIEW_SIZE.x:
+		position.x -= VIEW_SIZE.x
 	if position.y < 0.0:
-		position.y += vp.y
-	elif position.y > vp.y:
-		position.y -= vp.y
+		position.y += VIEW_SIZE.y
+	elif position.y > VIEW_SIZE.y:
+		position.y -= VIEW_SIZE.y
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -50,7 +52,5 @@ func _on_area_entered(area: Area2D) -> void:
 
 
 func _draw() -> void:
-	var fade := clampf(1.0 - (_age / lifetime) * 0.35, 0.4, 1.0)
-	draw_line(Vector2(-12, 0), Vector2(6, 0), Color(1.0, 0.25, 0.82, 0.45 * fade), 6.0, true)
-	draw_line(Vector2(-10, 0), Vector2(6, 0), Color(1.0, 0.42, 0.88, fade), 2.6, true)
-	draw_circle(Vector2(4, 0), 2.4, Color(1.0, 1.0, 1.0, fade))
+	draw_line(Vector2(-4, 0), Vector2(2, 0), P8.PINK, 1.0, false)
+	draw_rect(Rect2(1, -1, 2, 2), P8.WHITE, true)

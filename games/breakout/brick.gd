@@ -1,15 +1,17 @@
 extends StaticBody2D
-## Breakable neon brick with optional multi-hit armor.
+## 320x240 PICO-8 breakable brick (zero alpha, crisp 1px pixel art).
 
 signal broken(pos: Vector2, points: int, color: Color)
 signal damaged(pos: Vector2, color: Color)
 
-var brick_size := Vector2(78.0, 24.0)
-var color := Color(1.0, 0.35, 0.45)
+const P8 := preload("res://shared/pico8.gd")
+
+var brick_size := Vector2(22.0, 8.0)
+var color: Color = P8.RED
 var points := 50
 var hp := 1
 var max_hp := 1
-var _flash := 0.0
+var _flash_timer := 0.0
 var _broken := false
 
 
@@ -32,8 +34,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _flash > 0.0:
-		_flash = maxf(0.0, _flash - delta * 6.0)
+	if _flash_timer > 0.0:
+		_flash_timer = maxf(0.0, _flash_timer - delta)
 		queue_redraw()
 
 
@@ -46,27 +48,24 @@ func hit() -> void:
 		broken.emit(position, points, color)
 		queue_free()
 	else:
-		_flash = 1.0
+		_flash_timer = 0.09
 		damaged.emit(position, color)
 		queue_redraw()
 
 
 func _draw() -> void:
 	var rect := Rect2(-brick_size * 0.5, brick_size)
-	var draw_col := color.lerp(Color(1, 1, 1), _flash * 0.75)
+	var fill := P8.WHITE if _flash_timer > 0.0 else color
+	draw_rect(rect, fill, true)
+	# 1px top highlight + bottom shadow for chunky 8-bit bevel
+	draw_rect(Rect2(rect.position.x, rect.position.y, brick_size.x, 1), P8.WHITE, true)
+	draw_rect(Rect2(rect.position.x, rect.end.y - 1, brick_size.x, 1), P8.DARK_BLUE, true)
 
-	# Translucent neon fill + crisp outline
-	draw_rect(rect, Color(draw_col.r * 0.25, draw_col.g * 0.25, draw_col.b * 0.28, 0.92), true)
-	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, 5), Color(draw_col.r, draw_col.g, draw_col.b, 0.35), true)
-	draw_rect(rect.grow(-1.0), draw_col, false, 2.0)
-
-	# Armored indicator (double inner bar when hp > 1)
 	if hp > 1:
-		draw_rect(rect.grow(-5.0), Color(0.95, 0.98, 1.0, 0.75), false, 1.4)
+		# Armored brick white inner pip
+		draw_rect(Rect2(-4, -1, 8, 2), P8.WHITE, true)
 	elif max_hp > 1:
-		# Cracked line on damaged armored brick
-		var p1 := Vector2(-10, -brick_size.y * 0.45)
-		var p2 := Vector2(2, 0)
-		var p3 := Vector2(-4, brick_size.y * 0.45)
-		draw_line(p1, p2, Color(0.05, 0.05, 0.1, 0.9), 2.0, true)
-		draw_line(p2, p3, Color(0.05, 0.05, 0.1, 0.9), 2.0, true)
+		# Cracked pixel seam
+		draw_rect(Rect2(-2, -3, 1, 3), P8.BLACK, true)
+		draw_rect(Rect2(-1, 0, 2, 1), P8.BLACK, true)
+		draw_rect(Rect2(1, 1, 1, 3), P8.BLACK, true)

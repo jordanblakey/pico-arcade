@@ -1,5 +1,7 @@
 extends Control
+## 320x240 (4:3) PICO-8 Arcade Hub running inside LowResViewport with mouse-forwarding.
 
+const P8 := preload("res://shared/pico8.gd")
 const GAME_TILE_SCRIPT := preload("res://hub/game_tile.gd")
 const PROFILE_OVERLAY_SCRIPT := preload("res://hub/profile_overlay.gd")
 const COLUMNS := 3
@@ -11,21 +13,21 @@ const CATALOG := [
 		"year": "1972",
 		"origin": "ATARI",
 		"subtitle": "Classic 2-player paddle rally.",
-		"history": "Created by Allan Alcorn as a training exercise for Atari co-founder Nolan Bushnell, Pong became the first commercially successful video game. Its coin-op prototype famously jammed at a Sunnyvale tavern because the coin box overflowed with quarters.",
+		"history": "Created by Allan Alcorn for Atari, Pong was the first hit video game. Its prototype famously jammed when the coin box overflowed with quarters.",
 		"scene": "res://games/pong/pong.tscn",
 		"icon": "pong",
-		"color": Color(0.22, 0.96, 1.0),
+		"color": P8.BLUE,
 	},
 	{
 		"id": "asteroids",
 		"title": "ASTEROIDS",
 		"year": "1979",
 		"origin": "ATARI",
-		"subtitle": "Neon vector ship, splitting rocks & hyperspace.",
-		"history": "Designed by Lyle Rains and Ed Logg, Asteroids popularized crisp vector-monitor graphics and Newtonian thrust physics. Players mastered screen-wrapping and the risky Hyperspace button while dodging splitting boulders and ruthless UFOs.",
+		"subtitle": "Vector ship & splitting rocks.",
+		"history": "Designed by Lyle Rains and Ed Logg, Asteroids popularized vector graphics, Newtonian drift, screen-wrapping, and the risky Hyperspace button.",
 		"scene": "res://games/asteroids/asteroids.tscn",
 		"icon": "asteroids",
-		"color": Color(1.0, 0.42, 0.88),
+		"color": P8.PINK,
 	},
 	{
 		"id": "breakout",
@@ -33,137 +35,45 @@ const CATALOG := [
 		"year": "1976",
 		"origin": "ATARI",
 		"subtitle": "Brick-smashing paddle arcade.",
-		"history": "Conceptualized by Nolan Bushnell and Steve Bristow as a single-player evolution of Pong, Breakout was famously engineered in four days by Steve Wozniak (with Steve Jobs). It later inspired Apple II hardware design and the entire brick-breaker genre.",
+		"history": "Engineered in 4 days by Steve Wozniak and Steve Jobs for Atari, Breakout evolved Pong into the solo brick-breaker genre.",
 		"scene": "res://games/breakout/breakout.tscn",
 		"icon": "breakout",
-		"color": Color(1.0, 0.78, 0.35),
+		"color": P8.ORANGE,
 	},
 	{
+		"id": "snake",
 		"title": "SNAKE",
 		"year": "1976",
 		"origin": "GREMLIN",
-		"subtitle": "Neon grid growth & speed combos.",
-		"history": "Born in arcades as Blockade by Gremlin Industries, the growing-trail concept became a global phenomenon two decades later when Nokia pre-installed Snake on hundreds of millions of mobile phones.",
-		"color": Color(0.45, 1.0, 0.55),
+		"subtitle": "Grid growth & speed combos.",
+		"history": "Born as Blockade by Gremlin Industries, the growing-trail concept became a global hit when Nokia bundled Snake on mobile phones.",
+		"scene": "res://games/snake/snake.tscn",
+		"icon": "snake",
+		"color": P8.GREEN,
 	},
-	{
-		"title": "INVADERS",
-		"year": "1978",
-		"origin": "TAITO",
-		"subtitle": "Marching alien waves & bunkers.",
-		"history": "Tomohiro Nishikado's Space Invaders sparked the golden age of arcade games. Its iconic accelerating heartbeat tempo was actually an accidental side effect of the CPU running faster as fewer aliens remained on screen.",
-		"color": Color(0.76, 0.62, 1.0),
-	},
-	{
-		"title": "PAC-MAZE",
-		"year": "1980",
-		"origin": "NAMCO",
-		"subtitle": "Dot-chomping maze chase.",
-		"history": "Inspired by a pizza with a missing slice, Toru Iwatani designed Pac-Man to appeal beyond sci-fi shooters. Each of the four ghosts runs a distinct pursuit algorithm, turning a simple maze into a timeless game of routing and baiting.",
-		"color": Color(1.0, 0.90, 0.25),
-	},
-	{
-		"title": "CENTIPEDE",
-		"year": "1981",
-		"origin": "ATARI",
-		"subtitle": "Mushroom field blaster.",
-		"history": "Co-designed by Dona Bailey and Ed Logg, Centipede paired trackball precision with a reactive mushroom battlefield. Shooting any segment splits the centipede into two independent chains racing toward the player.",
-		"color": Color(1.0, 0.45, 0.45),
-	},
-	{
-		"title": "FROGGER",
-		"year": "1981",
-		"origin": "KONAMI",
-		"subtitle": "Dodge traffic & hop across rivers.",
-		"history": "Konami's Frogger traded lasers for pure timing and rhythm, challenging players to read opposing lanes of traffic and drifting logs. Its instant readability made it an enduring arcade staple.",
-		"color": Color(0.35, 0.95, 0.55),
-	},
-	{
-		"title": "MISSILE CMD",
-		"year": "1980",
-		"origin": "ATARI",
-		"subtitle": "Defend neon cities from falling warheads.",
-		"history": "Created by Dave Theurer during the height of Cold War tension, Missile Command forced players to lead incoming MIRV warheads with finite interceptor batteries and make agonizing choices over which cities to save.",
-		"color": Color(1.0, 0.55, 0.25),
-	},
-	{
-		"title": "GALAGA",
-		"year": "1981",
-		"origin": "NAMCO",
-		"subtitle": "Diving starfighter swarms.",
-		"history": "The sequel to Galaxian introduced swooping entry formations, bonus Challenging Stages, and the unforgettable tractor-beam mechanic that lets players rescue a captured ship for double firepower.",
-		"color": Color(0.35, 0.75, 1.0),
-	},
-	{
-		"title": "LUNAR LANDER",
-		"year": "1979",
-		"origin": "ATARI",
-		"subtitle": "Gentle thrust physics touch-down.",
-		"history": "Adapting 1969 text-based mainframe simulations onto a vector monitor, Atari's Lunar Lander challenged players to manage scarce fuel and gravity to set down softly on treacherous crags.",
-		"color": Color(0.85, 0.90, 1.0),
-	},
-	{
-		"title": "TEMPEST",
-		"year": "1981",
-		"origin": "ATARI",
-		"subtitle": "Tube-shooter neon geometry.",
-		"history": "Dave Theurer's Tempest was one of the first color vector arcade games, projecting 3D geometric webs that players rotated around with a high-speed spinner dial while fending off lane-crawling flippers.",
-		"color": Color(1.0, 0.35, 0.85),
-	},
-	{
-		"title": "DEFENDER",
-		"year": "1981",
-		"origin": "WILLIAMS",
-		"subtitle": "Side-scrolling rescue shooter.",
-		"history": "Eugene Jarvis's Defender pioneered the horizontal wrap-around world and top-of-screen scanner radar, demanding blistering speed as players rescued humanoids from alien landers mid-air.",
-		"color": Color(0.30, 0.95, 0.85),
-	},
-	{
-		"title": "TETROMINO",
-		"year": "1984",
-		"origin": "PAJITNOV",
-		"subtitle": "Falling block line-clear puzzle.",
-		"history": "Created by Alexey Pajitnov on an Electronika 60 computer in Moscow, falling-tetromino puzzles became one of the most universal game designs ever made, thriving on every platform from arcades to handhelds.",
-		"color": Color(0.65, 0.55, 1.0),
-	},
-	{
-		"title": "TANK DUEL",
-		"year": "1977",
-		"origin": "ATARI",
-		"subtitle": "Ricochet combat arena.",
-		"history": "Inspired by Kee Games' 1974 Tank and bundled as Combat with the Atari 2600, head-to-head ricochet tank battles proved how much tension two-player couch rivalries can pack into a single screen.",
-		"color": Color(0.95, 0.75, 0.35),
-	},
-	{
-		"title": "BOMBER GRID",
-		"year": "1983",
-		"origin": "HUDSON SOFT",
-		"subtitle": "Blast maze walls & outsmart rivals.",
-		"history": "Shinichi Nakamoto's grid-bombing formula turned soft-block mazes, chain-reaction blasts, and fire-range power-ups into one of gaming's greatest local multiplayer battlegrounds.",
-		"color": Color(1.0, 0.45, 0.35),
-	},
-	{
-		"title": "BARREL JUMP",
-		"year": "1981",
-		"origin": "NINTENDO",
-		"subtitle": "Climb girders & dodge rolling hazards.",
-		"history": "Shigeru Miyamoto's Donkey Kong introduced single-screen jumping platformers, storytelling cutscenes, and a jump-man carpenter who would go on to define console gaming.",
-		"color": Color(1.0, 0.60, 0.30),
-	},
-	{
-		"title": "FLAPPY NEON",
-		"year": "2013",
-		"origin": "DOTGEARS",
-		"subtitle": "One-button endless pipe gauntlet.",
-		"history": "Dong Nguyen's Flappy Bird proved that pure 1980s one-button arcade difficulty still captivates players decades later — instant restarts, unforgiving gravity, and 'just one more try' tension.",
-		"color": Color(0.35, 0.95, 1.0),
-	},
+	{"title": "INVADERS", "year": "1978", "origin": "TAITO", "history": "Tomohiro Nishikado's Space Invaders sparked the golden age of arcades. Its speeding heartbeat was an accidental CPU speedup as aliens vanished.", "color": P8.INDIGO},
+	{"title": "PAC-MAZE", "year": "1980", "origin": "NAMCO", "history": "Inspired by a pizza with a missing slice, Toru Iwatani gave each of the four ghosts a unique pursuit AI.", "color": P8.YELLOW},
+	{"title": "CENTIPEDE", "year": "1981", "origin": "ATARI", "history": "Co-designed by Dona Bailey and Ed Logg, Centipede paired precision blasting with a reactive mushroom field.", "color": P8.RED},
+	{"title": "FROGGER", "year": "1981", "origin": "KONAMI", "history": "Konami's Frogger traded lasers for pure timing across traffic lanes and drifting river logs.", "color": P8.GREEN},
+	{"title": "MISSILE", "year": "1980", "origin": "ATARI", "history": "Dave Theurer's Missile Command forced players to lead incoming warheads with finite interceptor batteries.", "color": P8.ORANGE},
+	{"title": "GALAGA", "year": "1981", "origin": "NAMCO", "history": "Introduced swooping formations, Challenging Stages, and the tractor-beam rescue for double firepower.", "color": P8.BLUE},
+	{"title": "LANDER", "year": "1979", "origin": "ATARI", "history": "Atari's Lunar Lander challenged players to manage scarce fuel and gravity to touch down softly.", "color": P8.LIGHT_GRAY},
+	{"title": "TEMPEST", "year": "1981", "origin": "ATARI", "history": "One of the first color vector arcade games, projecting 3D geometric webs spun at blinding speed.", "color": P8.PINK},
+	{"title": "DEFENDER", "year": "1981", "origin": "WILLIAMS", "history": "Eugene Jarvis pioneered the horizontal wrap-around world and top-of-screen scanner radar.", "color": P8.BLUE},
+	{"title": "TETROMINO", "year": "1984", "origin": "PAJITNOV", "history": "Created by Alexey Pajitnov in Moscow, falling-block puzzles became one of gaming's most timeless designs.", "color": P8.INDIGO},
+	{"title": "TANK DUEL", "year": "1977", "origin": "ATARI", "history": "Head-to-head ricochet tank battles proved how much tension two-player couch rivalries pack into one screen.", "color": P8.YELLOW},
+	{"title": "BOMBER", "year": "1983", "origin": "HUDSON", "history": "Soft-block mazes, chain-reaction blasts, and fire-range power-ups created an iconic multiplayer brawler.", "color": P8.RED},
+	{"title": "BARRELS", "year": "1981", "origin": "NINTENDO", "history": "Shigeru Miyamoto introduced single-screen jumping platformers and arcade storytelling cutscenes.", "color": P8.ORANGE},
+	{"title": "FLAPPY", "year": "2013", "origin": "DOTGEARS", "history": "Proved pure 1980s one-button arcade difficulty and instant restarts still captivate players decades later.", "color": P8.BLUE},
 ]
 
-@onready var scroll_container: ScrollContainer = $Margin/VBox/ScrollContainer
-@onready var game_grid: GridContainer = $Margin/VBox/ScrollContainer/GridCenter/GameGrid
-@onready var subtitle_label: Label = $Margin/VBox/Header/SubtitleLabel
-@onready var footer_label: Label = $Margin/VBox/FooterLabel
+@onready var low_res_vp: SubViewport = $LowResViewport
+@onready var hub_ui: Control = $LowResViewport/HubUI
+@onready var screen_display: TextureRect = $Center/Frame/ScreenDisplay
+@onready var scroll_container: ScrollContainer = $LowResViewport/HubUI/Margin/VBox/ScrollContainer
+@onready var game_grid: GridContainer = $LowResViewport/HubUI/Margin/VBox/ScrollContainer/GridCenter/GameGrid
+@onready var subtitle_label: Label = $LowResViewport/HubUI/Margin/VBox/Header/SubtitleLabel
+@onready var footer_label: Label = $LowResViewport/HubUI/Margin/VBox/FooterLabel
 
 var _tiles: Array[Button] = []
 var _tile_data: Dictionary = {}
@@ -171,11 +81,9 @@ var _stick_dir := Vector2i.ZERO
 var _selected_tile: Button
 var _playable_count := 0
 
-# Profile selector overlay
-var _profile_overlay: CanvasLayer
+var _profile_overlay: Control
 
-# Cartridge Info / History modal nodes
-var _info_layer: CanvasLayer
+var _info_panel: Control
 var _info_title: Label
 var _info_meta: Label
 var _info_body: Label
@@ -201,13 +109,14 @@ func _ready() -> void:
 		_tiles.append(tile)
 		_tile_data[tile] = data
 
-	footer_label.text = "Z / A: PLAY   •   X / B: HISTORY & SCORES   •   ESC / START: SWITCH PLAYER"
+	footer_label.text = "Z/A:PLAY  X/B:INFO  ESC:PLAYER"
 	_build_info_modal()
 
 	_profile_overlay = PROFILE_OVERLAY_SCRIPT.new()
-	add_child(_profile_overlay)
+	hub_ui.add_child(_profile_overlay)
 	_profile_overlay.profile_chosen.connect(_on_profile_chosen)
 
+	screen_display.gui_input.connect(_on_screen_gui_input)
 	_update_header()
 
 	if _tiles.size() > 0:
@@ -219,9 +128,18 @@ func _ready() -> void:
 		_selected_tile.grab_focus()
 
 
+func _on_screen_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		var scaled: InputEventMouse = event.duplicate()
+		var scale_v := Vector2(320.0, 240.0) / screen_display.size
+		scaled.position = event.position * scale_v
+		scaled.global_position = scaled.position
+		low_res_vp.push_input(scaled)
+
+
 func _update_header() -> void:
 	var player_tag := ArcadeManager.active_initials if ArcadeManager.has_active_profile() else "---"
-	subtitle_label.text = "PLAYER: %s   •   %d / %d PLAYABLE" % [player_tag, _playable_count, CATALOG.size()]
+	subtitle_label.text = "PLAYER:%s   %d/%d PLAYABLE" % [player_tag, _playable_count, CATALOG.size()]
 	_refresh_tile_badges()
 
 
@@ -240,18 +158,17 @@ func _on_profile_chosen(_initials: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	# Profile overlay owns all input while visible
 	if _profile_overlay != null and _profile_overlay.visible:
+		_profile_overlay.handle_input(event)
 		return
 
-	# Modal open: route input exclusively to the Cartridge History modal
-	if _info_layer.visible:
+	if _info_panel.visible:
 		if event.is_action_pressed("arcade_b") or event.is_action_pressed("arcade_start") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_I or event.physical_keycode == KEY_BACKSPACE)):
 			get_viewport().set_input_as_handled()
 			_close_info_modal()
 		elif event.is_action_pressed("arcade_a"):
 			get_viewport().set_input_as_handled()
-			var focused := get_viewport().gui_get_focus_owner()
+			var focused := low_res_vp.gui_get_focus_owner()
 			if focused is BaseButton:
 				focused.pressed.emit()
 		elif event.is_action_pressed("arcade_up") or event.is_action_pressed("arcade_left"):
@@ -274,7 +191,6 @@ func _input(event: InputEvent) -> void:
 				_stick_dir = dir
 		return
 
-	# Shelf view: universal arcade_* actions + Left Stick + right-click
 	if event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y):
 		get_viewport().set_input_as_handled()
 		var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
@@ -301,7 +217,7 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("arcade_a"):
 		get_viewport().set_input_as_handled()
-		var focused := get_viewport().gui_get_focus_owner()
+		var focused := low_res_vp.gui_get_focus_owner()
 		if focused is BaseButton:
 			focused.pressed.emit()
 		elif _tiles.size() > 0:
@@ -326,7 +242,7 @@ func _input(event: InputEvent) -> void:
 func _move_grid_focus(delta: Vector2i) -> void:
 	if _tiles.is_empty():
 		return
-	var focused := get_viewport().gui_get_focus_owner()
+	var focused := low_res_vp.gui_get_focus_owner()
 	var idx := _tiles.find(focused)
 	if idx == -1:
 		_tiles[0].grab_focus()
@@ -357,7 +273,7 @@ func _on_tile_pressed(tile: Button) -> void:
 
 
 func _open_info_for_current() -> void:
-	var focused := get_viewport().gui_get_focus_owner()
+	var focused := low_res_vp.gui_get_focus_owner()
 	if focused is Button and _tile_data.has(focused):
 		_open_info_modal(focused)
 	elif _selected_tile != null:
@@ -367,47 +283,39 @@ func _open_info_for_current() -> void:
 func _open_info_modal(tile: Button) -> void:
 	_selected_tile = tile
 	var data: Dictionary = _tile_data[tile]
-	var accent: Color = data.get("color", Color(0.22, 0.96, 1.0))
+	var accent: Color = data.get("color", P8.BLUE)
 
 	_info_title.text = data.get("title", "UNTITLED")
 	_info_title.add_theme_color_override("font_color", accent)
-	_info_meta.text = "ORIGINAL RELEASE: %s   •   %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
+	_info_meta.text = "%s  -  %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
 	_info_body.text = data.get("history", data.get("subtitle", ""))
 
-	# Populate compact Top-3 cabinet leaderboard for score-based games
 	for child in _info_scores_box.get_children():
 		child.queue_free()
 	var game_id: String = data.get("id", "")
 	if game_id != "":
 		_info_scores_section.visible = true
 		var top := ArcadeManager.get_top_scores(game_id)
-		var rank_colors := [
-			Color(1.0, 0.86, 0.30),
-			Color(0.82, 0.88, 0.96),
-			Color(0.95, 0.62, 0.38),
-		]
+		var rank_colors := [P8.YELLOW, P8.WHITE, P8.ORANGE]
 		for rank in 3:
-			var row := HBoxContainer.new()
-			row.alignment = BoxContainer.ALIGNMENT_CENTER
-			row.add_theme_constant_override("separation", 24)
 			var tag := "---"
 			var pts_str := "000000"
-			var col: Color = Color(0.45, 0.52, 0.62, 0.7)
+			var col: Color = P8.DARK_GRAY
 			if rank < top.size():
 				tag = str(top[rank].get("initials", "---"))
 				pts_str = "%06d" % int(top[rank].get("score", 0))
 				col = rank_colors[rank]
 			var lbl := Label.new()
-			lbl.text = "%d.   %s   %s" % [rank + 1, tag, pts_str]
-			lbl.add_theme_font_size_override("font_size", 16)
+			lbl.text = "%d. %s %s" % [rank + 1, tag, pts_str]
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.add_theme_font_size_override("font_size", 8)
 			lbl.add_theme_color_override("font_color", col)
-			row.add_child(lbl)
-			_info_scores_box.add_child(row)
+			_info_scores_box.add_child(lbl)
 	else:
 		_info_scores_section.visible = false
 
 	_info_play_btn.visible = tile.playable
-	_info_layer.visible = true
+	_info_panel.visible = true
 	if tile.playable:
 		_info_play_btn.grab_focus()
 	else:
@@ -415,7 +323,7 @@ func _open_info_modal(tile: Button) -> void:
 
 
 func _close_info_modal() -> void:
-	_info_layer.visible = false
+	_info_panel.visible = false
 	if _selected_tile != null:
 		_selected_tile.grab_focus()
 
@@ -428,7 +336,7 @@ func _move_modal_focus(dir: int) -> void:
 	if btns.size() <= 1:
 		btns[0].grab_focus()
 		return
-	var focused := get_viewport().gui_get_focus_owner()
+	var focused := low_res_vp.gui_get_focus_owner()
 	var idx := btns.find(focused)
 	if idx == -1:
 		btns[0].grab_focus()
@@ -437,85 +345,78 @@ func _move_modal_focus(dir: int) -> void:
 
 
 func _build_info_modal() -> void:
-	_info_layer = CanvasLayer.new()
-	_info_layer.layer = 90
-	_info_layer.visible = false
-	add_child(_info_layer)
+	_info_panel = Control.new()
+	_info_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_info_panel.visible = false
+	hub_ui.add_child(_info_panel)
 
 	var backdrop := ColorRect.new()
-	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
-	backdrop.color = Color(0.02, 0.02, 0.06, 0.82)
-	_info_layer.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.color = P8.BLACK
+	_info_panel.add_child(backdrop)
 
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_info_layer.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_info_panel.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 0)
+	panel.custom_minimum_size = Vector2(292, 0)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.06, 0.13, 0.98)
-	style.border_color = Color(0.22, 0.96, 1.0, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 30
-	style.content_margin_right = 30
-	style.content_margin_top = 26
-	style.content_margin_bottom = 24
+	style.bg_color = P8.DARK_BLUE
+	style.border_color = P8.BLUE
+	style.set_border_width_all(1)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
 	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 6)
 	panel.add_child(vbox)
 
 	_info_title = Label.new()
 	_info_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info_title.add_theme_font_size_override("font_size", 32)
+	_info_title.add_theme_font_size_override("font_size", 16)
 	vbox.add_child(_info_title)
 
 	_info_meta = Label.new()
 	_info_meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_info_meta.add_theme_font_size_override("font_size", 13)
-	_info_meta.add_theme_color_override("font_color", Color(0.68, 0.78, 0.9, 0.95))
+	_info_meta.add_theme_font_size_override("font_size", 8)
+	_info_meta.add_theme_color_override("font_color", P8.LIGHT_GRAY)
 	vbox.add_child(_info_meta)
-
-	var sep := HSeparator.new()
-	vbox.add_child(sep)
 
 	_info_body = Label.new()
 	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info_body.custom_minimum_size = Vector2(500, 0)
-	_info_body.add_theme_font_size_override("font_size", 15)
-	_info_body.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 0.95))
+	_info_body.custom_minimum_size = Vector2(268, 0)
+	_info_body.add_theme_font_size_override("font_size", 8)
+	_info_body.add_theme_color_override("font_color", P8.WHITE)
 	vbox.add_child(_info_body)
 
 	_info_scores_section = VBoxContainer.new()
-	_info_scores_section.add_theme_constant_override("separation", 6)
+	_info_scores_section.add_theme_constant_override("separation", 3)
 	vbox.add_child(_info_scores_section)
 
-	var score_sep := HSeparator.new()
-	_info_scores_section.add_child(score_sep)
-
 	var score_hdr := Label.new()
-	score_hdr.text = "TOP 3 HIGH SCORES"
+	score_hdr.text = "- TOP 3 SCORES -"
 	score_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	score_hdr.add_theme_font_size_override("font_size", 13)
-	score_hdr.add_theme_color_override("font_color", Color(1.0, 0.42, 0.88, 0.95))
+	score_hdr.add_theme_font_size_override("font_size", 8)
+	score_hdr.add_theme_color_override("font_color", P8.PINK)
 	_info_scores_section.add_child(score_hdr)
 
 	_info_scores_box = VBoxContainer.new()
-	_info_scores_box.add_theme_constant_override("separation", 4)
+	_info_scores_box.add_theme_constant_override("separation", 2)
 	_info_scores_section.add_child(_info_scores_box)
 
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 16)
+	btn_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(btn_row)
 
 	_info_play_btn = Button.new()
-	_info_play_btn.text = "PLAY GAME"
-	_info_play_btn.custom_minimum_size = Vector2(180, 42)
+	_info_play_btn.text = "PLAY"
+	_info_play_btn.custom_minimum_size = Vector2(88, 22)
 	_info_play_btn.pressed.connect(func() -> void:
 		if _selected_tile != null and _selected_tile.playable:
 			ArcadeManager.mark_game_played(_selected_tile.game_id)
@@ -524,7 +425,7 @@ func _build_info_modal() -> void:
 	btn_row.add_child(_info_play_btn)
 
 	_info_close_btn = Button.new()
-	_info_close_btn.text = "BACK (X / B)"
-	_info_close_btn.custom_minimum_size = Vector2(160, 42)
+	_info_close_btn.text = "BACK"
+	_info_close_btn.custom_minimum_size = Vector2(76, 22)
 	_info_close_btn.pressed.connect(_close_info_modal)
 	btn_row.add_child(_info_close_btn)

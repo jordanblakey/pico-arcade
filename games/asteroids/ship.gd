@@ -5,19 +5,22 @@ signal hit_by_asteroid
 signal hyperspaced(old_pos: Vector2, new_pos: Vector2)
 signal player_acted
 
+const P8 := preload("res://shared/pico8.gd")
+const VIEW_SIZE := Vector2(320.0, 240.0)
+
 @export var rotation_speed: float = 4.6
-@export var thrust_accel: float = 460.0
-@export var max_speed: float = 440.0
-@export var drag: float = 0.992
+@export var thrust_accel: float = 165.0
+@export var max_speed: float = 135.0
+@export var drag: float = 0.990
 @export var fire_cooldown: float = 0.16
 @export var hyperspace_cooldown: float = 2.0
 
 var _ship_points := PackedVector2Array([
-	Vector2(18, 0),
-	Vector2(-14, -12),
-	Vector2(-8, 0),
-	Vector2(-14, 12),
-	Vector2(18, 0),
+	Vector2(6, 0),
+	Vector2(-5, -4),
+	Vector2(-3, 0),
+	Vector2(-5, 4),
+	Vector2(6, 0),
 ])
 
 var velocity := Vector2.ZERO
@@ -72,8 +75,8 @@ func _physics_process(delta: float) -> void:
 
 	# NES-style directional input using universal arcade_* actions + angle-gated Left Stick:
 	#   0..22 deg  -> thrust only
-	#  22..50 deg  -> thrust + rotate (mirrors holding Up + Left/Right on D-pad)
-	#   > 50 deg   -> rotate only (zero accidental thrust)
+	#  22..50 deg  -> thrust + rotate
+	#   > 50 deg   -> rotate only
 	var turn := Input.get_axis("arcade_left", "arcade_right")
 
 	var stick := Vector2(
@@ -92,7 +95,6 @@ func _physics_process(delta: float) -> void:
 		rotation += turn * rotation_speed * delta
 		_mark_acted()
 
-	# Thrust (arcade_up or straight-up Stick cone)
 	_is_thrusting = Input.is_action_pressed("arcade_up") or stick_thrust
 	if _is_thrusting:
 		velocity += Vector2.from_angle(rotation) * thrust_accel * delta
@@ -100,28 +102,24 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.normalized() * max_speed
 		_mark_acted()
 
-	# Gentle inertial space drag so steering feels crisp
 	velocity *= pow(drag, delta * 60.0)
 	position += velocity * delta
 	_wrap_screen()
 
-	# Fire (arcade_a or Left Mouse)
 	var wants_fire := Input.is_action_pressed("arcade_a") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	if wants_fire and _fire_timer <= 0.0:
 		_fire_timer = fire_cooldown
 		var forward := Vector2.from_angle(rotation)
-		var muzzle := position + forward * 20.0
-		velocity -= forward * 14.0  # Subtle punchy recoil
+		var muzzle := position + forward * 7.0
+		velocity -= forward * 5.0
 		fired.emit(muzzle, forward, velocity)
 		_mark_acted()
 
-	# Hyperspace warp (arcade_b)
 	var wants_hyper := Input.is_action_pressed("arcade_b")
 	if wants_hyper and _hyper_timer <= 0.0:
 		_hyper_timer = hyperspace_cooldown
 		var old_pos := position
-		var vp := get_viewport_rect().size
-		position = Vector2(randf_range(80.0, vp.x - 80.0), randf_range(80.0, vp.y - 80.0))
+		position = Vector2(randf_range(24.0, VIEW_SIZE.x - 24.0), randf_range(30.0, VIEW_SIZE.y - 24.0))
 		velocity *= 0.25
 		_invuln_timer = maxf(_invuln_timer, 0.35)
 		hyperspaced.emit(old_pos, position)
@@ -137,15 +135,14 @@ func _mark_acted() -> void:
 
 
 func _wrap_screen() -> void:
-	var vp := get_viewport_rect().size
-	var margin := 16.0
+	var margin := 6.0
 	if position.x < -margin:
-		position.x = vp.x + margin
-	elif position.x > vp.x + margin:
+		position.x = VIEW_SIZE.x + margin
+	elif position.x > VIEW_SIZE.x + margin:
 		position.x = -margin
 	if position.y < -margin:
-		position.y = vp.y + margin
-	elif position.y > vp.y + margin:
+		position.y = VIEW_SIZE.y + margin
+	elif position.y > VIEW_SIZE.y + margin:
 		position.y = -margin
 
 
@@ -159,30 +156,25 @@ func _draw() -> void:
 	if not alive:
 		return
 
-	# Blink slightly during invulnerability and show neon shield ring
-	var blink_alpha := 1.0
+	# Classic alternating-frame flicker during invulnerability (zero alpha!)
 	if _invuln_timer > 0.0:
-		blink_alpha = 0.45 if int(_flicker_time * 16.0) % 2 == 0 else 1.0
-		var shield_alpha := clampf(_invuln_timer / 2.6, 0.2, 0.75)
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(0.22, 0.96, 1.0, shield_alpha * 0.55), 2.0, true)
+		if int(_flicker_time * 16.0) % 2 == 0:
+			draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 16, P8.BLUE, 1.0, false)
+			return
+		draw_arc(Vector2.ZERO, 9.0, 0.0, TAU, 16, P8.WHITE, 1.0, false)
 
-	# Thruster flame
+	# Thruster flame (strict PICO-8 Orange / Yellow)
 	if _is_thrusting:
-		var flame_len := randf_range(16.0, 28.0)
-		var flame_outer := PackedVector2Array([
-			Vector2(-10, -6),
-			Vector2(-10 - flame_len, 0),
-			Vector2(-10, 6),
+		var flame_len := 5.0 if int(_flicker_time * 24.0) % 2 == 0 else 8.0
+		var flame_col := P8.YELLOW if int(_flicker_time * 24.0) % 2 == 0 else P8.ORANGE
+		var flame := PackedVector2Array([
+			Vector2(-4, -2),
+			Vector2(-4 - flame_len, 0),
+			Vector2(-4, 2),
 		])
-		var flame_inner := PackedVector2Array([
-			Vector2(-10, -3),
-			Vector2(-10 - flame_len * 0.55, 0),
-			Vector2(-10, 3),
-		])
-		draw_colored_polygon(flame_outer, Color(1.0, 0.52, 0.14, 0.85 * blink_alpha))
-		draw_colored_polygon(flame_inner, Color(1.0, 0.96, 0.55, 0.95 * blink_alpha))
+		draw_colored_polygon(flame, flame_col)
 
-	# Outer neon glow + crisp vector hull
-	draw_polyline(_ship_points, Color(0.22, 0.96, 1.0, 0.35 * blink_alpha), 6.0, true)
-	draw_polyline(_ship_points, Color(0.22, 0.96, 1.0, 0.95 * blink_alpha), 2.4, true)
-	draw_polyline(_ship_points, Color(0.92, 1.0, 1.0, blink_alpha), 1.0, true)
+	# Crisp 1px PICO-8 Blue hull
+	draw_colored_polygon(_ship_points, P8.DARK_BLUE)
+	draw_polyline(_ship_points, P8.BLUE, 1.0, false)
+	draw_rect(Rect2(4, -1, 2, 2), P8.WHITE, true)

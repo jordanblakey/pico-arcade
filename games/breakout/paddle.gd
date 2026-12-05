@@ -1,16 +1,19 @@
 extends CharacterBody2D
-## Player paddle with NES-style dash boost (X/B) and timed WIDE power-up.
+## 320x240 PICO-8 Breakout paddle with X/B speed boost and WIDE power-up.
 
 signal moved
 
-@export var base_speed: float = 540.0
-@export var boost_mult: float = 1.55
-@export var base_width: float = 116.0
-@export var wide_width: float = 176.0
-@export var paddle_height: float = 16.0
+const P8 := preload("res://shared/pico8.gd")
+const VIEW_W := 320.0
 
-var current_width: float = 116.0
-var _target_width: float = 116.0
+@export var base_speed: float = 178.0
+@export var boost_mult: float = 1.55
+@export var base_width: float = 42.0
+@export var wide_width: float = 64.0
+@export var paddle_height: float = 6.0
+
+var current_width: float = 42.0
+var _target_width: float = 42.0
 var _wide_timer := 0.0
 var _boosting := false
 var _col_shape: RectangleShape2D
@@ -67,21 +70,21 @@ func _physics_process(delta: float) -> void:
 		position.x += dir * spd * delta
 		moved.emit()
 
-	var vp_w := get_viewport_rect().size.x
 	var half_w := current_width * 0.5
-	position.x = clampf(position.x, 14.0 + half_w, vp_w - 14.0 - half_w)
+	position.x = clampf(position.x, 4.0 + half_w, VIEW_W - 4.0 - half_w)
 	queue_redraw()
 
 
 func _draw() -> void:
-	var half_w := current_width * 0.5
-	var rect := Rect2(-half_w, -paddle_height * 0.5, current_width, paddle_height)
-	var col := Color(1.0, 0.42, 0.88) if _boosting else Color(0.22, 0.96, 1.0)
+	var half_w := floorf(current_width * 0.5)
+	var rect := Rect2(-half_w, -3.0, half_w * 2.0, 6.0)
+	var col: Color = P8.PINK if _boosting else P8.BLUE
 	if _wide_timer > 0.0 and _wide_timer < 2.5 and int(_wide_timer * 10.0) % 2 == 0:
-		col = Color(1.0, 0.85, 0.30)
+		col = P8.YELLOW
 
-	draw_rect(rect.grow(3.0), Color(col.r, col.g, col.b, 0.26), true)
-	draw_rect(rect, Color(col.r * 0.22, col.g * 0.28, col.b * 0.35, 0.96), true)
-	draw_rect(rect, col, false, 2.2)
-	# Bright center aim pip
-	draw_rect(Rect2(-10, -2.5, 20, 5), Color(1.0, 1.0, 1.0, 0.85), true)
+	draw_rect(rect, col, true)
+	draw_rect(Rect2(rect.position.x, rect.position.y, rect.size.x, 1), P8.WHITE, true)
+	# Center aim pip + angled edge caps
+	draw_rect(Rect2(-3, -1, 6, 2), P8.WHITE, true)
+	draw_rect(Rect2(rect.position.x, rect.position.y, 4, 6), P8.ORANGE, true)
+	draw_rect(Rect2(rect.end.x - 4, rect.position.y, 4, 6), P8.ORANGE, true)

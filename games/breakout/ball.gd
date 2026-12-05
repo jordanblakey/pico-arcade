@@ -1,17 +1,19 @@
 extends CharacterBody2D
-## Breakout energy ball with neon trail, paddle spin angles, and anti-trap guard.
+## 320x240 PICO-8 Breakout ball with discrete palette-stepped trail (zero alpha!).
 
 signal hit_paddle
 signal hit_wall
 signal lost(ball: CharacterBody2D)
 
-@export var base_speed: float = 470.0
-@export var max_speed: float = 780.0
+const P8 := preload("res://shared/pico8.gd")
+const VIEW_H := 240.0
+const RADIUS := 2.5
+const TRAIL_MAX := 4
 
-const RADIUS := 7.0
-const TRAIL_MAX := 8
+@export var base_speed: float = 148.0
+@export var max_speed: float = 240.0
 
-var current_speed: float = 470.0
+var current_speed: float = 148.0
 var stuck_to_paddle := true
 var _trail: Array[Vector2] = []
 
@@ -48,17 +50,16 @@ func _physics_process(delta: float) -> void:
 	if collision:
 		var collider := collision.get_collider()
 		if collider.has_method("get_paddle_half_width"):
-			# Angle reflection based on where the ball struck the paddle
 			var half_w: float = collider.get_paddle_half_width()
 			var rel := clampf((position.x - collider.position.x) / maxf(half_w, 1.0), -1.0, 1.0)
-			var bounce_angle := rel * deg_to_rad(62.0)
-			current_speed = minf(current_speed + 8.0, max_speed)
+			var bounce_angle := rel * deg_to_rad(64.0)
+			current_speed = minf(current_speed + 2.5, max_speed)
 			velocity = Vector2(sin(bounce_angle), -cos(bounce_angle)).normalized() * current_speed
 			hit_paddle.emit()
 		elif collider.has_method("hit"):
 			velocity = velocity.bounce(collision.get_normal())
 			_enforce_min_vertical()
-			current_speed = minf(current_speed + 4.0, max_speed)
+			current_speed = minf(current_speed + 1.5, max_speed)
 			velocity = velocity.normalized() * current_speed
 			collider.hit()
 		else:
@@ -66,7 +67,7 @@ func _physics_process(delta: float) -> void:
 			_enforce_min_vertical()
 			hit_wall.emit()
 
-	if position.y > get_viewport_rect().size.y + 24.0:
+	if position.y > VIEW_H + 10.0:
 		lost.emit(self)
 		queue_free()
 		return
@@ -82,13 +83,11 @@ func _enforce_min_vertical() -> void:
 
 
 func _draw() -> void:
-	# Fading neon motion trail
-	for i in _trail.size():
-		var t := 1.0 - float(i + 1) / float(TRAIL_MAX + 1)
+	# Discrete PICO-8 palette-stepped trail (zero alpha!)
+	var trail_cols := [P8.BLUE, P8.INDIGO, P8.DARK_BLUE, P8.DARK_BLUE]
+	for i in range(_trail.size() - 1, -1, -1):
 		var local_p := _trail[i] - position
-		draw_circle(local_p, RADIUS * t * 0.85, Color(0.22, 0.96, 1.0, t * 0.35))
+		var sz := 3.0 if i == 0 else 2.0
+		draw_rect(Rect2(floorf(local_p.x - sz * 0.5), floorf(local_p.y - sz * 0.5), sz, sz), trail_cols[i], true)
 
-	# Glowing ball core
-	draw_circle(Vector2.ZERO, RADIUS + 3.5, Color(0.22, 0.96, 1.0, 0.30))
-	draw_circle(Vector2.ZERO, RADIUS, Color(0.35, 0.96, 1.0, 0.95))
-	draw_circle(Vector2.ZERO, RADIUS * 0.55, Color(1.0, 1.0, 1.0, 1.0))
+	draw_rect(Rect2(-2, -2, 4, 4), P8.WHITE, true)
