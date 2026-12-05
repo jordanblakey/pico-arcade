@@ -1,0 +1,131 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://games/invaders/invaders.gd" id="1_host"]
+[ext_resource type="Script" path="res://games/invaders/invaders_world.gd" id="2_world"]
+[ext_resource type="Script" path="res://shared/retro_sfx.gd" id="3_sfx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bezel"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.160784, 0.678431, 1, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gameover"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0, 0.301961, 1)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_crt"]
+viewport_path = NodePath("LowResViewport")
+
+[node name="Invaders" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_host")
+
+[node name="LowResViewport" type="SubViewport" parent="."]
+canvas_item_default_texture_filter = 0
+size = Vector2i(320, 240)
+render_target_update_mode = 4
+
+[node name="InvadersWorld" type="Node2D" parent="LowResViewport"]
+script = ExtResource("2_world")
+
+[node name="PillarboxBG" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.015, 0.035, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Frame" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bezel")
+
+[node name="ScreenDisplay" type="TextureRect" parent="Center/Frame"]
+texture_filter = 1
+custom_minimum_size = Vector2(800, 600)
+layout_mode = 2
+texture = SubResource("ViewportTexture_crt")
+expand_mode = 1
+
+[node name="RetroSFX" type="Node" parent="."]
+script = ExtResource("3_sfx")
+
+[node name="GameOverCenter" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="GameOverPanel" type="PanelContainer" parent="GameOverCenter"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_gameover")
+
+[node name="GameOverBox" type="VBoxContainer" parent="GameOverCenter/GameOverPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="GameOverTitle" type="Label" parent="GameOverCenter/GameOverPanel/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0, 0.301961, 1)
+theme_override_font_sizes/font_size = 48
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="GameOverCenter/GameOverPanel/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.945098, 0.909804, 1)
+theme_override_font_sizes/font_size = 16
+text = "SCORE  00000    •    BEST  00000"
+horizontal_alignment = 1
+
+[node name="RetryHint" type="Label" parent="GameOverCenter/GameOverPanel/GameOverBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.894118, 0.211765, 1)
+theme_override_font_sizes/font_size = 16
+text = "PRESS Z / A TO PLAY AGAIN   •   ESC / START FOR MENU"
+horizontal_alignment = 1
+
+[node name="ControlsLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -22.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.760784, 0.764706, 0.780392, 1)
+theme_override_font_sizes/font_size = 12
+text = "ARROWS: MOVE   •   Z: FIRE   •   ESC: PAUSE"
+horizontal_alignment = 1

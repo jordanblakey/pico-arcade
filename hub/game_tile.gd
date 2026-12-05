@@ -157,6 +157,24 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 				draw_rect(Rect2(center + segs[i] - Vector2(2, 2), Vector2(4, 4)), sc, true)
 			draw_rect(Rect2(center + Vector2(13, -6), Vector2(4, 4)), P8.RED, true)
 
+		"invaders":
+			var crab := [
+				"..#.....#..",
+				"...#...#...",
+				"..#######..",
+				".##.###.##.",
+				"###########",
+				"#.#######.#",
+				"#.#.....#.#",
+				"...##.##...",
+			]
+			for y in crab.size():
+				var line: String = crab[y]
+				for x in line.length():
+					if line[x] == "#":
+						draw_rect(Rect2(center.x - 11 + x * 2, center.y - 10 + y * 2, 2, 2), P8.PINK, true)
+			draw_rect(Rect2(center.x - 1, center.y + 8, 2, 5), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

@@ -30,6 +30,7 @@ func _ready() -> void:
 func _start_game() -> void:
 	_game_over = false
 	game_over_box.visible = false
+	ArcadeManager.hide_game_over()
 	world.start_new_game()
 
 
@@ -50,9 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_game_over(score: int, best: int, made_top3: bool) -> void:
 	_game_over = true
-	var suffix := "   •   NEW TOP 3!" if made_top3 else ""
-	final_score_label.text = "SCORE  %06d    •    BEST  %06d%s" % [score, best, suffix]
-	game_over_box.visible = true
+	ArcadeManager.show_game_over(score, best, made_top3, _start_game)
 
 
 func _on_player_acted() -> void:

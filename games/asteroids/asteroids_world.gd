@@ -8,6 +8,7 @@ const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
 const BULLET_SCENE := preload("res://games/asteroids/bullet.tscn")
 const ASTEROID_SCENE := preload("res://games/asteroids/asteroid.tscn")
+const UFO_SCRIPT := preload("res://games/asteroids/ufo.gd")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
 const GAME_ID := "asteroids"
 const EXTRA_LIFE_STEP := 5000
@@ -32,6 +33,10 @@ var _next_extra_life := EXTRA_LIFE_STEP
 var _asteroids_remaining := 0
 var _game_over := false
 var _shake_trauma := 0.0
+var _active_ufo: Area2D = null
+var _ufo_timer := 16.0
+var _ufo_shots: Array[Dictionary] = []
+var _popups: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -57,6 +62,12 @@ func start_new_game() -> void:
 	_game_over = false
 	_shake_trauma = 0.0
 	_banner_timer = 0.0
+	if is_instance_valid(_active_ufo):
+		_active_ufo.queue_free()
+	_active_ufo = null
+	_ufo_timer = randf_range(14.0, 20.0)
+	_ufo_shots.clear()
+	_popups.clear()
 
 	ship.respawn(VIEW_SIZE * 0.5, 2.2)
 	_start_next_wave()
@@ -78,6 +89,8 @@ func _process(delta: float) -> void:
 	if _banner_timer > 0.0:
 		_banner_timer = maxf(0.0, _banner_timer - delta)
 		hud_draw.queue_redraw()
+
+	_update_ufo_and_shots(delta)
 
 
 func _start_next_wave() -> void:
@@ -230,7 +243,104 @@ func _show_banner(text: String, color: Color) -> void:
 	hud_draw.queue_redraw()
 
 
+func _update_ufo_and_shots(delta: float) -> void:
+	var dirty := false
+
+	# Update floating score popups (+200 / +1000)
+	for i in range(_popups.size() - 1, -1, -1):
+		_popups[i]["age"] = float(_popups[i]["age"]) + delta
+		_popups[i]["pos"] = Vector2(_popups[i]["pos"]) + Vector2(0, -14.0 * delta)
+		dirty = true
+		if float(_popups[i]["age"]) >= 0.85:
+			_popups.remove_at(i)
+
+	# Update UFO enemy shots
+	for i in range(_ufo_shots.size() - 1, -1, -1):
+		var s: Dictionary = _ufo_shots[i]
+		s["age"] = float(s["age"]) + delta
+		var p: Vector2 = Vector2(s["pos"]) + Vector2(s["vel"]) * delta
+		if p.x < 0.0: p.x += VIEW_SIZE.x
+		elif p.x > VIEW_SIZE.x: p.x -= VIEW_SIZE.x
+		if p.y < 0.0: p.y += VIEW_SIZE.y
+		elif p.y > VIEW_SIZE.y: p.y -= VIEW_SIZE.y
+		s["pos"] = p
+		dirty = true
+
+		if float(s["age"]) >= 1.35:
+			_ufo_shots.remove_at(i)
+			continue
+		if ship.alive and ship._invuln_timer <= 0.0 and p.distance_to(ship.position) <= 5.5:
+			_ufo_shots.remove_at(i)
+			_on_ship_hit()
+			continue
+
+	# Spawn UFO periodically (slightly faster if player stalls with 1-2 rocks left)
+	if not _game_over and not is_instance_valid(_active_ufo):
+		var rate := 1.6 if _asteroids_remaining <= 2 else 1.0
+		_ufo_timer -= delta * rate
+		if _ufo_timer <= 0.0:
+			_spawn_ufo()
+
+	if dirty:
+		hud_draw.queue_redraw()
+
+
+func _spawn_ufo() -> void:
+	var ufo: Area2D = UFO_SCRIPT.new()
+	var is_small := (wave >= 2 and randf() < 0.45) or score >= 4000
+	ufo.setup(1 if is_small else 0, ship)
+	ufo.destroyed.connect(_on_ufo_destroyed)
+	ufo.fired.connect(_on_ufo_fired)
+	ufo.escaped.connect(_on_ufo_escaped)
+	asteroids_layer.add_child(ufo)
+	_active_ufo = ufo
+	if sfx:
+		sfx.play("hyperspace", 0.04, -5.0)
+
+
+func _on_ufo_fired(pos: Vector2, vel: Vector2) -> void:
+	if _game_over:
+		return
+	_ufo_shots.append({"pos": pos, "vel": vel, "age": 0.0})
+	if sfx:
+		sfx.play("laser", 0.14, -6.0)
+
+
+func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:
+	_active_ufo = null
+	_ufo_timer = randf_range(14.0, 22.0)
+	score += points
+	best_score = maxi(best_score, score)
+	if score >= _next_extra_life:
+		_next_extra_life += EXTRA_LIFE_STEP
+		lives += 1
+		if sfx:
+			sfx.play("extra_life", 0.02, 1.0)
+		_show_banner("EXTRA LIFE!", P8.GREEN)
+	_popups.append({"pos": pos, "text": "+%d" % points, "age": 0.0})
+	_spawn_burst(pos, [P8.WHITE, P8.YELLOW, P8.ORANGE, P8.RED] if not is_small else [P8.WHITE, P8.PINK, P8.RED, P8.DARK_PURPLE], 16, 78.0, 0.45)
+	_add_trauma(0.55)
+	_rumble(0.45, 0.55, 0.20)
+	if sfx:
+		sfx.play("explosion_large", 0.06)
+	hud_draw.queue_redraw()
+
+
+func _on_ufo_escaped() -> void:
+	_active_ufo = null
+	_ufo_timer = randf_range(13.0, 20.0)
+
+
 func _draw_hud() -> void:
+	# UFO enemy bolts + floating bonus popups
+	for s in _ufo_shots:
+		var sp: Vector2 = s["pos"]
+		hud_draw.draw_rect(Rect2(floorf(sp.x - 1), floorf(sp.y - 1), 2, 2), P8.ORANGE, true)
+		hud_draw.draw_rect(Rect2(floorf(sp.x), floorf(sp.y), 1, 1), P8.WHITE, true)
+	for pop in _popups:
+		var pp: Vector2 = pop["pos"]
+		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(floorf(pp.x - 20), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 8, P8.YELLOW)
+
 	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(8, 14), "SCORE %06d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
 	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(8, 24), "BEST  %06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
 	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(262, 14), "WAVE %d" % maxi(wave, 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.BLUE)

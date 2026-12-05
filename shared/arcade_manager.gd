@@ -31,6 +31,12 @@ var _save_data: Dictionary = {
 var _pause_layer: CanvasLayer
 var _pause_vp: SubViewport
 var _pause_display: TextureRect
+var _pause_panel: PanelContainer
+var _gameover_panel: PanelContainer
+var _go_score_lbl: Label
+var _go_retry_btn: Button
+var _go_hub_btn: Button
+var _go_retry_cb: Callable
 var _crt_layer: CanvasLayer
 var _title_label: Label
 var _controls_box: VBoxContainer
@@ -207,22 +213,67 @@ func _write_save_data() -> void:
 		f.close()
 
 
-# --- Pause Menu Input Routing ---
+# --- Pause & Game Over Modal Routing ---
+
+func show_game_over(score: int, best: int, made_board: bool, on_retry: Callable) -> void:
+	var suffix := "\nNEW TOP 3!" if made_board else ""
+	_go_score_lbl.text = "SCORE %05d  HI %05d%s" % [score, best, suffix]
+	_go_retry_cb = on_retry
+	_pause_panel.visible = false
+	_gameover_panel.visible = true
+	_pause_layer.visible = true
+	_go_retry_btn.grab_focus()
+
+
+func hide_game_over() -> void:
+	_gameover_panel.visible = false
+	if not _pause_panel.visible:
+		_pause_layer.visible = false
+
 
 func _input(event: InputEvent) -> void:
 	var current := get_tree().current_scene
 	if current == null or current.scene_file_path == HUB_SCENE:
 		return
 
+	# Game Over modal owns input when visible
+	if _gameover_panel.visible:
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+			get_viewport().set_input_as_handled()
+			var dir := -1 if event.axis_value < -0.55 else (1 if event.axis_value > 0.55 else 0)
+			if dir != 0 and dir != _stick_dir:
+				_move_gameover_focus(dir)
+			if absf(event.axis_value) < 0.3 or dir != 0:
+				_stick_dir = dir
+			return
+		if event.is_action_pressed("arcade_start"):
+			get_viewport().set_input_as_handled()
+			_return_to_hub()
+		elif event.is_action_pressed("arcade_a"):
+			get_viewport().set_input_as_handled()
+			var focused := _pause_vp.gui_get_focus_owner()
+			if focused is BaseButton:
+				focused.pressed.emit()
+		elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+			get_viewport().set_input_as_handled()
+			_retry_from_gameover()
+		elif event.is_action_pressed("arcade_up"):
+			get_viewport().set_input_as_handled()
+			_move_gameover_focus(-1)
+		elif event.is_action_pressed("arcade_down"):
+			get_viewport().set_input_as_handled()
+			_move_gameover_focus(1)
+		return
+
 	if event.is_action_pressed("arcade_start"):
 		get_viewport().set_input_as_handled()
-		if _pause_layer.visible:
+		if _pause_panel.visible:
 			_resume_game()
 		else:
 			_open_pause_menu(current)
 		return
 
-	if not _pause_layer.visible:
+	if not _pause_panel.visible:
 		return
 
 	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
@@ -283,19 +334,41 @@ func _open_pause_menu(current_scene: Node) -> void:
 		_controls_box.add_child(hbox)
 
 	get_tree().paused = true
+	_gameover_panel.visible = false
+	_pause_panel.visible = true
 	_pause_layer.visible = true
 	_resume_btn.grab_focus()
 
 
 func _resume_game() -> void:
+	_pause_panel.visible = false
 	_pause_layer.visible = false
 	get_tree().paused = false
 
 
 func _return_to_hub() -> void:
+	_pause_panel.visible = false
+	_gameover_panel.visible = false
 	_pause_layer.visible = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(HUB_SCENE)
+
+
+func _retry_from_gameover() -> void:
+	_gameover_panel.visible = false
+	_pause_layer.visible = false
+	if _go_retry_cb.is_valid():
+		_go_retry_cb.call()
+
+
+func _move_gameover_focus(dir: int) -> void:
+	var buttons: Array[Button] = [_go_retry_btn, _go_hub_btn]
+	var focused := _pause_vp.gui_get_focus_owner()
+	var idx := buttons.find(focused)
+	if idx == -1:
+		buttons[0].grab_focus()
+	else:
+		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
 
 
 func _move_pause_focus(dir: int) -> void:
@@ -366,8 +439,9 @@ func _build_pause_menu() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	vp_root.add_child(center)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(276, 0)
+	_pause_panel = PanelContainer.new()
+	_pause_panel.custom_minimum_size = Vector2(276, 0)
+	_pause_panel.visible = false
 	var style := StyleBoxFlat.new()
 	style.bg_color = P8.BLACK
 	style.border_color = P8.BLUE
@@ -376,12 +450,12 @@ func _build_pause_menu() -> void:
 	style.content_margin_right = 10
 	style.content_margin_top = 10
 	style.content_margin_bottom = 10
-	panel.add_theme_stylebox_override("panel", style)
-	center.add_child(panel)
+	_pause_panel.add_theme_stylebox_override("panel", style)
+	center.add_child(_pause_panel)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 7)
-	panel.add_child(vbox)
+	_pause_panel.add_child(vbox)
 
 	_title_label = Label.new()
 	_title_label.text = "PAUSED"
@@ -414,3 +488,47 @@ func _build_pause_menu() -> void:
 	_hub_btn.custom_minimum_size = Vector2(0, 22)
 	_hub_btn.pressed.connect(_return_to_hub)
 	vbox.add_child(_hub_btn)
+
+	# --- Shared 320x240 PICO-8 Game Over Panel ---
+	_gameover_panel = PanelContainer.new()
+	_gameover_panel.custom_minimum_size = Vector2(268, 0)
+	_gameover_panel.visible = false
+	var go_style := StyleBoxFlat.new()
+	go_style.bg_color = P8.BLACK
+	go_style.border_color = P8.RED
+	go_style.set_border_width_all(2)
+	go_style.content_margin_left = 12
+	go_style.content_margin_right = 12
+	go_style.content_margin_top = 12
+	go_style.content_margin_bottom = 12
+	_gameover_panel.add_theme_stylebox_override("panel", go_style)
+	center.add_child(_gameover_panel)
+
+	var go_vbox := VBoxContainer.new()
+	go_vbox.add_theme_constant_override("separation", 8)
+	_gameover_panel.add_child(go_vbox)
+
+	var go_title := Label.new()
+	go_title.text = "GAME OVER"
+	go_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	go_title.add_theme_font_size_override("font_size", 16)
+	go_title.add_theme_color_override("font_color", P8.RED)
+	go_vbox.add_child(go_title)
+
+	_go_score_lbl = Label.new()
+	_go_score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_go_score_lbl.add_theme_font_size_override("font_size", 8)
+	_go_score_lbl.add_theme_color_override("font_color", P8.WHITE)
+	go_vbox.add_child(_go_score_lbl)
+
+	_go_retry_btn = Button.new()
+	_go_retry_btn.text = "PLAY AGAIN"
+	_go_retry_btn.custom_minimum_size = Vector2(0, 22)
+	_go_retry_btn.pressed.connect(_retry_from_gameover)
+	go_vbox.add_child(_go_retry_btn)
+
+	_go_hub_btn = Button.new()
+	_go_hub_btn.text = "RETURN TO HUB"
+	_go_hub_btn.custom_minimum_size = Vector2(0, 22)
+	_go_hub_btn.pressed.connect(_return_to_hub)
+	go_vbox.add_child(_go_hub_btn)
