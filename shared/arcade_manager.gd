@@ -3,7 +3,9 @@ extends Node
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
 const CRT_SHADER := preload("res://shared/crt.gdshader")
 const SETTINGS_PATH := "user://arcade_settings.cfg"
-const SCORES_PATH := "user://arcade_scores.cfg"
+const SAVE_PATH := "user://arcade_save.json"
+const MAX_PROFILES := 3
+const MAX_TOP_SCORES := 3
 
 const DEFAULT_CONTROLS := {
 	"Asteroids": [
@@ -15,6 +17,14 @@ const DEFAULT_CONTROLS := {
 		["P1  (W / S)", "Move Left Paddle"],
 		["P2  (UP / DOWN)", "Move Right Paddle"],
 	],
+}
+
+var active_slot: int = -1
+var active_initials: String = ""
+
+var _save_data: Dictionary = {
+	"profiles": [null, null, null],
+	"leaderboards": {},
 }
 
 var _pause_layer: CanvasLayer
@@ -32,6 +42,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_arcade_inputs()
 	_load_settings()
+	_load_save_data()
 	_build_pause_menu()
 	_build_crt_overlay()
 
@@ -63,33 +74,137 @@ func _bind_action(action_name: String, keys: Array[Key], joy_buttons: Array[JoyB
 			InputMap.action_add_event(action_name, ev)
 
 
-# --- Centralized High Scores ---
+# --- Profiles & Top-3 Cabinet Leaderboards (user://arcade_save.json) ---
 
-func get_best_score(game_id: String) -> int:
-	var cfg := ConfigFile.new()
-	if cfg.load(SCORES_PATH) == OK and cfg.has_section_key("best_scores", game_id):
-		return int(cfg.get_value("best_scores", game_id, 0))
-	# Migrate legacy Asteroids score file if present
-	if game_id == "asteroids":
-		var legacy := ConfigFile.new()
-		if legacy.load("user://asteroids_best.cfg") == OK:
-			var old_best := int(legacy.get_value("asteroids", "best_score", 0))
-			if old_best > 0:
-				cfg.set_value("best_scores", "asteroids", old_best)
-				cfg.save(SCORES_PATH)
-				return old_best
+func get_profiles() -> Array:
+	return _save_data["profiles"]
+
+
+func has_active_profile() -> bool:
+	return active_slot >= 0 and active_initials != ""
+
+
+func select_profile(slot_idx: int) -> void:
+	var profiles: Array = _save_data["profiles"]
+	if slot_idx < 0 or slot_idx >= MAX_PROFILES or profiles[slot_idx] == null:
+		return
+	active_slot = slot_idx
+	active_initials = str(profiles[slot_idx].get("initials", "AAA"))
+
+
+func set_profile(slot_idx: int, initials: String) -> void:
+	if slot_idx < 0 or slot_idx >= MAX_PROFILES:
+		return
+	var clean := initials.strip_edges().to_upper().substr(0, 3)
+	while clean.length() < 3:
+		clean += "A"
+	var existing_played: Array = []
+	if _save_data["profiles"][slot_idx] is Dictionary:
+		existing_played = _save_data["profiles"][slot_idx].get("played", [])
+	_save_data["profiles"][slot_idx] = {
+		"initials": clean,
+		"played": existing_played,
+	}
+	active_slot = slot_idx
+	active_initials = clean
+	_write_save_data()
+
+
+func mark_game_played(game_id: String) -> void:
+	if game_id == "" or not has_active_profile():
+		return
+	var profile: Dictionary = _save_data["profiles"][active_slot]
+	var played: Array = profile.get("played", [])
+	if not played.has(game_id):
+		played.append(game_id)
+		profile["played"] = played
+		_write_save_data()
+
+
+func has_played_game(game_id: String) -> bool:
+	if game_id == "" or not has_active_profile():
+		return false
+	var profile: Dictionary = _save_data["profiles"][active_slot]
+	var played: Array = profile.get("played", [])
+	return played.has(game_id)
+
+
+func get_player_rank(game_id: String) -> int:
+	if game_id == "" or not has_active_profile():
+		return 0
+	var top := get_top_scores(game_id)
+	for i in top.size():
+		if str(top[i].get("initials", "")) == active_initials:
+			return i + 1
 	return 0
 
 
-func submit_score(game_id: String, score: int) -> int:
-	var best := get_best_score(game_id)
-	if score > best:
-		best = score
+func get_top_scores(game_id: String) -> Array:
+	var boards: Dictionary = _save_data["leaderboards"]
+	if not boards.has(game_id):
+		return []
+	return boards[game_id]
+
+
+func get_best_score(game_id: String) -> int:
+	var top := get_top_scores(game_id)
+	if top.is_empty():
+		return 0
+	return int(top[0].get("score", 0))
+
+
+func record_score(game_id: String, score: int) -> bool:
+	if score <= 0:
+		return false
+	var tag := active_initials if active_initials != "" else "PLY"
+	var boards: Dictionary = _save_data["leaderboards"]
+	var list: Array = boards.get(game_id, []).duplicate(true)
+	var entry := {"initials": tag, "score": score}
+	list.append(entry)
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("score", 0)) > int(b.get("score", 0))
+	)
+	if list.size() > MAX_TOP_SCORES:
+		list.resize(MAX_TOP_SCORES)
+	boards[game_id] = list
+	_write_save_data()
+	return list.has(entry)
+
+
+func _load_save_data() -> void:
+	_save_data = {"profiles": [null, null, null], "leaderboards": {}}
+	if FileAccess.file_exists(SAVE_PATH):
+		var raw := FileAccess.get_file_as_string(SAVE_PATH)
+		var parsed: Variant = JSON.parse_string(raw)
+		if parsed is Dictionary:
+			if parsed.has("profiles") and parsed["profiles"] is Array:
+				var p: Array = parsed["profiles"]
+				while p.size() < MAX_PROFILES:
+					p.append(null)
+				_save_data["profiles"] = p.slice(0, MAX_PROFILES)
+			if parsed.has("leaderboards") and parsed["leaderboards"] is Dictionary:
+				_save_data["leaderboards"] = parsed["leaderboards"]
+			return
+
+	# One-time migration from legacy ConfigFile score if present
+	var legacy_best := 0
+	for legacy_path in ["user://arcade_scores.cfg", "user://asteroids_best.cfg"]:
 		var cfg := ConfigFile.new()
-		cfg.load(SCORES_PATH)
-		cfg.set_value("best_scores", game_id, best)
-		cfg.save(SCORES_PATH)
-	return best
+		if cfg.load(legacy_path) == OK:
+			if cfg.has_section_key("best_scores", "asteroids"):
+				legacy_best = maxi(legacy_best, int(cfg.get_value("best_scores", "asteroids", 0)))
+			if cfg.has_section_key("asteroids", "best_score"):
+				legacy_best = maxi(legacy_best, int(cfg.get_value("asteroids", "best_score", 0)))
+	if legacy_best > 0:
+		_save_data["leaderboards"]["asteroids"] = [{"initials": "ARC", "score": legacy_best}]
+		_write_save_data()
+
+
+func _write_save_data() -> void:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(_save_data, "\t"))
+		f.close()
 
 
 # --- Pause Menu Input Routing ---

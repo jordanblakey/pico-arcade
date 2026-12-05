@@ -1,10 +1,12 @@
 extends Control
 
 const GAME_TILE_SCRIPT := preload("res://hub/game_tile.gd")
+const PROFILE_OVERLAY_SCRIPT := preload("res://hub/profile_overlay.gd")
 const COLUMNS := 3
 
 const CATALOG := [
 	{
+		"id": "pong",
 		"title": "PONG",
 		"year": "1972",
 		"origin": "ATARI",
@@ -164,25 +166,31 @@ var _tiles: Array[Button] = []
 var _tile_data: Dictionary = {}
 var _stick_dir := Vector2i.ZERO
 var _selected_tile: Button
+var _playable_count := 0
+
+# Profile selector overlay
+var _profile_overlay: CanvasLayer
 
 # Cartridge Info / History modal nodes
 var _info_layer: CanvasLayer
 var _info_title: Label
 var _info_meta: Label
 var _info_body: Label
+var _info_scores_section: VBoxContainer
+var _info_scores_box: VBoxContainer
 var _info_play_btn: Button
 var _info_close_btn: Button
 
 
 func _ready() -> void:
 	game_grid.columns = COLUMNS
-	var playable_count := 0
+	_playable_count = 0
 
 	for data in CATALOG:
 		var tile: Button = GAME_TILE_SCRIPT.new()
 		tile.setup(data)
 		if tile.playable:
-			playable_count += 1
+			_playable_count += 1
 		tile.pressed.connect(_on_tile_pressed.bind(tile))
 		tile.focus_entered.connect(_on_tile_focused.bind(tile))
 		tile.mouse_entered.connect(_on_tile_focused.bind(tile))
@@ -190,16 +198,49 @@ func _ready() -> void:
 		_tiles.append(tile)
 		_tile_data[tile] = data
 
-	subtitle_label.text = "SELECT A CARTRIDGE   •   %d / %d PLAYABLE" % [playable_count, CATALOG.size()]
-	footer_label.text = "Z / A: PLAY   •   X / B: GAME HISTORY   •   ARROWS / D-PAD: BROWSE"
+	footer_label.text = "Z / A: PLAY   •   X / B: HISTORY & SCORES   •   ESC / START: SWITCH PLAYER"
 	_build_info_modal()
+
+	_profile_overlay = PROFILE_OVERLAY_SCRIPT.new()
+	add_child(_profile_overlay)
+	_profile_overlay.profile_chosen.connect(_on_profile_chosen)
+
+	_update_header()
 
 	if _tiles.size() > 0:
 		_selected_tile = _tiles[0]
-		_tiles[0].grab_focus()
+
+	if not ArcadeManager.has_active_profile():
+		_profile_overlay.open()
+	elif _selected_tile != null:
+		_selected_tile.grab_focus()
+
+
+func _update_header() -> void:
+	var player_tag := ArcadeManager.active_initials if ArcadeManager.has_active_profile() else "---"
+	subtitle_label.text = "PLAYER: %s   •   %d / %d PLAYABLE" % [player_tag, _playable_count, CATALOG.size()]
+	_refresh_tile_badges()
+
+
+func _refresh_tile_badges() -> void:
+	for tile in _tiles:
+		if tile.playable and tile.game_id != "":
+			var played := ArcadeManager.has_played_game(tile.game_id)
+			var rank := ArcadeManager.get_player_rank(tile.game_id)
+			tile.refresh_status(played, rank)
+
+
+func _on_profile_chosen(_initials: String) -> void:
+	_update_header()
+	if _selected_tile != null:
+		_selected_tile.grab_focus()
 
 
 func _input(event: InputEvent) -> void:
+	# Profile overlay owns all input while visible
+	if _profile_overlay != null and _profile_overlay.visible:
+		return
+
 	# Modal open: route input exclusively to the Cartridge History modal
 	if _info_layer.visible:
 		if event.is_action_pressed("arcade_b") or event.is_action_pressed("arcade_start") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_I or event.physical_keycode == KEY_BACKSPACE)):
@@ -248,6 +289,11 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		get_viewport().set_input_as_handled()
 		_open_info_for_current()
+		return
+
+	if event.is_action_pressed("arcade_start"):
+		get_viewport().set_input_as_handled()
+		_profile_overlay.open()
 		return
 
 	if event.is_action_pressed("arcade_a"):
@@ -301,6 +347,7 @@ func _on_tile_focused(tile: Button) -> void:
 func _on_tile_pressed(tile: Button) -> void:
 	_selected_tile = tile
 	if tile.playable:
+		ArcadeManager.mark_game_played(tile.game_id)
 		get_tree().change_scene_to_file(tile.scene_path)
 	else:
 		_open_info_modal(tile)
@@ -321,14 +368,40 @@ func _open_info_modal(tile: Button) -> void:
 
 	_info_title.text = data.get("title", "UNTITLED")
 	_info_title.add_theme_color_override("font_color", accent)
-	var meta := "ORIGINAL RELEASE: %s   •   %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
+	_info_meta.text = "ORIGINAL RELEASE: %s   •   %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
+	_info_body.text = data.get("history", data.get("subtitle", ""))
+
+	# Populate compact Top-3 cabinet leaderboard for score-based games
+	for child in _info_scores_box.get_children():
+		child.queue_free()
 	var game_id: String = data.get("id", "")
 	if game_id != "":
-		var best := ArcadeManager.get_best_score(game_id)
-		if best > 0:
-			meta += "   •   BEST: %06d" % best
-	_info_meta.text = meta
-	_info_body.text = data.get("history", data.get("subtitle", ""))
+		_info_scores_section.visible = true
+		var top := ArcadeManager.get_top_scores(game_id)
+		var rank_colors := [
+			Color(1.0, 0.86, 0.30),
+			Color(0.82, 0.88, 0.96),
+			Color(0.95, 0.62, 0.38),
+		]
+		for rank in 3:
+			var row := HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 24)
+			var tag := "---"
+			var pts_str := "000000"
+			var col: Color = Color(0.45, 0.52, 0.62, 0.7)
+			if rank < top.size():
+				tag = str(top[rank].get("initials", "---"))
+				pts_str = "%06d" % int(top[rank].get("score", 0))
+				col = rank_colors[rank]
+			var lbl := Label.new()
+			lbl.text = "%d.   %s   %s" % [rank + 1, tag, pts_str]
+			lbl.add_theme_font_size_override("font_size", 16)
+			lbl.add_theme_color_override("font_color", col)
+			row.add_child(lbl)
+			_info_scores_box.add_child(row)
+	else:
+		_info_scores_section.visible = false
 
 	_info_play_btn.visible = tile.playable
 	_info_layer.visible = true
@@ -414,6 +487,24 @@ func _build_info_modal() -> void:
 	_info_body.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0, 0.95))
 	vbox.add_child(_info_body)
 
+	_info_scores_section = VBoxContainer.new()
+	_info_scores_section.add_theme_constant_override("separation", 6)
+	vbox.add_child(_info_scores_section)
+
+	var score_sep := HSeparator.new()
+	_info_scores_section.add_child(score_sep)
+
+	var score_hdr := Label.new()
+	score_hdr.text = "TOP 3 HIGH SCORES"
+	score_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	score_hdr.add_theme_font_size_override("font_size", 13)
+	score_hdr.add_theme_color_override("font_color", Color(1.0, 0.42, 0.88, 0.95))
+	_info_scores_section.add_child(score_hdr)
+
+	_info_scores_box = VBoxContainer.new()
+	_info_scores_box.add_theme_constant_override("separation", 4)
+	_info_scores_section.add_child(_info_scores_box)
+
 	var btn_row := HBoxContainer.new()
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	btn_row.add_theme_constant_override("separation", 16)
@@ -424,6 +515,7 @@ func _build_info_modal() -> void:
 	_info_play_btn.custom_minimum_size = Vector2(180, 42)
 	_info_play_btn.pressed.connect(func() -> void:
 		if _selected_tile != null and _selected_tile.playable:
+			ArcadeManager.mark_game_played(_selected_tile.game_id)
 			get_tree().change_scene_to_file(_selected_tile.scene_path)
 	)
 	btn_row.add_child(_info_play_btn)

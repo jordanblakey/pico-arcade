@@ -145,7 +145,7 @@ func _on_ship_hyperspaced(old_pos: Vector2, new_pos: Vector2) -> void:
 func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, color: Color) -> void:
 	_asteroids_remaining = maxi(0, _asteroids_remaining - 1)
 	score += points
-	best_score = ArcadeManager.submit_score(GAME_ID, score)
+	best_score = maxi(best_score, score)
 
 	if score >= _next_extra_life:
 		_next_extra_life += EXTRA_LIFE_STEP
@@ -214,7 +214,11 @@ func _on_ship_hit() -> void:
 
 func _trigger_game_over() -> void:
 	_game_over = true
-	final_score_label.text = "SCORE  %06d    •    BEST  %06d" % [score, best_score]
+	var made_board := ArcadeManager.record_score(GAME_ID, score)
+	best_score = ArcadeManager.get_best_score(GAME_ID)
+	_update_hud()
+	var suffix := "   •   NEW TOP 3!" if made_board else ""
+	final_score_label.text = "SCORE  %06d    •    BEST  %06d%s" % [score, best_score, suffix]
 	game_over_box.visible = true
 
 
