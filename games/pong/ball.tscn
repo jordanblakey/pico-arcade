@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://eii48lcw7sy4"]
+
+[ext_resource type="Script" uid="uid://dthj8hit8hjda" path="res://games/pong/ball.gd" id="1_000tm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mi230"]
+size = Vector2(16, 16)
+
+[node name="Ball" type="CharacterBody2D" unique_id=1850062562]
+script = ExtResource("1_000tm")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=614188417]
+offset_left = -8.0
+offset_top = -8.0
+offset_right = 8.0
+offset_bottom = 8.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1737623490]
+shape = SubResource("RectangleShape2D_mi230")
