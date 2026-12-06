@@ -429,7 +429,7 @@ func _on_tile_pressed(tile: Button) -> void:
 	if tile.playable:
 		ArcadeManager.play_ui("launch")
 		ArcadeManager.mark_game_played(tile.game_id)
-		get_tree().change_scene_to_file(tile.scene_path)
+		get_tree().call_deferred("change_scene_to_file", tile.scene_path)
 	else:
 		_open_info_modal(tile)
 
