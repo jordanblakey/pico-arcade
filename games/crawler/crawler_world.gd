@@ -9,11 +9,13 @@ const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN := preload("res://shared/fonts/Silkscreen-Regular.ttf")
 const GAME_ID := "crawler"
 
-const COLS := 38
-const ROWS := 27
+const COLS := 24
+const ROWS := 29
 const TILE := 8.0
-const ORIGIN := Vector2(8.0, 20.0)
-const PLAYER_MIN_ROW := 21
+const ORIGIN := Vector2(64.0, 4.0)
+const PLAY_LEFT := 64.0
+const PLAY_RIGHT := 256.0
+const PLAYER_MIN_ROW := 23
 const EXTRA_LIFE_STEP := 12000
 
 # Wave PICO-8 color themes: [crawler_body, crawler_head, mush_cap, mush_stem]
@@ -120,7 +122,7 @@ func start_new_game() -> void:
 	_flea.clear()
 	_scorpion.clear()
 
-	_player_pos = _tile_center(Vector2i(19, ROWS - 2))
+	_player_pos = _tile_center(Vector2i(12, ROWS - 2))
 	_mouse_target = _player_pos
 	_generate_mushrooms()
 	_spawn_wave()
@@ -142,13 +144,13 @@ func handle_mouse_input(event: InputEvent, vp_pos: Vector2) -> void:
 
 func _generate_mushrooms() -> void:
 	_mushrooms.clear()
-	var count := 42
+	var count := 30
 	for _i in count:
 		var c := randi_range(1, COLS - 2)
 		var r := randi_range(1, ROWS - 4)
 		var cell := Vector2i(c, r)
 		# Keep spawn column near player clear
-		if r >= PLAYER_MIN_ROW and absi(c - 19) <= 2:
+		if r >= PLAYER_MIN_ROW and absi(c - 12) <= 2:
 			continue
 		_mushrooms[cell] = {"hp": 4, "poison": false}
 
@@ -227,7 +229,7 @@ func _process(delta: float) -> void:
 			_heal_mushrooms_bonus()
 			_player_alive = true
 			_invuln_timer = 2.0
-			_player_pos = _tile_center(Vector2i(19, ROWS - 2))
+			_player_pos = _tile_center(Vector2i(12, ROWS - 2))
 			_mouse_target = _player_pos
 			_spider.clear()
 			_flea.clear()
@@ -731,22 +733,10 @@ func _draw() -> void:
 	var cap_col: Color = theme[2]
 	var stem_col: Color = theme[3]
 
-	# Top HUD
-	draw_string(SILKSCREEN, Vector2(6, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(96, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	for i in maxi(_lives - 1, 0):
-		var lx := 184.0 + float(i) * 10.0
-		draw_rect(Rect2(lx, 11, 2, 3), P8.BLUE, true)
-		draw_rect(Rect2(lx + 5, 11, 2, 3), P8.BLUE, true)
-		draw_rect(Rect2(lx + 1, 10, 5, 3), P8.WHITE, true)
-		draw_rect(Rect2(lx + 3, 8, 1, 2), P8.YELLOW, true)
-	draw_string(SILKSCREEN, Vector2(244, 14), "WAVE %d" % _wave, HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
-	draw_line(Vector2(0, 18), Vector2(320, 18), P8.DARK_BLUE, 1.0, false)
-
-	# Subtle player-zone boundary ticks on left/right edges
+	# Subtle player-zone boundary ticks on inner playfield edges
 	var pz_y := ORIGIN.y + float(PLAYER_MIN_ROW) * TILE
-	draw_rect(Rect2(2, pz_y, 4, 1), P8.DARK_BLUE, true)
-	draw_rect(Rect2(314, pz_y, 4, 1), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_LEFT + 1.0, pz_y, 3, 1), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_RIGHT - 4.0, pz_y, 3, 1), P8.DARK_BLUE, true)
 
 	# Mushrooms (4 HP states visibly chipped)
 	for cell in _mushrooms.keys():
@@ -828,6 +818,9 @@ func _draw() -> void:
 		var pp: Vector2 = pop["pos"]
 		draw_string(SILKSCREEN, Vector2(floorf(pp.x - 16.0), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 32.0, 8, pop["col"])
 
+	# Vertical 3:4 Arcade Side Bezels (masking entry/exit outside 64..256 + side HUD)
+	_draw_side_bezels()
+
 	# White-boxed wave banner
 	if _banner_timer > 0.0 and not _game_over:
 		var bx := Rect2(106, 108, 108, 22)
@@ -836,6 +829,37 @@ func _draw() -> void:
 		draw_string(SILKSCREEN, Vector2(106, 124), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, 108.0, 16, P8.WHITE)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_side_bezels() -> void:
+	draw_rect(Rect2(0, 0, PLAY_LEFT, 240), P8.BLACK, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 320.0 - PLAY_RIGHT, 240), P8.BLACK, true)
+	# Crisp 1981 red/orange cabinet trim + dark-blue inner playfield border
+	draw_rect(Rect2(0, 0, 2, 240), P8.RED, true)
+	draw_rect(Rect2(2, 0, 1, 240), P8.ORANGE, true)
+	draw_rect(Rect2(318, 0, 2, 240), P8.RED, true)
+	draw_rect(Rect2(317, 0, 1, 240), P8.ORANGE, true)
+	draw_rect(Rect2(PLAY_LEFT - 1, 0, 1, 240), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 1, 240), P8.DARK_BLUE, true)
+
+	# --- Left Bezel: SCORE / HI / LIVES ---
+	draw_string(SILKSCREEN, Vector2(6, 20), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.RED)
+	draw_string(SILKSCREEN, Vector2(6, 32), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(6, 52), "HI", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(6, 64), "%06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+
+	draw_string(SILKSCREEN, Vector2(6, 196), "LIVES", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.BLUE)
+	for i in mini(maxi(_lives - 1, 0), 5):
+		var lx := 8.0 + float(i) * 10.0
+		draw_rect(Rect2(lx, 208, 2, 3), P8.BLUE, true)
+		draw_rect(Rect2(lx + 5, 208, 2, 3), P8.BLUE, true)
+		draw_rect(Rect2(lx + 1, 207, 5, 3), P8.WHITE, true)
+		draw_rect(Rect2(lx + 3, 205, 1, 2), P8.YELLOW, true)
+
+	# --- Right Bezel: CRAWLER / WAVE ---
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 20), "CRAWLER", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.RED)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 40), "WAVE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 52), "%02d" % _wave, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
 
 
 func _draw_player_turret(px: float, py: float) -> void:

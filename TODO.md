@@ -3,15 +3,8 @@
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
 ## Up Next
-- [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for the remaining cartridges once built (plus `PING` once retrofitted)
-- [ ] Rename project folder and remove wrapping directory.
----
-
-## Mid-Project Refactor Pass (Scaling Past 18 Cartridges)
-- [ ] **Single-source Cartridge Registry (`shared/catalog.gd`):** Consolidate cartridge metadata (`id`, `title`, `year`, `scene`, `scale`, `color`, `controls`, `history`) in one place so `ArcadeHub`, `ArcadeManager` (`GAME_SCALES` + attract demos), and `capture_screenshots.gd` stay automatically in sync.
-- [ ] **Split `shared/arcade_manager.gd` (~1,400 lines):** Extract focused child helpers (`shared/demo_manager.gd` for 60 FPS demo recording/playback, `shared/arcade_audio.gd` for console SFX & scale-matched jingles) to keep each script modular and ~250–350 lines.
-- [ ] **Shared `ArcadeWorld` Base Class (`shared/arcade_world.gd`):** Unify `score`/`best_score`/`lives`/`stage`, `SCORE %06d` / `HI %06d` HUD rendering, boxed `STAGE X` banners, `debug_jump_stage()`, and the delayed Game Over trigger across new cartridges.
-- [ ] *(Optional)* Migrate early cartridges (#2–#6: `Space Rocks`, `Brickout`, `Slither`, `Astro Intruders`, `Pakku`) onto `shared/arcade_cabinet.tscn` to remove legacy `SubViewport` wrapper duplication.
+- [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for `Zalaxa` and upcoming cartridges #12–#18 (plus `Ping` once retrofitted)
+- [ ] Build remaining cartridges #12–#18 (`Vortex`, `Star Guard`, `Tetromino`, `Tank Duel`, `Blastman`, `Barrel Run`, `Line Cut`)
 
 ---
 

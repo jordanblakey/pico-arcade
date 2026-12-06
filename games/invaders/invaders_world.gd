@@ -109,10 +109,12 @@ const BUNKER_TEMPLATE := [
 	"#####........#####",
 ]
 
-const PLAYER_Y := 215.0
-const GROUND_Y := 227.0
-const BUNKER_Y := 188.0
-const BUNKER_XS := [52.0, 124.0, 196.0, 268.0]
+const PLAY_LEFT := 70.0
+const PLAY_RIGHT := 250.0
+const PLAYER_Y := 218.0
+const GROUND_Y := 230.0
+const BUNKER_Y := 190.0
+const BUNKER_XS := [94.0, 138.0, 182.0, 226.0]
 
 var sfx: Node
 
@@ -222,12 +224,12 @@ func _start_next_wave() -> void:
 	if _wave > 1 and _wave % 2 == 1:
 		_build_bunkers()
 
-	var start_y := minf(44.0 + (_wave - 1) * 8.0, 76.0)
+	var start_y := minf(34.0 + (_wave - 1) * 8.0, 68.0)
 	var cols := 11
 	var rows := 5
-	var spacing_x := 20.0
+	var spacing_x := 13.5
 	var spacing_y := 15.0
-	var start_x := (320.0 - (cols - 1) * spacing_x) * 0.5
+	var start_x := 160.0 - float(cols - 1) * spacing_x * 0.5
 
 	for r in rows:
 		var tier := 0 if r == 0 else (1 if r <= 2 else 2)
@@ -314,7 +316,7 @@ func _update_player(delta: float) -> void:
 		dir = clampf(dir + stick_x, -1.0, 1.0)
 
 	if absf(dir) > 0.01:
-		_player_x = clampf(_player_x + dir * 112.0 * delta, 14.0, 306.0)
+		_player_x = clampf(_player_x + dir * 96.0 * delta, PLAY_LEFT + 8.0, PLAY_RIGHT - 8.0)
 		_mark_acted()
 
 	_fire_cd = maxf(0.0, _fire_cd - delta)
@@ -333,8 +335,8 @@ func _update_player_shots(delta: float) -> void:
 		var p := _player_shots[i] + Vector2(0, -230.0 * delta)
 		_player_shots[i] = p
 
-		if p.y < 20.0:
-			_spawn_burst(Vector2(p.x, 22.0), [P8.WHITE, P8.RED], 4, 30.0, 0.16)
+		if p.y < 6.0:
+			_spawn_burst(Vector2(p.x, 8.0), [P8.WHITE, P8.RED], 4, 30.0, 0.16)
 			_player_shots.remove_at(i)
 			continue
 
@@ -421,11 +423,11 @@ func _step_aliens() -> void:
 		sfx.play("inv_march_%d" % _march_step_note, 0.0, -2.0)
 	_march_step_note = (_march_step_note + 1) % 4
 
-	var step_x := 4.0 * float(_alien_dir)
+	var step_x := 3.0 * float(_alien_dir)
 	var hit_edge := false
 	for a in _aliens:
 		var nx := Vector2(a["pos"]).x + step_x
-		if nx < 14.0 or nx > 306.0:
+		if nx < PLAY_LEFT + 8.0 or nx > PLAY_RIGHT - 8.0:
 			hit_edge = true
 			break
 
@@ -488,8 +490,8 @@ func _update_enemy_shots(delta: float) -> void:
 
 func _update_ufo(delta: float) -> void:
 	if _ufo_active:
-		_ufo_pos.x += float(_ufo_dir) * 58.0 * delta
-		if _ufo_pos.x < -16.0 or _ufo_pos.x > 336.0:
+		_ufo_pos.x += float(_ufo_dir) * 48.0 * delta
+		if _ufo_pos.x < PLAY_LEFT - 14.0 or _ufo_pos.x > PLAY_RIGHT + 14.0:
 			_ufo_active = false
 			_ufo_timer = randf_range(14.0, 22.0)
 	else:
@@ -497,7 +499,7 @@ func _update_ufo(delta: float) -> void:
 		if _ufo_timer <= 0.0 and _aliens.size() >= 6:
 			_ufo_active = true
 			_ufo_dir = 1 if randi() % 2 == 0 else -1
-			_ufo_pos = Vector2(-12.0 if _ufo_dir == 1 else 332.0, 29.0)
+			_ufo_pos = Vector2(PLAY_LEFT - 10.0 if _ufo_dir == 1 else PLAY_RIGHT + 10.0, 18.0)
 			if sfx:
 				sfx.play("inv_ufo", 0.0, -4.0)
 
@@ -591,8 +593,8 @@ func _draw() -> void:
 
 	draw_rect(Rect2(0, 0, 320, 240), P8.BLACK, true)
 
-	# Ground line
-	draw_rect(Rect2(8, GROUND_Y, 304, 1), P8.GREEN, true)
+	# Ground line (inside 3:4 vertical playfield)
+	draw_rect(Rect2(PLAY_LEFT + 2.0, GROUND_Y, PLAY_RIGHT - PLAY_LEFT - 4.0, 1), P8.GREEN, true)
 
 	# Destructible pixel bunkers
 	for b in _bunkers:
@@ -642,16 +644,8 @@ func _draw() -> void:
 		var pp: Vector2 = pop["pos"]
 		draw_string(SILKSCREEN, Vector2(floorf(pp.x - 16), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 32.0, 8, P8.YELLOW)
 
-	# Top 320x240 Silkscreen 8px HUD
-	draw_string(SILKSCREEN, Vector2(8, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(126, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	draw_string(SILKSCREEN, Vector2(242, 14), "WAVE %d" % maxi(_wave, 1), HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
-
-	# Mini green pixel cannons for remaining lives (bottom-left below ground line)
-	for i in maxi(_lives - 1, 0):
-		var lx := 14.0 + i * 14.0
-		draw_rect(Rect2(lx, 232, 9, 3), P8.GREEN, true)
-		draw_rect(Rect2(lx + 3, 230, 3, 2), P8.GREEN, true)
+	# Vertical 3:4 Arcade Side Bezels (masking UFO entry + side HUD & classic alien score legend)
+	_draw_side_bezels()
 
 	# Flashing wave banner with solid PICO-8 black box + white border so it pops over aliens
 	if _banner_timer > 0.0:
@@ -660,3 +654,43 @@ func _draw() -> void:
 			draw_rect(bx, P8.BLACK, true)
 			draw_rect(bx, P8.WHITE, false, 1.0)
 			draw_string(SILKSCREEN, Vector2(0, 128), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, 320.0, 16, P8.WHITE)
+
+
+func _draw_side_bezels() -> void:
+	draw_rect(Rect2(0, 0, PLAY_LEFT, 240), P8.BLACK, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 320.0 - PLAY_RIGHT, 240), P8.BLACK, true)
+	# Crisp 1978 arcade cabinet side stripes + dark-blue playfield frame
+	draw_rect(Rect2(0, 0, 2, 240), P8.GREEN, true)
+	draw_rect(Rect2(2, 0, 1, 240), P8.DARK_GREEN, true)
+	draw_rect(Rect2(318, 0, 2, 240), P8.GREEN, true)
+	draw_rect(Rect2(317, 0, 1, 240), P8.DARK_GREEN, true)
+	draw_rect(Rect2(PLAY_LEFT - 1, 0, 1, 240), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 1, 240), P8.DARK_BLUE, true)
+
+	# --- Left Bezel: SCORE / HI / LIVES ---
+	draw_string(SILKSCREEN, Vector2(6, 20), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.PINK)
+	draw_string(SILKSCREEN, Vector2(6, 32), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(6, 52), "HI", HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(6, 64), "%06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.LIGHT_GRAY)
+
+	draw_string(SILKSCREEN, Vector2(6, 198), "SHIPS", HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.GREEN)
+	for i in mini(maxi(_lives - 1, 0), 4):
+		var lx := 8.0 + float(i) * 14.0
+		draw_rect(Rect2(lx, 208, 9, 3), P8.GREEN, true)
+		draw_rect(Rect2(lx + 3, 206, 3, 2), P8.GREEN, true)
+
+	# --- Right Bezel: Title / WAVE / Classic Alien Score Table ---
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 4, 20), "ASTRO", HORIZONTAL_ALIGNMENT_LEFT, 64.0, 8, P8.PINK)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 4, 30), "INTRUDERS", HORIZONTAL_ALIGNMENT_LEFT, 64.0, 8, P8.BLUE)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 50), "WAVE", HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.LIGHT_GRAY)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 62), "%02d" % maxi(_wave, 1), HORIZONTAL_ALIGNMENT_LEFT, 60.0, 8, P8.WHITE)
+
+	# Classic 1978 upright cabinet alien point legend
+	_draw_bitmap(Vector2(PLAY_RIGHT + 14, 102), SPRITE_UFO, P8.RED)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 26, 105), "=???", HORIZONTAL_ALIGNMENT_LEFT, 40.0, 8, P8.YELLOW)
+	_draw_bitmap(Vector2(PLAY_RIGHT + 14, 120), SPRITE_SQUID[0], P8.PINK)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 26, 123), "=30", HORIZONTAL_ALIGNMENT_LEFT, 40.0, 8, P8.WHITE)
+	_draw_bitmap(Vector2(PLAY_RIGHT + 14, 138), SPRITE_CRAB[0], P8.BLUE)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 26, 141), "=20", HORIZONTAL_ALIGNMENT_LEFT, 40.0, 8, P8.WHITE)
+	_draw_bitmap(Vector2(PLAY_RIGHT + 14, 156), SPRITE_OCTOPUS[0], P8.GREEN)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 26, 159), "=10", HORIZONTAL_ALIGNMENT_LEFT, 40.0, 8, P8.WHITE)

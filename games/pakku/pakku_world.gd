@@ -11,7 +11,9 @@ const GAME_ID := "pakku"
 const COLS := 27
 const ROWS := 24
 const TILE := 8.0
-const ORIGIN := Vector2(52.0, 22.0)
+const ORIGIN := Vector2(52.0, 24.0)
+const BEZEL_L := 50.0
+const BEZEL_R := 270.0
 
 const EXTRA_LIFE_SCORE := 10000
 const PAKKU_START := Vector2i(13, 18)
@@ -730,11 +732,7 @@ func _draw() -> void:
 		shake_off = Vector2(roundf(randf_range(-mag, mag)), roundf(randf_range(-mag, mag)))
 	draw_set_transform(shake_off, 0.0, Vector2.ONE)
 
-	# Top HUD
-	draw_string(SILKSCREEN, Vector2(52, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(138, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	draw_string(SILKSCREEN, Vector2(218, 14), "LV %d" % _stage, HORIZONTAL_ALIGNMENT_RIGHT, 50.0, 8, P8.YELLOW)
-
+	# Maze & gameplay
 	_draw_maze()
 	_draw_pellets()
 	_draw_fruit()
@@ -758,27 +756,57 @@ func _draw() -> void:
 		var pp: Vector2 = p["pos"]
 		draw_string(SILKSCREEN, Vector2(floorf(pp.x - 16.0), floorf(pp.y)), str(p["text"]), HORIZONTAL_ALIGNMENT_CENTER, 32.0, 8, p["col"])
 
+	# Arcade Cabinet Side Bezels (masking warp tunnels + side HUD)
+	_draw_side_bezels()
+
 	# READY! / STAGE CLEAR white-boxed banners (crisp legibility over maze)
 	if _ready_timer > 0.0 and not _game_over:
-		var box := Rect2(126, 130, 68, 16)
+		var box := Rect2(126, 132, 68, 16)
 		draw_rect(box, P8.BLACK, true)
 		draw_rect(box, P8.YELLOW, false, 1.0)
-		draw_string(SILKSCREEN, Vector2(126, 141), "READY!", HORIZONTAL_ALIGNMENT_CENTER, 68.0, 8, P8.YELLOW)
+		draw_string(SILKSCREEN, Vector2(126, 143), "READY!", HORIZONTAL_ALIGNMENT_CENTER, 68.0, 8, P8.YELLOW)
 	elif _clear_timer > 0.0:
-		var box := Rect2(106, 130, 108, 16)
+		var box := Rect2(106, 132, 108, 16)
 		draw_rect(box, P8.BLACK, true)
 		draw_rect(box, P8.WHITE, false, 1.0)
-		draw_string(SILKSCREEN, Vector2(106, 141), "STAGE CLEAR!", HORIZONTAL_ALIGNMENT_CENTER, 108.0, 8, P8.WHITE)
-
-	# Bottom HUD: lives (left) & stage fruit badge (right)
-	for i in maxi(_lives - 1, 0):
-		var lx := 58.0 + float(i) * 11.0
-		_draw_mini_pakku(Vector2(lx, 226.0))
-	var fdata: Dictionary = FRUITS[mini(_stage - 1, FRUITS.size() - 1)]
-	_draw_fruit_icon(Vector2(260.0, 226.0), mini(_stage - 1, FRUITS.size() - 1))
-	draw_string(SILKSCREEN, Vector2(190, 229), str(fdata["name"]), HORIZONTAL_ALIGNMENT_RIGHT, 62.0, 8, fdata["col"])
+		draw_string(SILKSCREEN, Vector2(106, 143), "STAGE CLEAR!", HORIZONTAL_ALIGNMENT_CENTER, 108.0, 8, P8.WHITE)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_side_bezels() -> void:
+	draw_rect(Rect2(0, 0, BEZEL_L, 240), P8.BLACK, true)
+	draw_rect(Rect2(BEZEL_R, 0, 320.0 - BEZEL_R, 240), P8.BLACK, true)
+	# Crisp 1980 yellow/orange cabinet trim + dark-blue inner playfield border
+	draw_rect(Rect2(0, 0, 2, 240), P8.YELLOW, true)
+	draw_rect(Rect2(2, 0, 1, 240), P8.ORANGE, true)
+	draw_rect(Rect2(318, 0, 2, 240), P8.YELLOW, true)
+	draw_rect(Rect2(317, 0, 1, 240), P8.ORANGE, true)
+	draw_rect(Rect2(BEZEL_L - 1, 0, 1, 240), P8.DARK_BLUE, true)
+	draw_rect(Rect2(BEZEL_R, 0, 1, 240), P8.DARK_BLUE, true)
+
+	# --- Left Bezel: SCORE / HI / LIVES ---
+	draw_string(SILKSCREEN, Vector2(5, 22), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, 42.0, 8, P8.YELLOW)
+	draw_string(SILKSCREEN, Vector2(5, 34), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(5, 54), "HI", HORIZONTAL_ALIGNMENT_LEFT, 42.0, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(5, 66), "%06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.LIGHT_GRAY)
+
+	draw_string(SILKSCREEN, Vector2(5, 194), "LIVES", HORIZONTAL_ALIGNMENT_LEFT, 42.0, 8, P8.YELLOW)
+	for i in mini(maxi(_lives - 1, 0), 4):
+		var lx := 11.0 + float(i % 3) * 12.0
+		var ly := 206.0 + float(int(float(i) / 3.0)) * 12.0
+		_draw_mini_pakku(Vector2(lx, ly))
+
+	# --- Right Bezel: PAKKU / LV / BONUS FRUIT ---
+	draw_string(SILKSCREEN, Vector2(BEZEL_R + 5, 22), "PAKKU", HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.YELLOW)
+	draw_string(SILKSCREEN, Vector2(BEZEL_R + 5, 42), "STAGE", HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.LIGHT_GRAY)
+	draw_string(SILKSCREEN, Vector2(BEZEL_R + 5, 54), "%02d" % _stage, HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.WHITE)
+
+	var f_idx := mini(_stage - 1, FRUITS.size() - 1)
+	var fdata: Dictionary = FRUITS[f_idx]
+	draw_string(SILKSCREEN, Vector2(BEZEL_R + 5, 186), "BONUS", HORIZONTAL_ALIGNMENT_LEFT, 44.0, 8, P8.PINK)
+	_draw_fruit_icon(Vector2(BEZEL_R + 24.0, 200.0), f_idx)
+	draw_string(SILKSCREEN, Vector2(BEZEL_R + 3, 214), str(fdata["name"]), HORIZONTAL_ALIGNMENT_CENTER, 44.0, 8, fdata["col"])
 
 
 func _draw_maze() -> void:

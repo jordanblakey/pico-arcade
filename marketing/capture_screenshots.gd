@@ -60,8 +60,8 @@ func _run_captures() -> void:
 		hub._close_info_modal()
 		await _wait_frames(2)
 
-	# 4+. Dynamically capture every playable cartridge in CATALOG + its Pause Menu
-	var catalog: Array = hub.CATALOG
+	# 4+. Dynamically capture every playable cartridge in ArcadeCatalog + its Pause Menu
+	var catalog: Array = ArcadeCatalog.ENTRIES
 	for entry in catalog:
 		var scene_path: String = str(entry.get("scene", ""))
 		var game_id: String = str(entry.get("id", ""))

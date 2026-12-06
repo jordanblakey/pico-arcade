@@ -12,6 +12,9 @@ const POWERUP_SCRIPT := preload("res://games/breakout/powerup.gd")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
 const GAME_ID := "breakout"
 const VIEW_SIZE := Vector2(320.0, 240.0)
+const PLAY_LEFT := 64.0
+const PLAY_RIGHT := 256.0
+const PLAY_TOP := 4.0
 
 const ROW_COLORS := [P8.RED, P8.ORANGE, P8.YELLOW, P8.GREEN, P8.BLUE, P8.PINK]
 const ROW_POINTS := [60, 50, 40, 30, 20, 10]
@@ -60,8 +63,13 @@ func start_new_game() -> void:
 	_shake_trauma = 0.0
 	_banner_timer = 0.0
 
-	paddle.reset_paddle(Vector2(160.0, 222.0))
+	paddle.reset_paddle(Vector2(160.0, 224.0))
 	_start_next_stage()
+
+
+func handle_input(event: InputEvent) -> void:
+	if event.is_action_pressed("arcade_a") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		launch_stuck_balls()
 
 
 func launch_stuck_balls() -> void:
@@ -98,10 +106,12 @@ func _process(delta: float) -> void:
 
 
 func _build_walls() -> void:
+	var well_w := PLAY_RIGHT - PLAY_LEFT
+	var well_cx := (PLAY_LEFT + PLAY_RIGHT) * 0.5
 	var specs := [
-		[Vector2(160.0, 20.0), Vector2(328.0, 8.0)],    # Top wall right below HUD bar
-		[Vector2(-4.0, 120.0), Vector2(8.0, 248.0)],    # Left wall
-		[Vector2(324.0, 120.0), Vector2(8.0, 248.0)],   # Right wall
+		[Vector2(well_cx, PLAY_TOP - 4.0), Vector2(well_w + 16.0, 8.0)],  # Top wall (inner edge y = PLAY_TOP)
+		[Vector2(PLAY_LEFT - 4.0, 120.0), Vector2(8.0, 248.0)],           # Left wall (inner edge x = PLAY_LEFT)
+		[Vector2(PLAY_RIGHT + 4.0, 120.0), Vector2(8.0, 248.0)],          # Right wall (inner edge x = PLAY_RIGHT)
 	]
 	for spec in specs:
 		var wall := StaticBody2D.new()
@@ -129,7 +139,7 @@ func _start_next_stage() -> void:
 	stage += 1
 	combo = 0
 	_bricks_remaining = 0
-	paddle.reset_paddle(Vector2(160.0, 222.0))
+	paddle.reset_paddle(Vector2(160.0, 224.0))
 	_build_stage_bricks(stage)
 	_spawn_ball(true)
 	_show_banner("STAGE %d" % stage, P8.BLUE)
@@ -137,15 +147,15 @@ func _start_next_stage() -> void:
 
 
 func _build_stage_bricks(stage_num: int) -> void:
-	var cols := 12
+	var cols := 10
 	var rows := 6
-	var brick_w := 22.0
+	var brick_w := 16.0
 	var brick_h := 8.0
 	var gap_x := 2.0
 	var gap_y := 2.0
 	var total_w := cols * brick_w + (cols - 1) * gap_x
-	var start_x := (VIEW_SIZE.x - total_w) * 0.5 + brick_w * 0.5
-	var start_y := 38.0
+	var start_x := (PLAY_LEFT + PLAY_RIGHT - total_w) * 0.5 + brick_w * 0.5
+	var start_y := 24.0
 	var pattern := (stage_num - 1) % 5
 
 	for r in rows:
@@ -170,10 +180,10 @@ func _pattern_has_brick(pattern: int, r: int, c: int, rows: int, cols: int) -> b
 		0: return true
 		1:
 			var dist := absf(float(c) - float(cols - 1) * 0.5)
-			return dist <= float(r) + 2.5
-		2: return c != 3 and c != 8
+			return dist <= float(r) + 2.0
+		2: return c != 2 and c != 7
 		3: return (r + c) % 2 == 0 or r == 0
-		_: return r == 0 or r == rows - 1 or c == 0 or c == cols - 1 or (r >= 2 and r <= 3 and c >= 4 and c <= 7)
+		_: return r == 0 or r == rows - 1 or c == 0 or c == cols - 1 or (r >= 2 and r <= 3 and c >= 3 and c <= 6)
 
 
 func _spawn_brick(pos: Vector2, b_size: Vector2, col: Color, pts: int, hp: int) -> void:
@@ -230,7 +240,7 @@ func _on_brick_broken(pos: Vector2, points: int, color: Color) -> void:
 	hud_draw.queue_redraw()
 
 	# Ascending major-scale tone from bottom row (0) up to top row (5)
-	var row_from_bottom := clampi(5 - int(roundf((pos.y - 38.0) / 10.0)), 0, 5)
+	var row_from_bottom := clampi(5 - int(roundf((pos.y - 24.0) / 10.0)), 0, 5)
 	if sfx:
 		sfx.play("brick_%d" % row_from_bottom, 0.0, -1.0)
 	_spawn_burst(pos, [P8.WHITE, color, P8.DARK_BLUE], 8, 55.0, 0.28)
@@ -341,17 +351,64 @@ func _show_banner(text: String, color: Color) -> void:
 
 
 func _draw_hud() -> void:
-	# Top HUD divider bar
-	hud_draw.draw_rect(Rect2(0, 0, 320, 24), P8.BLACK, true)
-	hud_draw.draw_line(Vector2(0, 24), Vector2(320, 24), P8.DARK_BLUE, 1.0, false)
+	# Oversized outer bezel masks so screen-shake never exposes gaps
+	hud_draw.draw_rect(Rect2(-6, -6, PLAY_LEFT + 6.0, 252), P8.BLACK, true)
+	hud_draw.draw_rect(Rect2(PLAY_RIGHT, -6, 320.0 - PLAY_RIGHT + 6.0, 252), P8.BLACK, true)
+	hud_draw.draw_rect(Rect2(PLAY_LEFT, -6, PLAY_RIGHT - PLAY_LEFT, PLAY_TOP + 6.0), P8.BLACK, true)
 
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 14), "SCORE %06d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(90, 14), "HI %06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
+	# Warm 1976 Breakout orange/yellow cabinet side trim
+	hud_draw.draw_rect(Rect2(0, 0, 2, 240), P8.ORANGE, true)
+	hud_draw.draw_rect(Rect2(2, 0, 1, 240), P8.YELLOW, true)
+	hud_draw.draw_rect(Rect2(318, 0, 2, 240), P8.ORANGE, true)
+	hud_draw.draw_rect(Rect2(317, 0, 1, 240), P8.YELLOW, true)
+
+	# Crisp 2px metallic well rails (left, right, top)
+	hud_draw.draw_rect(Rect2(PLAY_LEFT - 2, PLAY_TOP - 2, 2, 242), P8.DARK_GRAY, true)
+	hud_draw.draw_rect(Rect2(PLAY_LEFT - 1, PLAY_TOP - 1, 1, 241), P8.LIGHT_GRAY, true)
+	hud_draw.draw_rect(Rect2(PLAY_RIGHT, PLAY_TOP - 2, 2, 242), P8.DARK_GRAY, true)
+	hud_draw.draw_rect(Rect2(PLAY_RIGHT, PLAY_TOP - 1, 1, 241), P8.LIGHT_GRAY, true)
+	hud_draw.draw_rect(Rect2(PLAY_LEFT - 2, PLAY_TOP - 2, PLAY_RIGHT - PLAY_LEFT + 4, 2), P8.DARK_GRAY, true)
+	hud_draw.draw_rect(Rect2(PLAY_LEFT - 1, PLAY_TOP - 1, PLAY_RIGHT - PLAY_LEFT + 2, 1), P8.LIGHT_GRAY, true)
+
+	# --- Left Bezel: SCORE / HI / COMBO / BALLS ---
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 20), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.ORANGE)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 32), "%06d" % score, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 52), "HI", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.INDIGO)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 64), "%06d" % best_score, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+
 	if combo >= 2:
-		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(156, 14), "x%d" % mini(combo, 8), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.YELLOW)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(182, 14), "BALL %d" % maxi(lives, 0), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.GREEN)
-	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(244, 14), "STAGE %d" % maxi(stage, 1), HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
+		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 88), "COMBO", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.YELLOW)
+		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 100), "x%d" % mini(combo, 8), HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
 
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(6, 196), "BALLS", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.BLUE)
+	var spare_balls := mini(maxi(lives - 1, 0), 5)
+	for i in spare_balls:
+		var bx := 8.0 + float(i) * 9.0
+		hud_draw.draw_rect(Rect2(bx, 206, 5, 5), P8.BLUE, true)
+		hud_draw.draw_rect(Rect2(bx + 1, 207, 3, 3), P8.WHITE, true)
+
+	# --- Right Bezel: BRICKOUT / STAGE / POWER-UPS ---
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(PLAY_RIGHT + 6, 20), "BRICKOUT", HORIZONTAL_ALIGNMENT_LEFT, 56.0, 8, P8.ORANGE)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(PLAY_RIGHT + 6, 40), "STAGE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+	hud_draw.draw_string(SILKSCREEN_FONT, Vector2(PLAY_RIGHT + 6, 52), "%02d" % maxi(stage, 1), HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+
+	# Power-up legend using the exact same pixel-art capsule renderer as falling drops
+	var legend := [
+		[POWERUP_SCRIPT.Kind.WIDE, P8.BLUE, "WIDE", 168.0],
+		[POWERUP_SCRIPT.Kind.MULTI, P8.PINK, "MULTI", 186.0],
+		[POWERUP_SCRIPT.Kind.LIFE, P8.GREEN, "1UP", 204.0],
+	]
+	for item in legend:
+		var ly: float = item[3]
+		var col: Color = item[1]
+		var lx := PLAY_RIGHT + 6.0
+		POWERUP_SCRIPT.draw_capsule(hud_draw, Vector2(lx, ly), item[0], col)
+		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(lx + 16.0, ly + 7.0), str(item[2]), HORIZONTAL_ALIGNMENT_LEFT, 40.0, 8, P8.LIGHT_GRAY)
+
+	# Black-backed boxed banner centered inside the 3:4 well
 	if _banner_timer > 0.0:
 		if _banner_timer > 0.35 or int(_banner_timer * 14.0) % 2 == 0:
-			hud_draw.draw_string(SILKSCREEN_FONT, Vector2(0, 146), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 320.0, 16, banner_color)
+			var box := Rect2(74, 128, 172, 22)
+			hud_draw.draw_rect(box, P8.BLACK, true)
+			hud_draw.draw_rect(box, banner_color, false, 1.0)
+			hud_draw.draw_string(SILKSCREEN_FONT, Vector2(74, 144), banner_text, HORIZONTAL_ALIGNMENT_CENTER, 172.0, 16, banner_color)

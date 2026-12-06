@@ -243,6 +243,38 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 3, center.y + 1, 6, 7), P8.BLUE, true)
 			draw_rect(Rect2(center.x + 7, center.y + 4, 5, 4), P8.BLUE, true)
 
+		"xalaga":
+			# Commander Boss above + starfighter below firing yellow twin laser
+			draw_rect(Rect2(center.x - 6, center.y - 11, 12, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 4, center.y - 13, 8, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x - 8, center.y - 9, 3, 3), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 5, center.y - 9, 3, 3), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 2, center.y - 9, 4, 2), P8.RED, true)
+			# Laser shot
+			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 5), P8.YELLOW, true)
+			# Player starfighter
+			draw_rect(Rect2(center.x - 1, center.y + 4, 2, 7), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 5, center.y + 7, 10, 3), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 6, center.y + 8, 2, 3), P8.BLUE, true)
+			draw_rect(Rect2(center.x + 4, center.y + 8, 2, 3), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 1, center.y + 6, 2, 2), P8.RED, true)
+
+		"moondrop":
+			# Mini Apollo lander with thruster plume above jagged lunar ridge & green pad
+			draw_line(center + Vector2(-18, 9), center + Vector2(-10, 4), P8.LIGHT_GRAY, 1.0, false)
+			draw_line(center + Vector2(-10, 4), center + Vector2(-6, 9), P8.LIGHT_GRAY, 1.0, false)
+			draw_line(center + Vector2(-6, 9), center + Vector2(6, 9), P8.GREEN, 2.0, false)
+			draw_line(center + Vector2(6, 9), center + Vector2(11, 3), P8.LIGHT_GRAY, 1.0, false)
+			draw_line(center + Vector2(11, 3), center + Vector2(18, 9), P8.LIGHT_GRAY, 1.0, false)
+			# Lander cabin + gold descent stage + struts + flame
+			draw_rect(Rect2(center.x - 3, center.y - 10, 6, 4), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 1, center.y - 9, 2, 2), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 4, center.y - 6, 8, 3), P8.YELLOW, true)
+			draw_line(center + Vector2(-3, -4), center + Vector2(-5, 0), P8.LIGHT_GRAY, 1.0, false)
+			draw_line(center + Vector2(3, -4), center + Vector2(5, 0), P8.LIGHT_GRAY, 1.0, false)
+			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 4), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 2), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

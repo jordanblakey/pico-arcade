@@ -22,6 +22,14 @@ func get_controls_help() -> Array:
 
 
 func mount_world(world_script: Script, pause_controls: Array, kb_hint: String, pad_hint: String) -> void:
+	_attach_world(world_script.new(), pause_controls, kb_hint, pad_hint)
+
+
+func mount_world_scene(world_scene: PackedScene, pause_controls: Array, kb_hint: String, pad_hint: String) -> void:
+	_attach_world(world_scene.instantiate(), pause_controls, kb_hint, pad_hint)
+
+
+func _attach_world(world_node: Node2D, pause_controls: Array, kb_hint: String, pad_hint: String) -> void:
 	randomize()
 	_pause_controls = pause_controls
 	_controls_kb = kb_hint
@@ -30,7 +38,7 @@ func mount_world(world_script: Script, pause_controls: Array, kb_hint: String, p
 
 	screen_display.gui_input.connect(_on_screen_gui_input)
 
-	world = world_script.new()
+	world = world_node
 	world.set("sfx", sfx)
 	low_res_vp.add_child(world)
 	if world.has_signal("game_over_triggered"):
@@ -69,6 +77,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _game_over:
 		if event.is_action_pressed("arcade_a") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R):
 			_start_game()
+		return
+
+	if world and world.has_method("handle_input"):
+		world.call("handle_input", event)
 
 
 func _on_game_over(score: int, best: int, rank: int) -> void:

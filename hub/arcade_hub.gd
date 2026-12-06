@@ -7,117 +7,7 @@ const PROFILE_OVERLAY_SCRIPT := preload("res://hub/profile_overlay.gd")
 const TITLE_OVERLAY_SCRIPT := preload("res://hub/title_overlay.gd")
 const COLUMNS := 3
 const IDLE_TO_TITLE_SEC := 15.0
-
-const CATALOG := [
-	{
-		"id": "pong",
-		"title": "PING",
-		"year": "1972",
-		"origin": "ARCADE ERA",
-		"subtitle": "Classic 2-player paddle rally.",
-		"history": "Inspired by Allan Alcorn's 1972 Atari hit Pong — the first smash arcade game, whose prototype famously jammed when the coin box overflowed with quarters.",
-		"scene": "res://games/pong/pong.tscn",
-		"icon": "pong",
-		"color": P8.BLUE,
-	},
-	{
-		"id": "asteroids",
-		"title": "SPACE ROCKS",
-		"year": "1979",
-		"origin": "ARCADE ERA",
-		"subtitle": "Vector ship & splitting rocks.",
-		"history": "Inspired by Lyle Rains and Ed Logg's 1979 vector classic, which popularized Newtonian drift, wrap-around space, shooting saucers, and the risky Hyperspace button.",
-		"scene": "res://games/asteroids/asteroids.tscn",
-		"icon": "asteroids",
-		"color": P8.PINK,
-	},
-	{
-		"id": "breakout",
-		"title": "BRICKOUT",
-		"year": "1976",
-		"origin": "ARCADE ERA",
-		"subtitle": "Brick-smashing paddle arcade.",
-		"history": "Inspired by the 1976 brick-breaker engineered in 4 days by Steve Wozniak and Steve Jobs — later expanded with armored stages and power-ups in 1986's Arkanoid.",
-		"scene": "res://games/breakout/breakout.tscn",
-		"icon": "breakout",
-		"color": P8.ORANGE,
-	},
-	{
-		"id": "snake",
-		"title": "SLITHER",
-		"year": "1976",
-		"origin": "ARCADE ERA",
-		"subtitle": "Grid growth & speed combos.",
-		"history": "Inspired by 1976's Blockade by Gremlin Industries — the growing-trail concept that later became a global phenomenon on mobile phones.",
-		"scene": "res://games/snake/snake.tscn",
-		"icon": "snake",
-		"color": P8.GREEN,
-	},
-	{
-		"id": "invaders",
-		"title": "ASTRO INTRUDERS",
-		"year": "1978",
-		"origin": "ARCADE ERA",
-		"subtitle": "Marching aliens & pixel bunkers.",
-		"history": "Inspired by Tomohiro Nishikado's 1978 shooter that sparked the golden age of arcades. Its accelerating heartbeat began as an accidental CPU speedup as aliens vanished.",
-		"scene": "res://games/invaders/invaders.tscn",
-		"icon": "invaders",
-		"color": P8.PINK,
-	},
-	{
-		"id": "pakku",
-		"title": "PAKKU",
-		"year": "1980",
-		"origin": "ARCADE ERA",
-		"subtitle": "Maze chomp & 4 ghost AIs.",
-		"history": "Named after the Japanese chomping sound paku-paku, inspired by Toru Iwatani's 1980 maze classic that gave each of its four ghosts a distinct pursuit personality.",
-		"scene": "res://games/pakku/pakku.tscn",
-		"icon": "pakku",
-		"color": P8.YELLOW,
-	},
-	{
-		"id": "crawler",
-		"title": "CRAWLER",
-		"year": "1981",
-		"origin": "ARCADE ERA",
-		"subtitle": "Splitting crawler & mushroom field.",
-		"history": "Inspired by Dona Bailey and Ed Logg's 1981 arcade classic pairing precision blasting with a reactive mushroom field.",
-		"scene": "res://games/crawler/crawler.tscn",
-		"icon": "crawler",
-		"color": P8.RED,
-	},
-	{
-		"id": "toady",
-		"title": "TOADY",
-		"year": "1981",
-		"origin": "ARCADE ERA",
-		"subtitle": "Traffic hops & river logs.",
-		"history": "Inspired by 1981's arcade hit that traded lasers for pure timing across busy traffic lanes and drifting river logs.",
-		"scene": "res://games/toady/toady.tscn",
-		"icon": "toady",
-		"color": P8.GREEN,
-	},
-	{
-		"id": "skyshield",
-		"title": "SKY SHIELD",
-		"year": "1980",
-		"origin": "ARCADE ERA",
-		"subtitle": "Lead warheads & defend cities.",
-		"history": "Inspired by Dave Theurer's 1980 cold-war arcade classic forcing players to lead incoming warheads with finite interceptor batteries.",
-		"scene": "res://games/skyshield/skyshield.tscn",
-		"icon": "skyshield",
-		"color": P8.ORANGE,
-	},
-	{"title": "XALAXA", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by the 1981 space shooter that introduced swooping formations, Challenging Stages, and tractor-beam ship rescues for double firepower.", "color": P8.BLUE},
-	{"title": "MOON DROP", "year": "1979", "origin": "ARCADE ERA", "history": "Inspired by 1979's vector thruster challenge of managing scarce fuel and gravity to touch down softly on jagged terrain.", "color": P8.LIGHT_GRAY},
-	{"title": "VORTEX", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by one of the first color vector arcade games, projecting 3D geometric webs spun at blinding speed.", "color": P8.PINK},
-	{"title": "STAR GUARD", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by Eugene Jarvis's 1981 arcade legend that pioneered the horizontal wrap-around world and top-of-screen scanner radar.", "color": P8.BLUE},
-	{"title": "TETROMINO", "year": "1984", "origin": "ARCADE ERA", "history": "Inspired by Alexey Pajitnov's 1984 falling-block puzzle — one of the most timeless game designs ever created.", "color": P8.INDIGO},
-	{"title": "TANK DUEL", "year": "1977", "origin": "ARCADE ERA", "history": "Inspired by 1977's head-to-head ricochet tank battles that proved how much tension two-player couch rivalries pack into one screen.", "color": P8.YELLOW},
-	{"title": "BLASTMAN", "year": "1983", "origin": "ARCADE ERA", "history": "Inspired by 1983's soft-block maze brawler of chain-reaction blasts and fire-range power-ups.", "color": P8.RED},
-	{"title": "BARREL RUN", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by Shigeru Miyamoto's 1981 single-screen jumping platformer that pioneered arcade storytelling.", "color": P8.ORANGE},
-	{"title": "LINE CUT", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by 1981's abstract territory-claiming classic Qix — drawing risky laser lines to fence off space while dodging bouncing spark polygons.", "color": P8.PINK},
-]
+const CATALOG := ArcadeCatalog.ENTRIES
 
 @onready var low_res_vp: SubViewport = $LowResViewport
 @onready var hub_ui: Control = $LowResViewport/HubUI
@@ -192,11 +82,7 @@ func _ready() -> void:
 
 
 func _catalog_title_map() -> Dictionary:
-	var out := {}
-	for data in CATALOG:
-		if data.has("id") and data.has("title"):
-			out[str(data["id"])] = str(data["title"])
-	return out
+	return ArcadeCatalog.get_title_map()
 
 
 func _build_footer_bar() -> void:

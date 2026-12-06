@@ -9,9 +9,11 @@ const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN := preload("res://shared/fonts/Silkscreen-Regular.ttf")
 const GAME_ID := "toady"
 
-const ROW_H := 14.0
-const TOP_Y := 24.0           # Row 0 top edge (Rows 0..12 => y = 24..206)
-const HOME_XS := [32.0, 96.0, 160.0, 224.0, 288.0]
+const PLAY_LEFT := 64.0
+const PLAY_RIGHT := 256.0
+const ROW_H := 18.0
+const TOP_Y := 3.0            # Flush top-to-bottom: 13 rows x 18px = 234px (y = 3..237)
+const HOME_XS := [82.0, 121.0, 160.0, 199.0, 238.0]
 const MAX_TIME := 35.0
 const EXTRA_LIFE_SCORE := 10000
 
@@ -141,11 +143,11 @@ func _build_lanes() -> void:
 
 	# 5 Highway lanes (rows 7..11): [row, dir, speed, width, count, spacing, color, kind]
 	var road_specs := [
-		[7, -1, 56.0, 18.0, 3, 108.0, P8.RED, "racer"],
-		[8, 1, 34.0, 34.0, 2, 162.0, P8.YELLOW, "truck"],
-		[9, -1, 44.0, 20.0, 3, 106.0, P8.PINK, "sedan"],
-		[10, 1, 38.0, 20.0, 3, 110.0, P8.BLUE, "coupe"],
-		[11, -1, 28.0, 18.0, 3, 108.0, P8.GREEN, "buggy"],
+		[7, -1, 48.0, 16.0, 2, 112.0, P8.RED, "racer"],
+		[8, 1, 30.0, 30.0, 2, 120.0, P8.YELLOW, "truck"],
+		[9, -1, 38.0, 18.0, 3, 76.0, P8.PINK, "sedan"],
+		[10, 1, 34.0, 18.0, 3, 78.0, P8.BLUE, "coupe"],
+		[11, -1, 26.0, 16.0, 3, 76.0, P8.GREEN, "buggy"],
 	]
 	for spec in road_specs:
 		var r: int = int(spec[0])
@@ -157,7 +159,7 @@ func _build_lanes() -> void:
 		for i in cnt:
 			_vehicles.append({
 				"row": r,
-				"x": float(i) * gap + randf_range(0.0, 14.0),
+				"x": PLAY_LEFT + float(i) * gap + randf_range(0.0, 10.0),
 				"vx": float(dir) * spd,
 				"w": w,
 				"col": spec[6],
@@ -166,11 +168,11 @@ func _build_lanes() -> void:
 
 	# 5 River lanes (rows 1..5): [row, dir, speed, width, count, spacing, kind, dives]
 	var river_specs := [
-		[1, 1, 38.0, 56.0, 3, 116.0, "log", false],
-		[2, -1, 36.0, 34.0, 3, 112.0, "turtle", true],
-		[3, 1, 50.0, 48.0, 3, 118.0, "log", false],
-		[4, 1, 30.0, 34.0, 4, 86.0, "log", false],
-		[5, -1, 34.0, 42.0, 3, 114.0, "turtle", true],
+		[1, 1, 34.0, 44.0, 3, 82.0, "log", false],
+		[2, -1, 32.0, 28.0, 3, 80.0, "turtle", true],
+		[3, 1, 44.0, 40.0, 3, 84.0, "log", false],
+		[4, 1, 28.0, 30.0, 3, 78.0, "log", false],
+		[5, -1, 30.0, 36.0, 3, 82.0, "turtle", true],
 	]
 	for spec in river_specs:
 		var r: int = int(spec[0])
@@ -187,7 +189,7 @@ func _build_lanes() -> void:
 				p_kind = "gator"
 			_platforms.append({
 				"row": r,
-				"x": float(i) * gap,
+				"x": PLAY_LEFT + float(i) * gap,
 				"vx": float(dir) * spd,
 				"w": w,
 				"kind": p_kind,
@@ -198,11 +200,11 @@ func _build_lanes() -> void:
 				"jaw_open": false,
 			})
 
-	# Stage 2+ Pico Evolution: Patrol Beetle on the middle safe median!
+	# Stage 2+ Pico Evolution: Patrol Snake on the middle safe median!
 	if _stage >= 2:
 		_median_bug = {
-			"x": 28.0,
-			"vx": 36.0 * spd_mult,
+			"x": PLAY_LEFT + 18.0,
+			"vx": 32.0 * spd_mult,
 		}
 
 
@@ -234,8 +236,8 @@ func _begin_hop(d: Vector2i) -> void:
 	var target_row := _toad_row + d.y
 	if target_row < 0 or target_row > 12:
 		return
-	var target_x := _toad_pos.x + float(d.x) * 16.0
-	if target_x < 10.0 or target_x > 310.0:
+	var target_x := _toad_pos.x + float(d.x) * 14.0
+	if target_x < PLAY_LEFT + 6.0 or target_x > PLAY_RIGHT - 6.0:
 		return
 
 	_toad_dir = d
@@ -333,19 +335,19 @@ func _update_lanes(delta: float) -> void:
 	for v in _vehicles:
 		var nx: float = float(v["x"]) + float(v["vx"]) * delta
 		var w: float = float(v["w"])
-		if float(v["vx"]) > 0.0 and nx - w * 0.5 > 332.0:
-			nx = -w * 0.5 - 12.0
-		elif float(v["vx"]) < 0.0 and nx + w * 0.5 < -12.0:
-			nx = 332.0 + w * 0.5
+		if float(v["vx"]) > 0.0 and nx - w * 0.5 > PLAY_RIGHT + 14.0:
+			nx = PLAY_LEFT - w * 0.5 - 14.0
+		elif float(v["vx"]) < 0.0 and nx + w * 0.5 < PLAY_LEFT - 14.0:
+			nx = PLAY_RIGHT + 14.0 + w * 0.5
 		v["x"] = nx
 
 	for p in _platforms:
 		var nx: float = float(p["x"]) + float(p["vx"]) * delta
 		var w: float = float(p["w"])
-		if float(p["vx"]) > 0.0 and nx - w * 0.5 > 340.0:
-			nx = -w * 0.5 - 16.0
-		elif float(p["vx"]) < 0.0 and nx + w * 0.5 < -16.0:
-			nx = 340.0 + w * 0.5
+		if float(p["vx"]) > 0.0 and nx - w * 0.5 > PLAY_RIGHT + 20.0:
+			nx = PLAY_LEFT - w * 0.5 - 20.0
+		elif float(p["vx"]) < 0.0 and nx + w * 0.5 < PLAY_LEFT - 20.0:
+			nx = PLAY_RIGHT + 20.0 + w * 0.5
 		p["x"] = nx
 		if bool(p["dives"]):
 			var cyc := fmod(_anim_time + float(p["phase"]), 5.6)
@@ -364,11 +366,11 @@ func _update_lanes(delta: float) -> void:
 
 	if not _median_bug.is_empty():
 		var bx: float = float(_median_bug["x"]) + float(_median_bug["vx"]) * delta
-		if bx < 16.0:
-			bx = 16.0
+		if bx < PLAY_LEFT + 12.0:
+			bx = PLAY_LEFT + 12.0
 			_median_bug["vx"] = absf(float(_median_bug["vx"]))
-		elif bx > 304.0:
-			bx = 304.0
+		elif bx > PLAY_RIGHT - 12.0:
+			bx = PLAY_RIGHT - 12.0
 			_median_bug["vx"] = -absf(float(_median_bug["vx"]))
 		_median_bug["x"] = bx
 
@@ -405,7 +407,7 @@ func _on_landed() -> void:
 	if _toad_row == 0:
 		var landed_bay := -1
 		for i in 5:
-			if absf(_toad_pos.x - float(HOME_XS[i])) <= 13.0:
+			if absf(_toad_pos.x - float(HOME_XS[i])) <= 11.5:
 				landed_bay = i
 				break
 		if landed_bay == -1 or _homes_filled[landed_bay]:
@@ -486,7 +488,7 @@ func _check_standing_hazards(delta: float) -> void:
 					_toad_pos.x += float(p["vx"]) * delta
 					on_plat = true
 					break
-		if not on_plat or _toad_pos.x < 4.0 or _toad_pos.x > 316.0:
+		if not on_plat or _toad_pos.x < PLAY_LEFT + 4.0 or _toad_pos.x > PLAY_RIGHT - 4.0:
 			_kill_toad("splash")
 
 
@@ -569,40 +571,35 @@ func _draw() -> void:
 		shake_off = Vector2(roundf(randf_range(-mag, mag)), roundf(randf_range(-mag, mag)))
 	draw_set_transform(shake_off, 0.0, Vector2.ONE)
 
-	# Top HUD
-	draw_string(SILKSCREEN, Vector2(6, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_string(SILKSCREEN, Vector2(114, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
-	draw_string(SILKSCREEN, Vector2(244, 14), "STAGE %d" % _stage, HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.GREEN)
-
-	# River background (rows 0..5)
-	draw_rect(Rect2(0, TOP_Y, 320, ROW_H * 6.0), P8.DARK_BLUE, true)
+	# River background (rows 0..5 inside vertical 3:4 playfield)
+	draw_rect(Rect2(PLAY_LEFT, TOP_Y, PLAY_RIGHT - PLAY_LEFT, ROW_H * 6.0), P8.DARK_BLUE, true)
 	# Subtle pixel water ripples
 	for r in range(1, 6):
 		var ry := TOP_Y + float(r) * ROW_H + 6.0
-		for k in 5:
-			var rx := fmod(float(k) * 68.0 + _anim_time * (10.0 if r % 2 == 0 else -10.0) + float(r) * 23.0, 320.0)
+		for k in 4:
+			var rx := fmod(float(k) * 48.0 + _anim_time * (10.0 if r % 2 == 0 else -10.0) + float(r) * 19.0, PLAY_RIGHT - PLAY_LEFT)
 			if rx < 0.0:
-				rx += 320.0
-			draw_rect(Rect2(floorf(rx), ry, 6, 1), P8.BLUE, true)
+				rx += PLAY_RIGHT - PLAY_LEFT
+			draw_rect(Rect2(floorf(PLAY_LEFT + rx), ry, 6, 1), P8.BLUE, true)
 
 	# Home Hedge Bank (row 0) with 5 lily-pad goal bays
-	draw_rect(Rect2(0, TOP_Y, 320, ROW_H), P8.DARK_GREEN, true)
-	draw_rect(Rect2(0, TOP_Y, 320, 3), P8.GREEN, true)
+	draw_rect(Rect2(PLAY_LEFT, TOP_Y, PLAY_RIGHT - PLAY_LEFT, ROW_H), P8.DARK_GREEN, true)
+	draw_rect(Rect2(PLAY_LEFT, TOP_Y, PLAY_RIGHT - PLAY_LEFT, 3), P8.GREEN, true)
 	for i in 5:
 		var bx := float(HOME_XS[i])
 		var by := _row_center_y(0)
-		draw_rect(Rect2(bx - 13.0, TOP_Y + 2.0, 26.0, ROW_H - 2.0), P8.DARK_BLUE, true)
-		# Crisp lily pad inside every open goal bay so all 5 bays clearly read as targets
-		draw_rect(Rect2(bx - 6.0, by - 3.0, 12.0, 7.0), P8.DARK_GREEN, true)
-		draw_rect(Rect2(bx - 4.0, by - 4.0, 8.0, 1.0), P8.DARK_GREEN, true)
-		draw_rect(Rect2(bx - 1.0, by - 4.0, 2.0, 3.0), P8.DARK_BLUE, true)  # lily pad notch
+		draw_rect(Rect2(bx - 11.0, TOP_Y + 2.0, 22.0, ROW_H - 2.0), P8.DARK_BLUE, true)
+		if _gator_bay != i:
+			# Crisp lily pad inside open goal bays (hidden while a cove gator surfaces)
+			draw_rect(Rect2(bx - 6.0, by - 3.0, 12.0, 7.0), P8.DARK_GREEN, true)
+			draw_rect(Rect2(bx - 4.0, by - 4.0, 8.0, 1.0), P8.DARK_GREEN, true)
+			draw_rect(Rect2(bx - 1.0, by - 4.0, 2.0, 3.0), P8.DARK_BLUE, true)  # lily pad notch
 		if _homes_filled[i]:
 			_draw_toad_sprite(Vector2(bx, by), Vector2i.DOWN, false)
 		elif _gator_bay == i:
-			# Snapping Cove Alligator peeking out of the home bay!
+			# Snapping Cove Alligator peeking out of the home bay (matches river gator's solid green head)
 			var snap := int(_anim_time * 7.0) % 2 == 0
-			draw_rect(Rect2(bx - 5.0, by - 4.0, 10.0, 6.0), P8.DARK_GREEN, true)
-			draw_rect(Rect2(bx - 4.0, by - 3.0, 8.0, 4.0), P8.GREEN, true)
+			draw_rect(Rect2(bx - 4.0, by - 4.0, 8.0, 5.0), P8.GREEN, true)
 			draw_rect(Rect2(bx - 3.0, by - 3.0, 2.0, 2.0), P8.YELLOW, true)
 			draw_rect(Rect2(bx + 1.0, by - 3.0, 2.0, 2.0), P8.YELLOW, true)
 			if snap:
@@ -610,6 +607,9 @@ func _draw() -> void:
 				draw_rect(Rect2(bx - 3.0, by + 1.0, 1.0, 1.0), P8.WHITE, true)
 				draw_rect(Rect2(bx, by + 1.0, 1.0, 1.0), P8.WHITE, true)
 				draw_rect(Rect2(bx + 2.0, by + 1.0, 1.0, 1.0), P8.WHITE, true)
+				draw_rect(Rect2(bx - 4.0, by + 4.0, 8.0, 1.0), P8.DARK_GREEN, true)
+			else:
+				draw_rect(Rect2(bx - 4.0, by + 1.0, 8.0, 1.0), P8.DARK_GREEN, true)
 		elif _firefly_bay == i:
 			# Optional +200 bonus firefly (always visible with fluttering wings & pulsing tail)
 			var wing_y := -3.0 if int(_anim_time * 12.0) % 2 == 0 else -1.0
@@ -622,16 +622,16 @@ func _draw() -> void:
 	# Safe Median (row 6) & Starting Curb (row 12)
 	for safe_r in [6, 12]:
 		var sy := TOP_Y + float(safe_r) * ROW_H
-		draw_rect(Rect2(0, sy, 320, ROW_H), P8.DARK_PURPLE, true)
-		draw_rect(Rect2(0, sy, 320, 1), P8.INDIGO, true)
-		draw_rect(Rect2(0, sy + ROW_H - 1.0, 320, 1), P8.INDIGO, true)
-		for cx in range(8, 320, 24):
+		draw_rect(Rect2(PLAY_LEFT, sy, PLAY_RIGHT - PLAY_LEFT, ROW_H), P8.DARK_PURPLE, true)
+		draw_rect(Rect2(PLAY_LEFT, sy, PLAY_RIGHT - PLAY_LEFT, 1), P8.INDIGO, true)
+		draw_rect(Rect2(PLAY_LEFT, sy + ROW_H - 1.0, PLAY_RIGHT - PLAY_LEFT, 1), P8.INDIGO, true)
+		for cx in range(int(PLAY_LEFT) + 6, int(PLAY_RIGHT) - 4, 22):
 			draw_rect(Rect2(cx, sy + 5.0, 6, 3), P8.INDIGO, true)
 
 	# Highway dashed lane markings (between rows 7..11)
 	for r in range(8, 12):
 		var ly := TOP_Y + float(r) * ROW_H
-		for dx in range(4, 320, 20):
+		for dx in range(int(PLAY_LEFT) + 4, int(PLAY_RIGHT) - 4, 18):
 			draw_rect(Rect2(dx, ly, 8, 1), P8.DARK_GRAY, true)
 
 	# River platforms (logs & 4-stage animated diving turtles)
@@ -767,15 +767,8 @@ func _draw() -> void:
 		var pp: Vector2 = pop["pos"]
 		draw_string(SILKSCREEN, Vector2(floorf(pp.x - 18.0), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 36.0, 8, pop["col"])
 
-	# Bottom HUD: Lives + TIME bar
-	for i in maxi(_lives - 1, 0):
-		var lx := 12.0 + float(i) * 12.0
-		_draw_toad_sprite(Vector2(lx, 224.0), Vector2i.UP, false)
-	var ratio := clampf(_round_time / MAX_TIME, 0.0, 1.0)
-	var bar_col: Color = P8.GREEN if ratio > 0.45 else (P8.YELLOW if ratio > 0.2 else P8.RED)
-	draw_string(SILKSCREEN, Vector2(142, 227), "TIME", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
-	draw_rect(Rect2(176, 220, 136, 8), P8.DARK_BLUE, true)
-	draw_rect(Rect2(177, 221, floorf(134.0 * ratio), 6), bar_col, true)
+	# Vertical 3:4 Arcade Side Bezels (masking traffic & river logs + full side HUD incl. TIME)
+	_draw_side_bezels()
 
 	# White-boxed Stage banner
 	if _banner_timer > 0.0 and not _game_over:
@@ -785,6 +778,46 @@ func _draw() -> void:
 		draw_string(SILKSCREEN, Vector2(96, 120), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, 128.0, 16, P8.WHITE)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_side_bezels() -> void:
+	draw_rect(Rect2(0, 0, PLAY_LEFT, 240), P8.BLACK, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 320.0 - PLAY_RIGHT, 240), P8.BLACK, true)
+	# Crisp 1981 green/yellow Frogger cabinet trim + dark-blue playfield frame
+	draw_rect(Rect2(0, 0, 2, 240), P8.GREEN, true)
+	draw_rect(Rect2(2, 0, 1, 240), P8.YELLOW, true)
+	draw_rect(Rect2(318, 0, 2, 240), P8.GREEN, true)
+	draw_rect(Rect2(317, 0, 1, 240), P8.YELLOW, true)
+	draw_rect(Rect2(PLAY_LEFT - 1, 0, 1, 240), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_RIGHT, 0, 1, 240), P8.DARK_BLUE, true)
+
+	# --- Left Bezel: SCORE / HI / TOADS ---
+	draw_string(SILKSCREEN, Vector2(6, 20), "SCORE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.GREEN)
+	draw_string(SILKSCREEN, Vector2(6, 32), "%06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(6, 52), "HI", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.INDIGO)
+	draw_string(SILKSCREEN, Vector2(6, 64), "%06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+
+	draw_string(SILKSCREEN, Vector2(6, 196), "TOADS", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.GREEN)
+	for i in mini(maxi(_lives - 1, 0), 4):
+		var lx := 12.0 + float(i) * 12.0
+		_draw_toad_sprite(Vector2(lx, 210.0), Vector2i.UP, false)
+
+	# --- Right Bezel: TOADY / STAGE / TIME / BONUS ---
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 20), "TOADY", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.GREEN)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 40), "STAGE", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.LIGHT_GRAY)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 52), "%02d" % _stage, HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+
+	var ratio := clampf(_round_time / MAX_TIME, 0.0, 1.0)
+	var bar_col: Color = P8.GREEN if ratio > 0.45 else (P8.YELLOW if ratio > 0.2 else P8.RED)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 78), "TIME", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+	draw_rect(Rect2(PLAY_RIGHT + 6, 84, 52, 8), P8.DARK_BLUE, true)
+	draw_rect(Rect2(PLAY_RIGHT + 7, 85, floorf(50.0 * ratio), 6), bar_col, true)
+
+	# Bonus legend
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 188), "FLY", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.YELLOW)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 198), "+200", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 214), "HOME", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.GREEN)
+	draw_string(SILKSCREEN, Vector2(PLAY_RIGHT + 6, 224), "+50", HORIZONTAL_ALIGNMENT_LEFT, 54.0, 8, P8.WHITE)
 
 
 func _draw_toad_sprite(pos: Vector2, dir: Vector2i, leaping: bool) -> void:

@@ -16,7 +16,7 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 | **Pakku** | **Sky Shield** |
 | ![Pakku](marketing/screenshots/15_pakku.png) | ![Sky Shield](marketing/screenshots/21_skyshield.png) |
 
-## Playable Cartridges (9 / 18)
+## Playable Cartridges (11 / 18)
 
 - **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
@@ -24,9 +24,11 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 - **Slither** *(F Lydian)* (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.
 - **Astro Intruders** *(C Phrygian)* (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note Phrygian march, destructible bunkers, and Mystery UFO.
 - **Pakku** *(C Major)* (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, bonus fruits, and custom 2-voice chiptune jingle.
-- **Crawler** *(G Diminished)* (`games/crawler/crawler.tscn`) — Splitting crawler chain, 4-HP mushroom field, diving Spider, bassy Flea, poison Scorpion, and dual 1:1 Mouse + Gamepad controls.
+- **Crawler** *(G Diminished)* (`games/crawler/crawler.tscn`) — Splitting crawler chain, 4-HP mushroom field, diving Spider, Spore Beetle, Blight Wasp, and dual 1:1 Mouse + Gamepad controls.
 - **Toady** *(D Major Pentatonic)* (`games/toady/toady.tscn`) — 5-lane highway, 5-lane river with drifting logs & 4-stage diving turtles, 5 home bays, bonus fireflies, Stage 2 median snake, and Stage 3+ snapping alligators.
-- **Sky Shield** *(F♯ Harmonic Minor)* (`games/skyshield/skyshield.tscn`) — 3 interceptor batteries, 6 cities, splitting MIRV warheads, Stage 2+ Smart Bombs & Bomber Satellite, and dual 1:1 Mouse + Gamepad crosshair.
+- **Sky Shield** *(F♯ Harmonic Minor)* (`games/skyshield/skyshield.tscn`) — 3 interceptor batteries, 6 cities, splitting MIRV warheads, Stage 2+ Smart Bombs & Bomber Jet / Orbital Satellite, and dual 1:1 Mouse + Gamepad crosshair.
+- **Zalaxa** *(B♭ Hirajoshi)* (`games/xalaga/xalaga.tscn`) — Swooping enemy squadrons, 2-HP Commander Bosses, Stage 2+ Tractor Beam capture & Dual Fighter rescue, and every-3rd-stage Challenging Stages.
+- **Moon Drop** *(D Dorian)* (`games/moondrop/moondrop.tscn`) — Vector-inspired lunar lander with scarce fuel-as-life, 2X/3X/5X pads, live flight telemetry, Stage 2+ solar wind & floating fuel pods, and Stage 3+ micrometeorites.
 
 ## Universal Controls
 

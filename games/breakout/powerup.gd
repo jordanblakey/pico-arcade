@@ -6,18 +6,61 @@ enum Kind {WIDE, MULTI, LIFE}
 signal collected(kind: Kind, pos: Vector2)
 
 const P8 := preload("res://shared/pico8.gd")
-const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
 
 const KIND_CFG := {
-	Kind.WIDE: {"label": "W", "color": P8.BLUE},
-	Kind.MULTI: {"label": "3", "color": P8.PINK},
-	Kind.LIFE: {"label": "+", "color": P8.GREEN},
+	Kind.WIDE: {"color": P8.BLUE},
+	Kind.MULTI: {"color": P8.PINK},
+	Kind.LIFE: {"color": P8.GREEN},
+}
+
+const GLYPHS := {
+	Kind.WIDE: [
+		"#...#",
+		"#...#",
+		"#.#.#",
+		"#.#.#",
+		".#.#.",
+	],
+	Kind.MULTI: [
+		"####.",
+		"....#",
+		".###.",
+		"....#",
+		"####.",
+	],
+	Kind.LIFE: [
+		"..#..",
+		"..#..",
+		"#####",
+		"..#..",
+		"..#..",
+	],
 }
 
 var kind: Kind = Kind.WIDE
 var fall_speed := 62.0
 var _blink := 0.0
 var _taken := false
+
+
+static func draw_capsule(canvas: CanvasItem, top_left: Vector2, p_kind: Kind, border_col: Color) -> void:
+	var x := floorf(top_left.x)
+	var y := floorf(top_left.y)
+	var c: Color = KIND_CFG[p_kind]["color"]
+	# 13x9 capsule: 1px border + exact 1px top/bottom padding around 5x5 pixel glyph
+	canvas.draw_rect(Rect2(x, y, 13, 9), P8.DARK_BLUE, true)
+	canvas.draw_rect(Rect2(x, y, 13, 1), border_col, true)
+	canvas.draw_rect(Rect2(x, y + 8, 13, 1), border_col, true)
+	canvas.draw_rect(Rect2(x, y, 1, 9), border_col, true)
+	canvas.draw_rect(Rect2(x + 12, y, 1, 9), border_col, true)
+	var rows: Array = GLYPHS[p_kind]
+	var gx := x + 4.0
+	var gy := y + 2.0
+	for r in rows.size():
+		var row_str: String = rows[r]
+		for col in row_str.length():
+			if row_str[col] == "#":
+				canvas.draw_rect(Rect2(gx + col, gy + r, 1, 1), c, true)
 
 
 func setup(spawn_pos: Vector2, p_kind: Kind) -> void:
@@ -55,9 +98,10 @@ func _on_body_entered(body: Node2D) -> void:
 
 
 func _draw() -> void:
-	var cfg: Dictionary = KIND_CFG[kind]
-	var c: Color = cfg["color"]
+	var c: Color = KIND_CFG[kind]["color"]
 	var border := P8.WHITE if int(_blink) % 2 == 0 else c
-	draw_rect(Rect2(-7, -5, 14, 10), P8.DARK_BLUE, true)
-	draw_rect(Rect2(-7, -5, 14, 10), border, false, 1.0)
-	draw_string(SILKSCREEN_FONT, Vector2(-7, 3), str(cfg["label"]), HORIZONTAL_ALIGNMENT_CENTER, 14.0, 8, c)
+	# Snap to integer viewport pixels so falling capsules never shimmer
+	var snap_off := Vector2(floorf(position.x) - position.x, floorf(position.y) - position.y)
+	draw_set_transform(snap_off)
+	draw_capsule(self, Vector2(-6.0, -4.0), kind, border)
+	draw_set_transform(Vector2.ZERO)

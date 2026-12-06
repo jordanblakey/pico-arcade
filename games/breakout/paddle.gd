@@ -4,16 +4,17 @@ extends CharacterBody2D
 signal moved
 
 const P8 := preload("res://shared/pico8.gd")
-const VIEW_W := 320.0
+const PLAY_LEFT := 64.0
+const PLAY_RIGHT := 256.0
 
-@export var base_speed: float = 350.0
+@export var base_speed: float = 240.0
 @export var boost_mult: float = 1.40
-@export var base_width: float = 42.0
-@export var wide_width: float = 64.0
+@export var base_width: float = 32.0
+@export var wide_width: float = 50.0
 @export var paddle_height: float = 6.0
 
-var current_width: float = 42.0
-var _target_width: float = 42.0
+var current_width: float = 32.0
+var _target_width: float = 32.0
 var _wide_timer := 0.0
 var _boosting := false
 var _col_shape: RectangleShape2D
@@ -75,7 +76,7 @@ func _physics_process(delta: float) -> void:
 		moved.emit()
 
 	var half_w := current_width * 0.5
-	position.x = clampf(position.x, 4.0 + half_w, VIEW_W - 4.0 - half_w)
+	position.x = clampf(position.x, PLAY_LEFT + 2.0 + half_w, PLAY_RIGHT - 2.0 - half_w)
 	queue_redraw()
 
 

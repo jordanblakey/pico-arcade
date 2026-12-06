@@ -17,7 +17,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - **60Hz register stepping** (`TICK_HZ = 60.0`) on sweeps and envelopes.
   - **4-bit volume quantization** (`_q4()`, 16 discrete levels).
 - **Harmonic Cohesion Rule:** Every cartridge has a **dedicated musical key/mode**. **Every sound inside that cartridge** — including gameplay SFX, bounces, enemy cues, **Extra Life**, **Wave/Stage Clear**, and death jingles — **must be tuned to that cartridge's key/scale** and played with **`0.0` pitch jitter** so pitched notes stay dead-on in 12-TET. Prefer **fast scale-locked micro-arpeggios** (15–60ms per step via `RetroSFX.build_scale()`) over unquantized pitch sweeps so even zaps and thumps stay harmonically pure. `RetroSFX.add_jingle()` supports `-1.0` tie/hold steps and an optional 3rd `harmony` voice.
-- **Register Every Cartridge in `ArcadeManager.GAME_SCALES`:** Add `[root_hz, scale]` for every new cartridge in `shared/arcade_manager.gd` so its `#1 Gold` (3-voice + border-flash/confetti), `#2/#3` (2-voice), and normal Game Over jingles automatically play in that cartridge's exact key.
+- **Register Every Cartridge in `shared/catalog.gd` (`ArcadeCatalog`):** Add a single entry (`id`, `title`, `year`, `scene`, `icon`, `color`, `scale_root`, `scale_intervals`, `history`) in `shared/catalog.gd` — the Hub, `ArcadeAudio` (podium & Game Over jingles), `DemoManager` (Attract Mode rotation), and `capture_screenshots.gd` all read from `ArcadeCatalog` automatically.
 - **Current Scale Map:**
   - `Brickout` — C Major (`C4` paddle, `G4` side walls, `C5–C6` brick rows, `C6` top wall)
   - `Space Rocks` — A Minor (`A2↔C3` minor-3rd heartbeat, `A2/C3/E3` triad rocks, `A6→E5` laser, `A1` thrust, `A4-C5-E5-A5` extra life)
@@ -27,10 +27,12 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - `Crawler` — G Diminished / POKEY percussive
   - `Toady` — D Major Pentatonic
   - `Sky Shield` — F♯ Harmonic Minor
-  - Planned: `Xalaxa` (B♭ Hirajoshi), `Vortex` (E Whole-Tone), `Moon Drop` (D Dorian), `Line Cut` (Octatonic/Chromatic).
+  - `Zalaxa` — B♭ Hirajoshi (Japanese Pentatonic)
+  - `Moon Drop` — D Dorian
+  - Planned: `Vortex` (E Whole-Tone), `Line Cut` (Octatonic/Chromatic).
 
 ## 3. Shared Wrapper, HUD & Controls
-- **Use `shared/arcade_cabinet.tscn`:** New cartridges should inherit `shared/arcade_cabinet.tscn` (`extends ArcadeCabinet`) and call `mount_world(...)` instead of duplicating `SubViewport` / `RetroSFX` / `ControlsLabel` boilerplate.
+- **Use `shared/arcade_cabinet.tscn` + `ArcadeWorld`:** New cartridges should inherit `shared/arcade_cabinet.tscn` (`extends ArcadeCabinet`) + `shared/arcade_world.gd` (`extends ArcadeWorld`) and call `mount_world(...)` instead of duplicating `SubViewport` / `RetroSFX` / `ControlsLabel` / HUD boilerplate.
 - **Unified Score Formatting:** Every HUD, shared Game Over modal, and Hub Top-3 leaderboard uses **`SCORE %06d`** and **`HI %06d`** (6 digits everywhere; never `BEST` or `SC`).
 - **Shared Modals & Debug Submenu:** All games emit `game_over_triggered(score, best, rank)` and delegate to `ArcadeManager.show_game_over(...)` (inline Gold/Silver/Bronze medals + `#1 Gold` celebration + scale-matched jingles) and the shared Pause Menu (SFX Volume/Mute + debug-only scrollable 2-column `DEBUG MENU >`). Implement `debug_jump_stage(delta: int)` on every multi-stage cartridge world so `STAGE +1` / `STAGE -1` work automatically.
 - **Title Screen & 60 FPS Attract Mode Demos:** Cold boot opens `hub/title_overlay.gd` (`PRESS START → Select Profile → Hub`). Idle menus return to the Title Screen after 15s (never while in-game or paused), then rotate recorded 8s 60 FPS demos (`demos/<id>_0..2.png` + `.ogg`) sequentially from a random start index. Record new demos via `DEBUG MENU > RECORD 8s DEMO` (saves 3 WebGL2-safe `3200×3840` PNGs + auto-encoded 22kHz mono `.ogg` via `ffmpeg` on a background thread).
@@ -40,7 +42,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
 
 ## 4. Branding, Saves & Verification
 - **Original Cartridge Names:** All 18 cartridge titles must remain original & trademark-safe; keep real arcade history inside each cartridge's Info Modal `"history"` field.
-- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
+- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`, `xalaga`, `moondrop`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
 - **GDScript & WebGL Hygiene:**
   - Never use untyped array ternaries (`[a] if cond else [b]`) when assigning to typed arrays (`Array[Color]`).
   - Avoid integer division warnings (`COLS / 2`) and shadowed built-ins (`ord`).

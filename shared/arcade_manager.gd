@@ -10,25 +10,8 @@ const SAVE_PATH := "user://arcade_save.json"
 const MAX_PROFILES := 3
 const MAX_TOP_SCORES := 3
 const SFX_STEPS := [100, 75, 50, 25, 0]
-const DEMO_DIR := "res://demos"
-const DEMO_FPS := 60.0
-const DEMO_COLS := 10
-const DEMO_ROWS := 16
-const DEMO_FRAMES_PER_PAGE := 160  # 3200x3840 per page (WebGL2-safe < 4096)
-const DEMO_PAGES := 3
-const DEMO_TOTAL_FRAMES := 480     # 8.0s @ 60 FPS across 3 packed PICO-8 PNG pages
-
-# Per-cartridge musical scales for podium high-score fanfares: [root_hz, semitones]
-const GAME_SCALES := {
-	"asteroids": [440.00, RetroSFX.SCALE_MINOR],
-	"breakout": [523.25, RetroSFX.SCALE_MAJOR],
-	"snake": [349.23, RetroSFX.SCALE_LYDIAN],
-	"invaders": [523.25, RetroSFX.SCALE_PHRYGIAN],
-	"pakku": [523.25, RetroSFX.SCALE_MAJOR],
-	"crawler": [392.00, RetroSFX.SCALE_DIMINISHED],
-	"toady": [587.33, [0, 2, 4, 7, 9, 12]],
-	"skyshield": [369.99, RetroSFX.SCALE_HARMONIC_MINOR],
-}
+const DEMO_FPS := DemoManager.DEMO_FPS
+const DEMO_TOTAL_FRAMES := DemoManager.DEMO_TOTAL_FRAMES
 
 const DEFAULT_CONTROLS := {
 	"Space Rocks": [
@@ -88,10 +71,11 @@ var _audio_btn: Button
 var _debug_stage_btn: Button
 var _hub_btn: Button
 var _stick_dir := 0
-var _ui_sfx: RetroSFX
+var _audio: ArcadeAudio
+var _demos: DemoManager
 var _last_game_id := ""
 
-# Demo recording, preview, and non-blocking toast overlay
+# Demo preview and non-blocking toast / in-CRT bezel hint overlay
 var _toast_layer: CanvasLayer
 var _toast_vp: SubViewport
 var _toast_canvas: Control
@@ -99,19 +83,9 @@ var _toast_text := ""
 var _toast_color: Color = P8.GREEN
 var _toast_timer := 0.0
 
-var _rec_active := false
-var _rec_game_id := ""
-var _rec_accum := 0.0
-var _rec_frames: Array[Image] = []
-var _rec_save_thread: Thread
-var _audio_rec: AudioEffectRecord
-var _demo_audio_player: AudioStreamPlayer
-
 var _demo_preview_layer: Control
 var _demo_preview_pages: Array[Texture2D] = []
 var _demo_preview_t := 0.0
-var _demo_page_cache: Dictionary = {}
-var _attract_index := -1
 var _bezel_label_ref: Label = null
 var _bezel_panel: PanelContainer = null
 var _bezel_bar: HBoxContainer = null
@@ -122,128 +96,38 @@ var _pad_test_layer: Control = null
 var _pad_last_event := "PRESS ANY BUTTON OR STICK..."
 
 
-func _exit_tree() -> void:
-	if _rec_save_thread != null and _rec_save_thread.is_started():
-		_rec_save_thread.wait_to_finish()
-		_rec_save_thread = null
-
-
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_register_arcade_inputs()
 	_load_save_data()
-	_build_ui_sfx()
+	_audio = ArcadeAudio.new()
+	add_child(_audio)
+	_demos = DemoManager.new()
+	_demos.recording_saving.connect(func() -> void: show_toast("SAVING DEMO...", P8.YELLOW, 15.0))
+	_demos.recording_finished.connect(func(ok: bool) -> void:
+		play_ui("confirm" if ok else "back")
+		show_toast("RECORDING COMPLETE" if ok else "RECORDING FAILED", P8.GREEN if ok else P8.RED, 2.4)
+	)
+	add_child(_demos)
 	_build_pause_menu()
 	_build_toast_overlay()
 	_apply_audio_settings()
 	_build_crt_overlay()
 
 
-func _build_ui_sfx() -> void:
-	_ui_sfx = RetroSFX.new()
-	_ui_sfx.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_ui_sfx)
-	# Crisp C Major Pentatonic (C, D, E, G, A, C) console OS menu SFX
-	_ui_sfx.add_arpeggio("ui_move", [783.99], 0.022, 0.22, "pulse25")
-	_ui_sfx.add_arpeggio("ui_confirm", [523.25, 783.99], 0.030, 0.28, "pulse25")
-	_ui_sfx.add_arpeggio("ui_back", [783.99, 523.25], 0.030, 0.26, "pulse25")
-	_ui_sfx.add_arpeggio("ui_launch", [523.25, 659.25, 783.99, 1046.50], 0.042, 0.30, "pulse25")
-	_ui_sfx.add_arpeggio("ui_pause", [659.25, 523.25, 783.99], 0.032, 0.26, "square")
-
-
 func play_ui(kind: String) -> void:
-	if _ui_sfx == null:
-		return
-	var vol := -12.0 if kind == "move" else -8.0
-	_ui_sfx.play("ui_" + kind, 0.0, vol)
-
-
-func _snap_scale_hz(root_hz: float, intervals: Array[int], target_st: int) -> float:
-	var best_st := intervals[0]
-	var best_dist := 999
-	for st in intervals:
-		var dist := absi(st - target_st)
-		if dist < best_dist:
-			best_dist = dist
-			best_st = st
-	return RetroSFX.note_hz(root_hz, best_st)
+	if _audio != null:
+		_audio.play_ui(kind)
 
 
 func play_podium_fanfare(game_id: String, rank: int) -> void:
-	if _ui_sfx == null or rank < 1 or rank > 3:
-		return
-	var spec: Array = GAME_SCALES.get(game_id, [523.25, RetroSFX.SCALE_MAJOR])
-	var root_hz: float = float(spec[0])
-	var intervals: Array[int] = []
-	for iv in spec[1]:
-		intervals.append(int(iv))
-	# Snap functional melody degrees onto the cartridge's exact scale
-	var n1 := _snap_scale_hz(root_hz, intervals, 0)   # Tonic
-	var n3 := _snap_scale_hz(root_hz, intervals, 4)   # 3rd (major or minor)
-	var n4 := _snap_scale_hz(root_hz, intervals, 5)   # 4th (or #4 Lydian)
-	var n5 := _snap_scale_hz(root_hz, intervals, 7)   # 5th (or b5 Diminished)
-	var n6 := _snap_scale_hz(root_hz, intervals, 9)   # 6th (or b6)
-	var n7 := _snap_scale_hz(root_hz, intervals, 10)  # b7 / 7th (stays below octave even in pentatonic)
-	var n8 := _snap_scale_hz(root_hz, intervals, 12)  # Octave tonic
-	if is_equal_approx(n6, n7):
-		n6 = n5
-	var b1 := n1 * 0.5
-	var b4 := n4 * 0.5
-	var b5 := n5 * 0.5
-	var T := -1.0  # Tie / hold previous note smoothly
-	# Punchy ~1.05s 80s arcade bugle fanfare ("da-da-da-DAAA, DAA-DAA-DAAAAA!")
-	var lead := [
-		n5, n5, n5, n8, T, T,
-		n6, T, n7, T,
-		n8, T, T, T, T,
-	]
-	var bass := [
-		b5, 0.0, b5, b1, T, 0.0,
-		b4, T, b5, T,
-		b1, T, T, T, T,
-	]
-	if rank == 1:
-		var harmony := [
-			n3, n3, n3, n5, T, T,
-			n4, T, n5, T,
-			n5, n3 * 2.0, n5 * 2.0, n8 * 2.0, T,
-		]
-		var bass_1 := [
-			b5, b5, b5, b1, T, 0.0,
-			b4, T, b5, T,
-			b1, b5, n1, T, T,
-		]
-		_ui_sfx.add_jingle("ui_podium_1", lead, bass_1, 0.072, 0.30, harmony)
-		_ui_sfx.play("ui_podium_1", 0.0, -3.0)
-	else:
-		_ui_sfx.add_jingle("ui_podium", lead, bass, 0.072, 0.28)
-		_ui_sfx.play("ui_podium", 0.0, -3.5)
+	if _audio != null:
+		_audio.play_podium_fanfare(game_id, rank)
 
 
 func play_gameover_jingle(game_id: String) -> void:
-	if _ui_sfx == null:
-		return
-	var spec: Array = GAME_SCALES.get(game_id, [523.25, RetroSFX.SCALE_MAJOR])
-	var root_hz: float = float(spec[0])
-	var intervals: Array[int] = []
-	for iv in spec[1]:
-		intervals.append(int(iv))
-	var n1 := _snap_scale_hz(root_hz, intervals, 0)
-	var n2 := _snap_scale_hz(root_hz, intervals, 2)
-	var n3 := _snap_scale_hz(root_hz, intervals, 4)
-	var n4 := _snap_scale_hz(root_hz, intervals, 5)
-	var n5 := _snap_scale_hz(root_hz, intervals, 7)
-	if is_equal_approx(n4, n3):
-		n4 = n5
-	var b1 := n1 * 0.5
-	var b2 := n2 * 0.5
-	var b4 := n4 * 0.5
-	var T := -1.0
-	# Slow, dejected descending thirds (5-- 3-- 4-- 2-- 1----) with voice-exchange bass (I-I-ii-iv-I)
-	var lead := [n5, T, n3, T, n4, T, n2, T, n1, T, T, T]
-	var bass := [b1, T, b1, T, b2, T, b4, T, b1, T, T, T]
-	_ui_sfx.add_jingle("ui_gameover", lead, bass, 0.120, 0.25)
-	_ui_sfx.play("ui_gameover", 0.0, -4.0)
+	if _audio != null:
+		_audio.play_gameover_jingle(game_id)
 
 
 # --- Universal NES-Style Input Map Registration ---
@@ -487,18 +371,10 @@ func _process(delta: float) -> void:
 	# 0. Auto-upgrade active cartridge's bottom bezel ControlsLabel with subtle pixel InputIcons
 	_sync_bezel_hint_bar()
 
-	# 1. Non-blocking demo recording capture (12 FPS for 8.0s = 96 frames)
-	if _rec_active:
-		if get_tree().current_scene == null or get_tree().current_scene.scene_file_path == HUB_SCENE:
-			_cancel_demo_recording()
-		elif not get_tree().paused:
-			_rec_accum += delta
-			var step := 1.0 / DEMO_FPS
-			while _rec_accum >= step and _rec_frames.size() < DEMO_TOTAL_FRAMES:
-				_rec_accum -= step
-				_capture_demo_frame()
-			if _rec_frames.size() >= DEMO_TOTAL_FRAMES:
-				_finish_demo_recording()
+	# 1. Non-blocking 60 FPS demo recording capture
+	var is_rec := _demos != null and _demos.rec_active
+	if is_rec:
+		_demos.step_recording(delta, HUB_SCENE)
 		if _toast_canvas != null:
 			_toast_canvas.queue_redraw()
 
@@ -512,7 +388,7 @@ func _process(delta: float) -> void:
 			_toast_canvas.queue_redraw()
 	if _toast_layer != null:
 		var show_bezel := _bezel_panel != null and _bezel_panel.visible
-		_toast_layer.visible = _rec_active or _toast_timer > 0.0 or show_bezel
+		_toast_layer.visible = (_demos != null and _demos.rec_active) or _toast_timer > 0.0 or show_bezel
 
 	# 3. Debug demo preview playback (always advances via delta; syncs to audio only when audio clock moves)
 	if _pad_test_layer != null and _pad_test_layer.visible:
@@ -527,8 +403,8 @@ func _process(delta: float) -> void:
 			_demo_preview_t = audio_t
 		if _demo_preview_t >= dur:
 			_demo_preview_t = fmod(_demo_preview_t, dur)
-			if _demo_audio_player != null and _demo_audio_player.stream != null:
-				_demo_audio_player.play(0.0)
+			if _demos != null:
+				_demos.restart_audio()
 		_demo_preview_layer.queue_redraw()
 		return
 
@@ -1055,7 +931,8 @@ func _sync_bezel_hint_bar() -> void:
 		_bezel_last_text = ""
 		# Keep outer-window ControlsLabel invisible so nothing breaks the 320x240 CRT pixel grid
 		lbl.add_theme_color_override("font_color", Color(0.0, 0.0, 0.0, 0.0))
-	var should_show := lbl.visible and lbl.text != "" and not _pause_layer.visible and not _rec_active and _toast_timer <= 0.0
+	var is_rec := _demos != null and _demos.rec_active
+	var should_show := lbl.visible and lbl.text != "" and not _pause_layer.visible and not is_rec and _toast_timer <= 0.0
 	if _bezel_panel != null:
 		_bezel_panel.visible = should_show
 	if should_show and lbl.text != _bezel_last_text and _bezel_bar != null:
@@ -1375,10 +1252,6 @@ func _build_toast_overlay() -> void:
 	_bezel_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bezel_panel.add_child(_bezel_bar)
 
-	_demo_audio_player = AudioStreamPlayer.new()
-	_demo_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_demo_audio_player)
-
 
 func show_toast(msg: String, border_col: Color = P8.GREEN, duration: float = 2.4) -> void:
 	_toast_text = msg
@@ -1390,254 +1263,47 @@ func show_toast(msg: String, border_col: Color = P8.GREEN, duration: float = 2.4
 		_toast_canvas.queue_redraw()
 
 
-func _demo_page_path(game_id: String, page: int) -> String:
-	return "%s/%s_%d.png" % [DEMO_DIR, game_id, page]
-
-
-func _demo_ogg_path(game_id: String) -> String:
-	return "%s/%s.ogg" % [DEMO_DIR, game_id]
-
-
-func _demo_wav_path(game_id: String) -> String:
-	return "%s/%s.wav" % [DEMO_DIR, game_id]
-
-
-func load_demo_audio(game_id: String) -> AudioStream:
-	if game_id == "":
-		return null
-	var rp_ogg := _demo_ogg_path(game_id)
-	if OS.is_debug_build():
-		var abs_ogg := ProjectSettings.globalize_path(rp_ogg)
-		if FileAccess.file_exists(abs_ogg):
-			var ogg := AudioStreamOggVorbis.load_from_file(abs_ogg)
-			if ogg != null:
-				return ogg
-	if ResourceLoader.exists(rp_ogg):
-		var res := ResourceLoader.load(rp_ogg)
-		if res is AudioStream:
-			return res
-	var rp_wav := _demo_wav_path(game_id)
-	if OS.is_debug_build():
-		var abs_wav := ProjectSettings.globalize_path(rp_wav)
-		if FileAccess.file_exists(abs_wav):
-			var wav := AudioStreamWAV.load_from_file(abs_wav)
-			if wav != null:
-				return wav
-	if ResourceLoader.exists(rp_wav):
-		var res_w := ResourceLoader.load(rp_wav)
-		if res_w is AudioStream:
-			return res_w
-	return null
-
+# --- Demo Manager Delegation (preserves public ArcadeManager API) ---
 
 func play_demo_audio(game_id: String) -> void:
-	if _demo_audio_player == null:
-		return
-	var stream := load_demo_audio(game_id)
-	_demo_audio_player.stop()
-	_demo_audio_player.stream = stream
-	if stream != null:
-		_demo_audio_player.play(0.0)
+	if _demos != null:
+		_demos.play_audio(game_id)
 
 
 func stop_demo_audio() -> void:
-	if _demo_audio_player != null:
-		_demo_audio_player.stop()
-		_demo_audio_player.stream = null
+	if _demos != null:
+		_demos.stop_audio()
 
 
 func get_demo_audio_time() -> float:
-	if _demo_audio_player != null and _demo_audio_player.playing:
-		return _demo_audio_player.get_playback_position() + AudioServer.get_time_since_last_mix()
-	return -1.0
-
-
-func _ensure_audio_recorder() -> AudioEffectRecord:
-	if _audio_rec == null:
-		_audio_rec = AudioEffectRecord.new()
-		AudioServer.add_bus_effect(0, _audio_rec)
-	return _audio_rec
+	return _demos.get_audio_time() if _demos != null else -1.0
 
 
 func has_demo(game_id: String) -> bool:
-	if game_id == "":
-		return false
-	var rp := _demo_page_path(game_id, 0)
-	if ResourceLoader.exists(rp):
-		return true
-	if OS.is_debug_build():
-		return FileAccess.file_exists(ProjectSettings.globalize_path(rp))
-	return false
+	return _demos.has_demo(game_id) if _demos != null else false
 
 
 func load_demo_pages(game_id: String) -> Array[Texture2D]:
-	var pages: Array[Texture2D] = []
-	if game_id == "":
-		return pages
-	if not OS.is_debug_build() and _demo_page_cache.has(game_id):
-		return _demo_page_cache[game_id]
-	for p in DEMO_PAGES:
-		var rp := _demo_page_path(game_id, p)
-		var tex: Texture2D = null
-		if OS.is_debug_build():
-			var abs_p := ProjectSettings.globalize_path(rp)
-			if FileAccess.file_exists(abs_p):
-				var img := Image.load_from_file(abs_p)
-				if img != null and not img.is_empty():
-					tex = ImageTexture.create_from_image(img)
-		if tex == null and ResourceLoader.exists(rp):
-			var res := ResourceLoader.load(rp)
-			if res is Texture2D:
-				tex = res
-		if tex == null:
-			return []
-		pages.append(tex)
-	if not OS.is_debug_build():
-		_demo_page_cache[game_id] = pages
-	return pages
+	return _demos.load_demo_pages(game_id) if _demos != null else []
 
 
 func get_available_demos() -> Array[String]:
-	var out: Array[String] = []
-	var ids: Array[String] = ["pong"]
-	for k in GAME_SCALES.keys():
-		ids.append(str(k))
-	for gid in ids:
-		if has_demo(gid):
-			out.append(gid)
-	return out
+	return _demos.get_available_demos() if _demos != null else []
 
 
 func next_attract_demo() -> String:
-	var demos := get_available_demos()
-	if demos.is_empty():
-		return ""
-	if _attract_index < 0:
-		_attract_index = randi() % demos.size()
-	else:
-		_attract_index = (_attract_index + 1) % demos.size()
-	return demos[_attract_index]
+	return _demos.next_attract_demo() if _demos != null else ""
 
 
 func start_demo_recording(game_id: String) -> void:
-	if game_id == "":
+	if game_id == "" or _demos == null:
 		return
-	_rec_active = true
-	_rec_game_id = game_id
-	_rec_accum = 0.0
-	_rec_frames.clear()
 	_resume_game()
-	var rec := _ensure_audio_recorder()
-	rec.set_recording_active(true)
+	_demos.start_recording(game_id)
 	if _toast_layer != null:
 		_toast_layer.visible = true
 	if _toast_canvas != null:
 		_toast_canvas.queue_redraw()
-
-
-func _cancel_demo_recording() -> void:
-	if _audio_rec != null and _audio_rec.is_recording_active():
-		_audio_rec.set_recording_active(false)
-	_rec_active = false
-	_rec_game_id = ""
-	_rec_frames.clear()
-
-
-func _find_game_viewport(node: Node) -> SubViewport:
-	if node == null:
-		return null
-	if node is SubViewport and node.size == Vector2i(320, 240):
-		return node
-	for child in node.get_children():
-		var found := _find_game_viewport(child)
-		if found != null:
-			return found
-	return null
-
-
-func _capture_demo_frame() -> void:
-	var vp := _find_game_viewport(get_tree().current_scene)
-	var img: Image = null
-	if vp != null:
-		img = vp.get_texture().get_image()
-	else:
-		img = get_viewport().get_texture().get_image()
-	if img == null or img.is_empty():
-		return
-	if img.get_width() != 320 or img.get_height() != 240:
-		img.resize(320, 240, Image.INTERPOLATE_NEAREST)
-	if img.get_format() != Image.FORMAT_RGB8:
-		img.convert(Image.FORMAT_RGB8)
-	_rec_frames.append(img)
-
-
-func _finish_demo_recording() -> void:
-	var gid := _rec_game_id
-	var frames := _rec_frames.duplicate()
-	var raw_audio: AudioStreamWAV = null
-	if _audio_rec != null and _audio_rec.is_recording_active():
-		_audio_rec.set_recording_active(false)
-		raw_audio = _audio_rec.get_recording()
-	_rec_active = false
-	_rec_game_id = ""
-	_rec_frames.clear()
-	if frames.is_empty():
-		return
-	var abs_dir := ProjectSettings.globalize_path(DEMO_DIR)
-	var abs_pages: Array[String] = []
-	for p in DEMO_PAGES:
-		abs_pages.append(ProjectSettings.globalize_path(_demo_page_path(gid, p)))
-	var abs_ogg := ProjectSettings.globalize_path(_demo_ogg_path(gid))
-	var abs_wav := ProjectSettings.globalize_path(_demo_wav_path(gid))
-	if _rec_save_thread != null and _rec_save_thread.is_started():
-		_rec_save_thread.wait_to_finish()
-	show_toast("SAVING DEMO...", P8.YELLOW, 15.0)
-	_rec_save_thread = Thread.new()
-	_rec_save_thread.start(_save_demo_worker.bind(frames, raw_audio, abs_dir, abs_pages, abs_ogg, abs_wav))
-
-
-func _save_demo_worker(frames: Array, raw_audio: AudioStreamWAV, abs_dir: String, abs_pages: Array[String], abs_ogg: String, abs_wav: String) -> void:
-	DirAccess.make_dir_recursive_absolute(abs_dir)
-	var err := OK
-	for p in DEMO_PAGES:
-		var sheet := Image.create(320 * DEMO_COLS, 240 * DEMO_ROWS, false, Image.FORMAT_RGB8)
-		sheet.fill(P8.BLACK)
-		var base_idx := p * DEMO_FRAMES_PER_PAGE
-		for local_i in DEMO_FRAMES_PER_PAGE:
-			var fi := base_idx + local_i
-			if fi >= frames.size():
-				break
-			var col := local_i % DEMO_COLS
-			var row := int(float(local_i) / float(DEMO_COLS))
-			sheet.blit_rect(frames[fi], Rect2i(0, 0, 320, 240), Vector2i(col * 320, row * 240))
-		var page_err := sheet.save_png(abs_pages[p])
-		if page_err != OK:
-			err = page_err
-	if raw_audio != null and raw_audio.data.size() > 0:
-		var tmp_wav := abs_ogg + ".tmp.wav"
-		if raw_audio.save_to_wav(tmp_wav) == OK:
-			var out := []
-			var code := OS.execute("ffmpeg", ["-y", "-i", tmp_wav, "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "3", abs_ogg], out, true)
-			if code == 0 and FileAccess.file_exists(abs_ogg):
-				DirAccess.remove_absolute(tmp_wav)
-				if FileAccess.file_exists(abs_wav):
-					DirAccess.remove_absolute(abs_wav)
-			else:
-				# Fallback to WAV if ffmpeg is unavailable
-				DirAccess.rename_absolute(tmp_wav, abs_wav)
-	call_deferred("_on_demo_saved", err)
-
-
-func _on_demo_saved(err: int) -> void:
-	if _rec_save_thread != null and _rec_save_thread.is_started():
-		_rec_save_thread.wait_to_finish()
-		_rec_save_thread = null
-	if err == OK:
-		play_ui("confirm")
-		show_toast("RECORDING COMPLETE", P8.GREEN, 2.4)
-	else:
-		play_ui("back")
-		show_toast("RECORDING FAILED", P8.RED, 2.4)
 
 
 func start_demo_preview(game_id: String) -> void:
@@ -1668,15 +1334,7 @@ func _close_demo_preview() -> void:
 
 
 func draw_demo_frame(canvas: CanvasItem, pages: Array[Texture2D], t: float) -> void:
-	if pages.is_empty():
-		return
-	var frame := clampi(int(floorf(t * DEMO_FPS)), 0, DEMO_TOTAL_FRAMES - 1)
-	var page_idx := clampi(int(float(frame) / float(DEMO_FRAMES_PER_PAGE)), 0, pages.size() - 1)
-	var local_i := frame % DEMO_FRAMES_PER_PAGE
-	var col := local_i % DEMO_COLS
-	var row := int(float(local_i) / float(DEMO_COLS))
-	var src := Rect2(col * 320, row * 240, 320, 240)
-	canvas.draw_texture_rect_region(pages[page_idx], Rect2(0, 0, 320, 240), src)
+	DemoManager.draw_frame(canvas, pages, t)
 
 
 func _draw_demo_preview() -> void:
@@ -1689,8 +1347,8 @@ func _draw_toast_overlay() -> void:
 	if _toast_canvas == null:
 		return
 	var font := _toast_canvas.get_theme_default_font()
-	if _rec_active:
-		var rem := maxf(0.0, float(DEMO_TOTAL_FRAMES - _rec_frames.size()) / DEMO_FPS)
+	if _demos != null and _demos.rec_active:
+		var rem := _demos.remaining_record_seconds()
 		var box := Rect2(242, 4, 74, 14)
 		_toast_canvas.draw_rect(box, P8.BLACK, true)
 		_toast_canvas.draw_rect(box, P8.RED, false, 1.0)
