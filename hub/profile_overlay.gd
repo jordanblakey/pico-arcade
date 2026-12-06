@@ -12,7 +12,8 @@ var _edit_panel: VBoxContainer
 var _slot_buttons: Array[Button] = []
 var _quit_btn: Button
 var _last_slot_idx := 0
-var _hint_label: Label
+var _hint_bar: HBoxContainer
+var _edit_hint_bar: HBoxContainer
 
 var _edit_title: Label
 var _letter_labels: Array[Label] = []
@@ -30,6 +31,12 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 	_build_ui()
+	ArcadeManager.input_mode_changed.connect(_on_input_mode_changed)
+
+
+func _on_input_mode_changed(_is_gamepad: bool) -> void:
+	if is_inside_tree():
+		_refresh_hints()
 
 
 func open() -> void:
@@ -52,8 +59,9 @@ func handle_input(event: InputEvent) -> void:
 
 	if event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y):
 		get_viewport().set_input_as_handled()
-		var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-		var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		var st := ArcadeManager.get_left_stick()
+		var sx := st.x
+		var sy := st.y
 		var dir := Vector2i(
 			-1 if sx < -0.55 else (1 if sx > 0.55 else 0),
 			-1 if sy < -0.55 else (1 if sy > 0.55 else 0)
@@ -243,10 +251,43 @@ func _refresh_slots() -> void:
 			var marker := "*" if i == ArcadeManager.active_slot else ""
 			btn.text = "SLOT %d%s\n\n%s\n\nPLAY" % [i + 1, marker, tag]
 
-	if ArcadeManager.has_active_profile():
-		_hint_label.text = "Z/A:OK  X/B:EDIT  ESC:BACK"
-	else:
-		_hint_label.text = "Z/A:SELECT  X/B:EDIT"
+	_refresh_hints()
+
+
+func _refresh_hints() -> void:
+	var pad := ArcadeManager.using_gamepad
+	if _hint_bar != null:
+		for c in _hint_bar.get_children():
+			c.queue_free()
+		_add_hint(_hint_bar, InputIcon.make("a") if pad else InputIcon.make_key("Z"), "OK" if ArcadeManager.has_active_profile() else "SELECT")
+		_add_hint_gap(_hint_bar)
+		_add_hint(_hint_bar, InputIcon.make("b") if pad else InputIcon.make_key("X"), "EDIT")
+		if ArcadeManager.has_active_profile():
+			_add_hint_gap(_hint_bar)
+			_add_hint(_hint_bar, InputIcon.make("start") if pad else InputIcon.make_key("ESC"), "BACK")
+	if _edit_hint_bar != null:
+		for c in _edit_hint_bar.get_children():
+			c.queue_free()
+		_add_hint(_edit_hint_bar, InputIcon.make("dpad") if pad else InputIcon.make("arrows"), "CHAR/POS")
+		_add_hint_gap(_edit_hint_bar)
+		_add_hint(_edit_hint_bar, InputIcon.make("a") if pad else InputIcon.make_key("Z"), "OK")
+		_add_hint_gap(_edit_hint_bar)
+		_add_hint(_edit_hint_bar, InputIcon.make("b") if pad else InputIcon.make_key("X"), "BACK")
+
+
+func _add_hint(bar: HBoxContainer, icon: Control, txt: String) -> void:
+	bar.add_child(icon)
+	var lbl := Label.new()
+	lbl.text = txt
+	lbl.add_theme_font_size_override("font_size", 8)
+	lbl.add_theme_color_override("font_color", P8.INDIGO)
+	bar.add_child(lbl)
+
+
+func _add_hint_gap(bar: HBoxContainer) -> void:
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(6, 1)
+	bar.add_child(sp)
 
 
 func _refresh_edit_ui() -> void:
@@ -342,11 +383,10 @@ func _build_ui() -> void:
 		row.add_child(btn)
 		_slot_buttons.append(btn)
 
-	_hint_label = Label.new()
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.add_theme_font_size_override("font_size", 8)
-	_hint_label.add_theme_color_override("font_color", P8.INDIGO)
-	_slot_panel.add_child(_hint_label)
+	_hint_bar = HBoxContainer.new()
+	_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_hint_bar.add_theme_constant_override("separation", 4)
+	_slot_panel.add_child(_hint_bar)
 
 	if not OS.has_feature("web"):
 		_quit_btn = Button.new()
@@ -408,9 +448,8 @@ func _build_ui() -> void:
 	)
 	btn_row.add_child(cancel_btn)
 
-	var edit_hint := Label.new()
-	edit_hint.text = "UP/DN:CHAR  L/R:POS  Z/A:OK"
-	edit_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	edit_hint.add_theme_font_size_override("font_size", 8)
-	edit_hint.add_theme_color_override("font_color", P8.INDIGO)
-	_edit_panel.add_child(edit_hint)
+	_edit_hint_bar = HBoxContainer.new()
+	_edit_hint_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_edit_hint_bar.add_theme_constant_override("separation", 4)
+	_edit_panel.add_child(_edit_hint_bar)
+	_refresh_hints()

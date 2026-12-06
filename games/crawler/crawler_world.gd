@@ -133,7 +133,6 @@ func handle_mouse_input(event: InputEvent, vp_pos: Vector2) -> void:
 	if event is InputEventMouseMotion:
 		_use_mouse = true
 		_mouse_target = _clamp_player_zone(vp_pos)
-		_mark_acted()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_use_mouse = true
 		_mouse_target = _clamp_player_zone(vp_pos)
@@ -258,8 +257,9 @@ func _process(delta: float) -> void:
 func _update_player(delta: float) -> void:
 	var ix := Input.get_axis("arcade_left", "arcade_right")
 	var iy := Input.get_axis("arcade_up", "arcade_down")
-	var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-	var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+	var st := ArcadeManager.get_left_stick()
+	var sx := st.x
+	var sy := st.y
 	if Vector2(sx, sy).length() > 0.22:
 		ix = clampf(ix + sx, -1.0, 1.0)
 		iy = clampf(iy + sy, -1.0, 1.0)
@@ -735,9 +735,11 @@ func _draw() -> void:
 	draw_string(SILKSCREEN, Vector2(6, 14), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
 	draw_string(SILKSCREEN, Vector2(96, 14), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.INDIGO)
 	for i in maxi(_lives - 1, 0):
-		var lx := 184.0 + float(i) * 9.0
-		draw_rect(Rect2(lx, 10, 5, 4), P8.WHITE, true)
-		draw_rect(Rect2(lx + 2, 8, 1, 2), P8.YELLOW, true)
+		var lx := 184.0 + float(i) * 10.0
+		draw_rect(Rect2(lx, 11, 2, 3), P8.BLUE, true)
+		draw_rect(Rect2(lx + 5, 11, 2, 3), P8.BLUE, true)
+		draw_rect(Rect2(lx + 1, 10, 5, 3), P8.WHITE, true)
+		draw_rect(Rect2(lx + 3, 8, 1, 2), P8.YELLOW, true)
 	draw_string(SILKSCREEN, Vector2(244, 14), "WAVE %d" % _wave, HORIZONTAL_ALIGNMENT_RIGHT, 70.0, 8, P8.BLUE)
 	draw_line(Vector2(0, 18), Vector2(320, 18), P8.DARK_BLUE, 1.0, false)
 
@@ -796,33 +798,25 @@ func _draw() -> void:
 		draw_rect(Rect2(sp.x - 4, sp.y - ly - 1, 1, 2), P8.RED, true)
 		draw_rect(Rect2(sp.x + 3, sp.y + ly + 1, 1, 2), P8.RED, true)
 
-	# Flea
+	# Spore Beetle (mushroom-dropper)
 	if not _flea.is_empty():
 		var fp := Vector2(floorf(Vector2(_flea["pos"]).x), floorf(Vector2(_flea["pos"]).y))
-		draw_rect(Rect2(fp.x - 3, fp.y - 2, 6, 4), P8.GREEN, true)
-		draw_rect(Rect2(fp.x - 2, fp.y - 1, 2, 1), P8.WHITE, true)
-		draw_rect(Rect2(fp.x - 3, fp.y + 2, 1, 2), P8.YELLOW, true)
-		draw_rect(Rect2(fp.x + 2, fp.y + 2, 1, 2), P8.YELLOW, true)
+		_draw_spore_beetle(fp, int(_flea.get("hp", 2)))
 
-	# Scorpion
+	# Blight Wasp (Wave 2+ mushroom-poisoner)
 	if not _scorpion.is_empty():
 		var scp := Vector2(floorf(Vector2(_scorpion["pos"]).x), floorf(Vector2(_scorpion["pos"]).y))
-		draw_rect(Rect2(scp.x - 4, scp.y - 1, 8, 3), P8.ORANGE, true)
-		draw_rect(Rect2(scp.x - 3, scp.y - 3, 2, 2), P8.RED, true)
-		draw_rect(Rect2(scp.x + 2, scp.y - 2, 2, 1), P8.YELLOW, true)
+		var sdir := 1 if float(_scorpion["vx"]) >= 0.0 else -1
+		_draw_blight_wasp(scp, sdir)
 
 	# Player shots
 	for s in _shots:
 		draw_rect(Rect2(floorf(s.x), floorf(s.y - 4), 1, 5), P8.YELLOW, true)
 		draw_rect(Rect2(floorf(s.x), floorf(s.y - 4), 1, 2), P8.WHITE, true)
 
-	# Player blaster
+	# Player bug-blaster turret
 	if _player_alive and (_invuln_timer <= 0.0 or int(_anim_time * 16.0) % 2 == 0):
-		var px := floorf(_player_pos.x)
-		var py := floorf(_player_pos.y)
-		draw_rect(Rect2(px - 3, py - 1, 6, 4), P8.WHITE, true)
-		draw_rect(Rect2(px - 2, py - 3, 4, 2), P8.BLUE, true)
-		draw_rect(Rect2(px - 1, py - 5, 2, 2), P8.YELLOW, true)
+		_draw_player_turret(floorf(_player_pos.x), floorf(_player_pos.y))
 
 	# Sparks & Popups
 	for spk in _sparks:
@@ -842,3 +836,62 @@ func _draw() -> void:
 		draw_string(SILKSCREEN, Vector2(106, 124), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, 108.0, 16, P8.WHITE)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_player_turret(px: float, py: float) -> void:
+	# Side stabilizer wings / treads
+	draw_rect(Rect2(px - 5, py, 2, 4), P8.DARK_BLUE, true)
+	draw_rect(Rect2(px + 3, py, 2, 4), P8.DARK_BLUE, true)
+	draw_rect(Rect2(px - 4, py - 1, 2, 3), P8.BLUE, true)
+	draw_rect(Rect2(px + 2, py - 1, 2, 3), P8.BLUE, true)
+	# Central armored hull
+	draw_rect(Rect2(px - 3, py - 2, 6, 5), P8.WHITE, true)
+	draw_rect(Rect2(px - 2, py + 2, 4, 2), P8.LIGHT_GRAY, true)
+	# Visor cockpit + laser barrel
+	draw_rect(Rect2(px - 2, py - 1, 4, 1), P8.RED, true)
+	draw_rect(Rect2(px - 1, py - 4, 2, 2), P8.YELLOW, true)
+	draw_rect(Rect2(px - 1, py - 5, 2, 1), P8.WHITE, true)
+
+
+func _draw_spore_beetle(fp: Vector2, hp: int) -> void:
+	var x := fp.x
+	var y := fp.y
+	var wing_up := int(floorf(_anim_time * 22.0)) % 2 == 0
+	var injured := hp <= 1
+	var shell_col := (P8.ORANGE if wing_up else P8.YELLOW) if injured else P8.GREEN
+	# Fluttering side wings
+	var wy := y - 2.0 if wing_up else y
+	draw_rect(Rect2(x - 5, wy, 2, 2), P8.WHITE, true)
+	draw_rect(Rect2(x + 3, wy, 2, 2), P8.WHITE, true)
+	# Domed beetle carapace + wing seam + highlight
+	draw_rect(Rect2(x - 3, y - 3, 6, 5), shell_col, true)
+	draw_rect(Rect2(x - 2, y - 4, 4, 1), shell_col, true)
+	draw_rect(Rect2(x, y - 3, 1, 4), P8.DARK_GREEN if not injured else P8.RED, true)
+	draw_rect(Rect2(x - 2, y - 2, 1, 1), P8.WHITE, true)
+	# Glowing spore belly + downward pincers
+	draw_rect(Rect2(x - 1, y + 2, 2, 1), P8.YELLOW, true)
+	draw_rect(Rect2(x - 3, y + 2, 1, 2), P8.RED, true)
+	draw_rect(Rect2(x + 2, y + 2, 1, 2), P8.RED, true)
+
+
+func _draw_blight_wasp(scp: Vector2, dir: int) -> void:
+	var x := scp.x
+	var y := scp.y
+	var d := float(dir)
+	var flap := int(floorf(_anim_time * 24.0)) % 2 == 0
+	# Rapidly buzzing top wings
+	var wy := y - 4.0 if flap else y - 2.0
+	draw_rect(Rect2(x - 2, wy, 4, 2), P8.WHITE if flap else P8.LIGHT_GRAY, true)
+	# Striped wasp body (orange + yellow bands)
+	draw_rect(Rect2(x - 4, y - 1, 8, 3), P8.ORANGE, true)
+	draw_rect(Rect2(x - 2, y - 1, 1, 3), P8.YELLOW, true)
+	draw_rect(Rect2(x + 1, y - 1, 1, 3), P8.YELLOW, true)
+	# Venomous glowing stinger at rear
+	var tail_x := x - (6.0 if dir > 0 else -4.0)
+	draw_rect(Rect2(tail_x, y, 2, 2), P8.PINK, true)
+	draw_rect(Rect2(tail_x - d, y + 1, 1, 1), P8.RED, true)
+	# Fierce head + eye + antenna at front
+	var head_x := x + (3.0 if dir > 0 else -5.0)
+	draw_rect(Rect2(head_x, y - 2, 2, 3), P8.RED, true)
+	draw_rect(Rect2(head_x + (1.0 if dir > 0 else 0.0), y - 1, 1, 1), P8.WHITE, true)
+	draw_rect(Rect2(head_x + d, y - 3, 1, 1), P8.YELLOW, true)

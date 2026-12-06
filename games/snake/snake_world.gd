@@ -104,8 +104,9 @@ func handle_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("arcade_right"):
 		_queue_dir(Vector2i.RIGHT)
 	elif event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y):
-		var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-		var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		var st := ArcadeManager.get_left_stick()
+		var sx := st.x
+		var sy := st.y
 		var d := Vector2i.ZERO
 		if absf(sx) > 0.5 or absf(sy) > 0.5:
 			if absf(sx) > absf(sy):

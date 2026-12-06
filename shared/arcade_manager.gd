@@ -1,5 +1,7 @@
 extends Node
 
+signal input_mode_changed(is_gamepad: bool)
+
 const HUB_SCENE := "res://hub/arcade_hub.tscn"
 const P8 := preload("res://shared/pico8.gd")
 const CRT_SHADER := preload("res://shared/crt.gdshader")
@@ -43,6 +45,8 @@ const DEFAULT_CONTROLS := {
 var active_slot: int = -1
 var active_initials: String = ""
 var title_dismissed: bool = false
+var using_gamepad: bool = false
+var active_joy_device: int = 0
 
 var _save_data: Dictionary = {
 	"profiles": [null, null, null],
@@ -73,6 +77,9 @@ var _go_medal_color: Color = P8.YELLOW
 var _go_retry_btn: Button
 var _go_hub_btn: Button
 var _go_retry_cb: Callable
+var _go_pending := false
+var _go_delay_timer := 0.0
+var _go_pending_data: Dictionary = {}
 var _crt_layer: CanvasLayer
 var _title_label: Label
 var _controls_box: VBoxContainer
@@ -105,6 +112,14 @@ var _demo_preview_pages: Array[Texture2D] = []
 var _demo_preview_t := 0.0
 var _demo_page_cache: Dictionary = {}
 var _attract_index := -1
+var _bezel_label_ref: Label = null
+var _bezel_panel: PanelContainer = null
+var _bezel_bar: HBoxContainer = null
+var _bezel_last_text := ""
+
+# Debug-only live Gamepad Tester overlay (F2 or Debug Menu)
+var _pad_test_layer: Control = null
+var _pad_last_event := "PRESS ANY BUTTON OR STICK..."
 
 
 func _exit_tree() -> void:
@@ -253,9 +268,30 @@ func _bind_action(action_name: String, keys: Array[Key], joy_buttons: Array[JoyB
 			InputMap.action_add_event(action_name, ev)
 	for b in joy_buttons:
 		var ev := InputEventJoypadButton.new()
+		ev.device = -1  # Match ALL connected joypads (not just slot 0!)
 		ev.button_index = b
 		if not InputMap.action_has_event(action_name, ev):
 			InputMap.action_add_event(action_name, ev)
+
+
+func get_left_stick() -> Vector2:
+	var best := Vector2.ZERO
+	var best_len := 0.0
+	for dev in Input.get_connected_joypads():
+		var v := Vector2(Input.get_joy_axis(dev, JOY_AXIS_LEFT_X), Input.get_joy_axis(dev, JOY_AXIS_LEFT_Y))
+		var l := v.length()
+		if l > best_len:
+			best_len = l
+			best = v
+	return best
+
+
+func rumble(weak: float, strong: float, duration: float) -> void:
+	var pads := Input.get_connected_joypads()
+	if pads.is_empty():
+		return
+	var dev := active_joy_device if pads.has(active_joy_device) else pads[0]
+	Input.start_joy_vibration(dev, weak, strong, duration)
 
 
 # --- Profiles & Top-3 Cabinet Leaderboards (user://arcade_save.json) ---
@@ -397,7 +433,18 @@ func _write_save_data() -> void:
 
 # --- Pause & Game Over Modal Routing ---
 
-func show_game_over(score: int, best: int, rank: int, on_retry: Callable) -> void:
+func show_game_over(score: int, best: int, rank: int, on_retry: Callable, delay: float = 1.0) -> void:
+	if delay > 0.0:
+		_go_pending = true
+		_go_delay_timer = delay
+		_go_pending_data = {"score": score, "best": best, "rank": rank, "cb": on_retry, "gid": _last_game_id}
+		return
+	_go_pending = false
+	_go_pending_data.clear()
+	_present_game_over(score, best, rank, on_retry, _last_game_id)
+
+
+func _present_game_over(score: int, best: int, rank: int, on_retry: Callable, game_id: String) -> void:
 	_go_score_lbl.text = "SCORE %06d  HI %06d" % [score, best]
 	if rank >= 1 and rank <= 3:
 		match rank:
@@ -415,10 +462,10 @@ func show_game_over(score: int, best: int, rank: int, on_retry: Callable) -> voi
 				_go_rank_lbl.add_theme_color_override("font_color", P8.ORANGE)
 		_go_rank_row.visible = true
 		_go_medal_icon.queue_redraw()
-		play_podium_fanfare(_last_game_id, rank)
+		play_podium_fanfare(game_id, rank)
 	else:
 		_go_rank_row.visible = false
-		play_gameover_jingle(_last_game_id)
+		play_gameover_jingle(game_id)
 	_start_gameover_fx(rank)
 	_go_retry_cb = on_retry
 	_pause_panel.visible = false
@@ -428,6 +475,8 @@ func show_game_over(score: int, best: int, rank: int, on_retry: Callable) -> voi
 
 
 func hide_game_over() -> void:
+	_go_pending = false
+	_go_pending_data.clear()
 	_gameover_panel.visible = false
 	_clear_gameover_fx()
 	if not _pause_panel.visible:
@@ -435,6 +484,9 @@ func hide_game_over() -> void:
 
 
 func _process(delta: float) -> void:
+	# 0. Auto-upgrade active cartridge's bottom bezel ControlsLabel with subtle pixel InputIcons
+	_sync_bezel_hint_bar()
+
 	# 1. Non-blocking demo recording capture (12 FPS for 8.0s = 96 frames)
 	if _rec_active:
 		if get_tree().current_scene == null or get_tree().current_scene.scene_file_path == HUB_SCENE:
@@ -459,9 +511,14 @@ func _process(delta: float) -> void:
 		if _toast_canvas != null:
 			_toast_canvas.queue_redraw()
 	if _toast_layer != null:
-		_toast_layer.visible = _rec_active or _toast_timer > 0.0
+		var show_bezel := _bezel_panel != null and _bezel_panel.visible
+		_toast_layer.visible = _rec_active or _toast_timer > 0.0 or show_bezel
 
 	# 3. Debug demo preview playback (always advances via delta; syncs to audio only when audio clock moves)
+	if _pad_test_layer != null and _pad_test_layer.visible:
+		_pad_test_layer.queue_redraw()
+		return
+
 	if _demo_preview_layer != null and _demo_preview_layer.visible:
 		var dur := float(DEMO_TOTAL_FRAMES) / DEMO_FPS
 		_demo_preview_t += delta
@@ -474,6 +531,20 @@ func _process(delta: float) -> void:
 				_demo_audio_player.play(0.0)
 		_demo_preview_layer.queue_redraw()
 		return
+
+	# 3b. Delayed Game Over modal trigger (lets final death/explosion SFX breathe cleanly)
+	if _go_pending:
+		var cur := get_tree().current_scene
+		if cur == null or cur.scene_file_path == HUB_SCENE:
+			_go_pending = false
+			_go_pending_data.clear()
+		elif not get_tree().paused:
+			_go_delay_timer -= delta
+			if _go_delay_timer <= 0.0:
+				var d := _go_pending_data.duplicate()
+				_go_pending = false
+				_go_pending_data.clear()
+				_present_game_over(int(d["score"]), int(d["best"]), int(d["rank"]), d["cb"], str(d["gid"]))
 
 	# 4. #1 Gold Game Over celebration FX
 	if not _gameover_panel.visible or _go_celebrate_rank != 1:
@@ -554,6 +625,48 @@ func _draw_gameover_fx() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton:
+		active_joy_device = event.device
+		if not using_gamepad:
+			using_gamepad = true
+			input_mode_changed.emit(true)
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:
+		active_joy_device = event.device
+		if not using_gamepad:
+			using_gamepad = true
+			input_mode_changed.emit(true)
+	elif event is InputEventKey and event.pressed:
+		if using_gamepad:
+			using_gamepad = false
+			input_mode_changed.emit(false)
+
+	# Debug-only F2 hotkey toggles live Gamepad Tester anywhere (even on Hub / Title Screen)
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
+		get_viewport().set_input_as_handled()
+		if _pad_test_layer != null and _pad_test_layer.visible:
+			_close_pad_tester()
+		else:
+			_open_pad_tester()
+		return
+
+	# Live Gamepad Tester captures all inputs to display raw device/button/axis diagnostics
+	if _pad_test_layer != null and _pad_test_layer.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_close_pad_tester()
+			return
+		if event is InputEventJoypadButton and event.pressed:
+			_pad_last_event = "DEV %d  BTN %d  (%s)" % [event.device, event.button_index, "KNOWN" if Input.is_joy_known(event.device) else "RAW/UNMAPPED"]
+			_pad_test_layer.queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
+		elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.25:
+			_pad_last_event = "DEV %d  AXIS %d = %.2f" % [event.device, event.axis, event.axis_value]
+			_pad_test_layer.queue_redraw()
+			get_viewport().set_input_as_handled()
+			return
+		return
+
 	var current := get_tree().current_scene
 	if current == null or current.scene_file_path == HUB_SCENE:
 		return
@@ -699,20 +812,20 @@ func _open_pause_menu(current_scene: Node) -> void:
 
 	for row in rows:
 		var hbox := HBoxContainer.new()
-		hbox.add_theme_constant_override("separation", 8)
+		hbox.add_theme_constant_override("separation", 6)
 
-		var key_lbl := Label.new()
-		key_lbl.text = str(row[0])
-		key_lbl.custom_minimum_size = Vector2(96, 0)
-		key_lbl.add_theme_color_override("font_color", P8.BLUE)
-		key_lbl.add_theme_font_size_override("font_size", 8)
+		var keys_box := HBoxContainer.new()
+		keys_box.custom_minimum_size = Vector2(118, 0)
+		keys_box.add_theme_constant_override("separation", 3)
+		InputIcon.populate_control_row(keys_box, str(row[0]))
 
 		var desc_lbl := Label.new()
 		desc_lbl.text = str(row[1])
+		desc_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		desc_lbl.add_theme_color_override("font_color", P8.WHITE)
 		desc_lbl.add_theme_font_size_override("font_size", 8)
 
-		hbox.add_child(key_lbl)
+		hbox.add_child(keys_box)
 		hbox.add_child(desc_lbl)
 		_controls_box.add_child(hbox)
 
@@ -740,6 +853,8 @@ func _resume_game() -> void:
 
 func _return_to_hub() -> void:
 	play_ui("back")
+	_go_pending = false
+	_go_pending_data.clear()
 	_pause_panel.visible = false
 	if _debug_panel != null:
 		_debug_panel.visible = false
@@ -826,7 +941,7 @@ func _open_debug_menu() -> void:
 		show_game_over(99990, 99990, 1, func() -> void:
 			if w != null and w.has_method("start_new_game"):
 				w.call("start_new_game")
-		)
+		, 0.0)
 	)
 	_add_debug_btn("GO: #2 / #3", func() -> void:
 		_last_game_id = gid
@@ -835,7 +950,7 @@ func _open_debug_menu() -> void:
 		show_game_over(50000, 99990, 2, func() -> void:
 			if w != null and w.has_method("start_new_game"):
 				w.call("start_new_game")
-		)
+		, 0.0)
 	)
 	_add_debug_btn("GO: NO PLACE", func() -> void:
 		_last_game_id = gid
@@ -844,12 +959,13 @@ func _open_debug_menu() -> void:
 		show_game_over(1200, 99990, 0, func() -> void:
 			if w != null and w.has_method("start_new_game"):
 				w.call("start_new_game")
-		)
+		, 0.0)
 	)
 	if gid != "":
 		_add_debug_btn("RECORD 8s DEMO", func() -> void: start_demo_recording(gid))
 		if has_demo(gid):
 			_add_debug_btn("PLAY DEMO", func() -> void: start_demo_preview(gid))
+	_add_debug_btn("GAMEPAD TEST", _open_pad_tester)
 	_add_debug_btn("BACK", _close_debug_menu)
 
 	_pause_panel.visible = false
@@ -919,6 +1035,32 @@ func _apply_audio_settings() -> void:
 		AudioServer.set_bus_volume_db(0, linear_to_db(float(vol) / 100.0))
 	if _audio_btn != null:
 		_audio_btn.text = "SFX: MUTE" if vol <= 0 else "SFX: %d%%" % vol
+
+
+func _sync_bezel_hint_bar() -> void:
+	var cur := get_tree().current_scene
+	if cur == null or cur.scene_file_path == HUB_SCENE:
+		_bezel_label_ref = null
+		_bezel_last_text = ""
+		if _bezel_panel != null:
+			_bezel_panel.visible = false
+		return
+	var lbl := cur.get_node_or_null("ControlsLabel") as Label
+	if lbl == null:
+		if _bezel_panel != null:
+			_bezel_panel.visible = false
+		return
+	if lbl != _bezel_label_ref:
+		_bezel_label_ref = lbl
+		_bezel_last_text = ""
+		# Keep outer-window ControlsLabel invisible so nothing breaks the 320x240 CRT pixel grid
+		lbl.add_theme_color_override("font_color", Color(0.0, 0.0, 0.0, 0.0))
+	var should_show := lbl.visible and lbl.text != "" and not _pause_layer.visible and not _rec_active and _toast_timer <= 0.0
+	if _bezel_panel != null:
+		_bezel_panel.visible = should_show
+	if should_show and lbl.text != _bezel_last_text and _bezel_bar != null:
+		_bezel_last_text = lbl.text
+		InputIcon.populate_bezel_bar(_bezel_bar, lbl.text)
 
 
 func _on_pause_gui_input(event: InputEvent) -> void:
@@ -1113,6 +1255,14 @@ func _build_pause_menu() -> void:
 	_demo_preview_layer.draw.connect(_draw_demo_preview)
 	vp_root.add_child(_demo_preview_layer)
 
+	if OS.is_debug_build():
+		_pad_test_layer = Control.new()
+		_pad_test_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_pad_test_layer.visible = false
+		_pad_test_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+		_pad_test_layer.draw.connect(_draw_pad_tester)
+		vp_root.add_child(_pad_test_layer)
+
 	var go_vbox := VBoxContainer.new()
 	go_vbox.add_theme_constant_override("separation", 8)
 	_gameover_panel.add_child(go_vbox)
@@ -1196,6 +1346,34 @@ func _build_toast_overlay() -> void:
 	_toast_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_canvas.draw.connect(_draw_toast_overlay)
 	_toast_vp.add_child(_toast_canvas)
+
+	# Ephemeral 320x240 PICO-8 controls strip (100% locked to CRT pixel grid, vanishes on first input)
+	var bezel_anchor := CenterContainer.new()
+	bezel_anchor.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	bezel_anchor.offset_top = -18.0
+	bezel_anchor.offset_bottom = -3.0
+	bezel_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_vp.add_child(bezel_anchor)
+
+	_bezel_panel = PanelContainer.new()
+	_bezel_panel.visible = false
+	_bezel_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bz_style := StyleBoxFlat.new()
+	bz_style.bg_color = P8.BLACK
+	bz_style.border_color = P8.DARK_BLUE
+	bz_style.set_border_width_all(1)
+	bz_style.content_margin_left = 5
+	bz_style.content_margin_right = 5
+	bz_style.content_margin_top = 2
+	bz_style.content_margin_bottom = 2
+	_bezel_panel.add_theme_stylebox_override("panel", bz_style)
+	bezel_anchor.add_child(_bezel_panel)
+
+	_bezel_bar = HBoxContainer.new()
+	_bezel_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_bezel_bar.add_theme_constant_override("separation", 3)
+	_bezel_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bezel_panel.add_child(_bezel_bar)
 
 	_demo_audio_player = AudioStreamPlayer.new()
 	_demo_audio_player.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -1527,3 +1705,72 @@ func _draw_toast_overlay() -> void:
 		_toast_canvas.draw_rect(box, P8.BLACK, true)
 		_toast_canvas.draw_rect(box, _toast_color, false, 2.0)
 		_toast_canvas.draw_string(font, Vector2(tx, 223), _toast_text, HORIZONTAL_ALIGNMENT_CENTER, tw, 8, P8.WHITE)
+
+
+# --- Debug-Only Live Gamepad Tester (F2 or Debug Menu) ---
+
+func _open_pad_tester() -> void:
+	if _pad_test_layer == null:
+		return
+	_pad_last_event = "PRESS ANY BUTTON OR STICK..."
+	if _debug_panel != null:
+		_debug_panel.visible = false
+	_pause_panel.visible = false
+	_pad_test_layer.visible = true
+	_pause_layer.visible = true
+	_pad_test_layer.queue_redraw()
+
+
+func _close_pad_tester() -> void:
+	if _pad_test_layer == null:
+		return
+	_pad_test_layer.visible = false
+	if get_tree().paused and _debug_panel != null:
+		_debug_panel.visible = true
+		if _debug_buttons.size() > 0:
+			_debug_buttons[0].grab_focus()
+	else:
+		_pause_layer.visible = false
+
+
+func _draw_pad_tester() -> void:
+	if _pad_test_layer == null:
+		return
+	var font := _pad_test_layer.get_theme_default_font()
+	var box := Rect2(8, 8, 304, 224)
+	_pad_test_layer.draw_rect(box, P8.BLACK, true)
+	_pad_test_layer.draw_rect(box, P8.YELLOW, false, 2.0)
+	_pad_test_layer.draw_string(font, Vector2(14, 24), "GAMEPAD DIAGNOSTICS (ESC/F2:EXIT)", HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.YELLOW)
+
+	var pads := Input.get_connected_joypads()
+	var y := 40.0
+	if pads.is_empty():
+		_pad_test_layer.draw_string(font, Vector2(14, y), "NO JOYPADS DETECTED BY GODOT", HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.RED)
+		y += 14.0
+	else:
+		for dev in pads:
+			var jname := Input.get_joy_name(dev).substr(0, 26)
+			var known := "MAPPED" if Input.is_joy_known(dev) else "UNMAPPED!"
+			var guid := Input.get_joy_guid(dev)
+			_pad_test_layer.draw_string(font, Vector2(14, y), "#%d %s [%s]" % [dev, jname, known], HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.GREEN if Input.is_joy_known(dev) else P8.ORANGE)
+			y += 10.0
+			_pad_test_layer.draw_string(font, Vector2(20, y), "GUID: %s" % guid, HORIZONTAL_ALIGNMENT_LEFT, 286, 8, P8.LIGHT_GRAY)
+			y += 12.0
+			if y > 140.0:
+				break
+
+	_pad_test_layer.draw_line(Vector2(14, 152), Vector2(306, 152), P8.DARK_BLUE, 1.0)
+	_pad_test_layer.draw_string(font, Vector2(14, 166), "LAST INPUT:", HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.PINK)
+	_pad_test_layer.draw_string(font, Vector2(14, 178), _pad_last_event, HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.WHITE)
+
+	var st := get_left_stick()
+	var acts := ""
+	if Input.is_action_pressed("arcade_a"): acts += "A "
+	if Input.is_action_pressed("arcade_b"): acts += "B "
+	if Input.is_action_pressed("arcade_start"): acts += "START "
+	if Input.is_action_pressed("arcade_up"): acts += "UP "
+	if Input.is_action_pressed("arcade_down"): acts += "DN "
+	if Input.is_action_pressed("arcade_left"): acts += "LT "
+	if Input.is_action_pressed("arcade_right"): acts += "RT "
+	_pad_test_layer.draw_string(font, Vector2(14, 198), "L-STICK: %.2f, %.2f" % [st.x, st.y], HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.BLUE)
+	_pad_test_layer.draw_string(font, Vector2(14, 212), "ACTIONS: %s" % (acts if acts != "" else "(NONE)"), HORIZONTAL_ALIGNMENT_LEFT, 292, 8, P8.GREEN)

@@ -3,16 +3,10 @@
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
 ## Up Next
-- [ ] Add a ~1.5–2.0s delay before showing the Game Over modal & playing its chime/fanfare (`shared/arcade_manager.gd`) so final death/explosion SFX finish cleanly without overlapping
 - [ ] **Gamepad compatibility pass** (PS5 DualSense + generic USB/DirectInput controllers): Switch & Xbox Series X work, but PS5 DualSense had no inputs and a generic gamepad had working sticks/D-Pad with non-working face buttons — investigate SDL2 controller GUID mappings, `Input.add_joy_mapping()`, device-index handling (`device = -1`), and Web Gamepad API button mapping
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for the remaining cartridges once built (plus `PING` once retrofitted)
-- [ ] Gamepad input icons (pixel A / B / D-Pad glyphs in HUD hints & Pause Menu)
-- [ ] **Crawler sprite art pass** (`games/crawler/crawler_world.gd`) — *ties into Plan #1 original character design (no need to copy Centipede's exact critters!)*:
-  - Redesign player blaster (currently looks like a bottle of milk — give it an original crisp 1-bit pixel turret / bug-bot silhouette)
-  - Redesign the mushroom-dropper ("Flea") into a clear, original pixel creature (e.g., floating spore pod / diving beetle)
-  - Redesign the mushroom-poisoner ("Scorpion") into a clear, original pixel creature (e.g., blight wasp / venom bug)
-  - *(Mushrooms are good as-is)*
-
+- [ ] SVG icon for builds.
+- [ ] Rename project folder and remove wrapping directory.
 ---
 
 ## Mid-Project Refactor Pass (Scaling Past 18 Cartridges)

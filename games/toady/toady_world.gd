@@ -284,8 +284,9 @@ func _process(delta: float) -> void:
 
 	# Read Arrows / WASD / D-Pad + Left Stick edge-triggered hops
 	_poll_hop_input()
-	var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-	var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+	var st := ArcadeManager.get_left_stick()
+	var sx := st.x
+	var sy := st.y
 	var sd := Vector2i.ZERO
 	if Vector2(sx, sy).length() > 0.55:
 		if absf(sx) > absf(sy):

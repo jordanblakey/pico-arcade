@@ -309,7 +309,7 @@ func _process(delta: float) -> void:
 
 func _update_player(delta: float) -> void:
 	var dir := Input.get_axis("arcade_left", "arcade_right")
-	var stick_x := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+	var stick_x := ArcadeManager.get_left_stick().x
 	if absf(stick_x) > 0.2:
 		dir = clampf(dir + stick_x, -1.0, 1.0)
 

@@ -79,10 +79,7 @@ func _physics_process(delta: float) -> void:
 	#   > 50 deg   -> rotate only
 	var turn := Input.get_axis("arcade_left", "arcade_right")
 
-	var stick := Vector2(
-		Input.get_joy_axis(0, JOY_AXIS_LEFT_X),
-		Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
-	)
+	var stick := ArcadeManager.get_left_stick()
 	var stick_thrust := false
 	if stick.length() > 0.3:
 		var angle_from_up := rad_to_deg(absf(Vector2.UP.angle_to(stick)))

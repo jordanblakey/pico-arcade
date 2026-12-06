@@ -108,6 +108,7 @@ var _t := 0.0
 var _playable_count := 9
 var _title_map: Dictionary = {}
 var _press_label: Label
+var _sub_row: HBoxContainer
 var _sub_label: Label
 var _stars: Array[Dictionary] = []
 
@@ -133,7 +134,7 @@ func open(playable_count: int, title_map: Dictionary = {}) -> void:
 	_t = 0.0
 	_stop_demo()
 	if _sub_label != null:
-		_sub_label.text = "%d PLAYABLE CARTRIDGES  -  ENTER / A / CLICK" % _playable_count
+		_sub_label.text = "%d CARTRIDGES" % _playable_count
 	visible = true
 	queue_redraw()
 
@@ -216,8 +217,8 @@ func _try_start_random_demo() -> bool:
 	ArcadeManager.play_demo_audio(gid)
 	if _press_label != null:
 		_press_label.visible = false
-	if _sub_label != null:
-		_sub_label.visible = false
+	if _sub_row != null:
+		_sub_row.visible = false
 	queue_redraw()
 	return true
 
@@ -230,8 +231,8 @@ func _stop_demo() -> void:
 	_demo_t = 0.0
 	if _press_label != null:
 		_press_label.visible = true
-	if _sub_label != null:
-		_sub_label.visible = true
+	if _sub_row != null:
+		_sub_row.visible = true
 
 
 func _init_stars() -> void:
@@ -259,15 +260,31 @@ func _build_labels() -> void:
 	_press_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_press_label)
 
+	_sub_row = HBoxContainer.new()
+	_sub_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_sub_row.position = Vector2(0, 218)
+	_sub_row.size = Vector2(320, 12)
+	_sub_row.add_theme_constant_override("separation", 5)
+	_sub_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sub_row)
+
 	_sub_label = Label.new()
-	_sub_label.text = "9 PLAYABLE CARTRIDGES  -  ENTER / A / CLICK"
-	_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_sub_label.position = Vector2(0, 220)
-	_sub_label.size = Vector2(320, 12)
+	_sub_label.text = "9 CARTRIDGES"
 	_sub_label.add_theme_font_size_override("font_size", 8)
 	_sub_label.add_theme_color_override("font_color", P8.LIGHT_GRAY)
 	_sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_sub_label)
+	_sub_row.add_child(_sub_label)
+
+	var sep_lbl := Label.new()
+	sep_lbl.text = "-"
+	sep_lbl.add_theme_font_size_override("font_size", 8)
+	sep_lbl.add_theme_color_override("font_color", P8.DARK_GRAY)
+	sep_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sub_row.add_child(sep_lbl)
+
+	_sub_row.add_child(InputIcon.make("start"))
+	_sub_row.add_child(InputIcon.make("a"))
+	_sub_row.add_child(InputIcon.make("mouse"))
 
 
 func _draw() -> void:

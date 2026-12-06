@@ -374,11 +374,18 @@ func _on_ufo_escaped() -> void:
 
 
 func _draw_hud() -> void:
-	# UFO enemy bolts + floating bonus popups
+	# UFO enemy plasma bolts (vivid pulsing green diamond — distinct from player's pink laser) + bonus popups
 	for s in _ufo_shots:
 		var sp: Vector2 = s["pos"]
-		hud_draw.draw_rect(Rect2(floorf(sp.x - 1), floorf(sp.y - 1), 2, 2), P8.ORANGE, true)
-		hud_draw.draw_rect(Rect2(floorf(sp.x), floorf(sp.y), 1, 1), P8.WHITE, true)
+		var sx := floorf(sp.x)
+		var sy := floorf(sp.y)
+		var pulse := int(floorf(float(s["age"]) * 18.0)) % 2 == 0
+		var outer_col := P8.GREEN
+		var core_col := P8.WHITE if pulse else P8.YELLOW
+		hud_draw.draw_rect(Rect2(sx - 2, sy, 5, 1), outer_col, true)
+		hud_draw.draw_rect(Rect2(sx, sy - 2, 1, 5), outer_col, true)
+		hud_draw.draw_rect(Rect2(sx - 1, sy - 1, 3, 3), outer_col, true)
+		hud_draw.draw_rect(Rect2(sx, sy, 1, 1), core_col, true)
 	for pop in _popups:
 		var pp: Vector2 = pop["pos"]
 		hud_draw.draw_string(SILKSCREEN_FONT, Vector2(floorf(pp.x - 20), floorf(pp.y)), str(pop["text"]), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 8, P8.YELLOW)

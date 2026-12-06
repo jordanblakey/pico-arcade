@@ -295,8 +295,9 @@ func _read_player_input() -> void:
 	elif Input.is_action_pressed("arcade_right"):
 		wanted = Vector2i.RIGHT
 	else:
-		var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-		var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		var st := ArcadeManager.get_left_stick()
+		var sx := st.x
+		var sy := st.y
 		if Vector2(sx, sy).length() > 0.4:
 			if absf(sx) > absf(sy):
 				wanted = Vector2i.RIGHT if sx > 0.0 else Vector2i.LEFT

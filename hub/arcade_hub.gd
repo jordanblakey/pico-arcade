@@ -135,6 +135,7 @@ var _playable_count := 0
 
 var _profile_overlay: Control
 var _title_overlay: Control
+var _footer_bar: HBoxContainer
 var _idle_timer := 0.0
 
 var _info_panel: Control
@@ -163,7 +164,9 @@ func _ready() -> void:
 		_tiles.append(tile)
 		_tile_data[tile] = data
 
-	footer_label.text = "Z/A:PLAY  X/B:INFO  ESC:PLAYER"
+	footer_label.visible = false
+	_build_footer_bar()
+	ArcadeManager.input_mode_changed.connect(_on_input_mode_changed)
 	_build_info_modal()
 
 	_profile_overlay = PROFILE_OVERLAY_SCRIPT.new()
@@ -194,6 +197,54 @@ func _catalog_title_map() -> Dictionary:
 		if data.has("id") and data.has("title"):
 			out[str(data["id"])] = str(data["title"])
 	return out
+
+
+func _build_footer_bar() -> void:
+	_footer_bar = HBoxContainer.new()
+	_footer_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	_footer_bar.add_theme_constant_override("separation", 4)
+	footer_label.get_parent().add_child(_footer_bar)
+	_refresh_footer_bar()
+
+
+func _on_input_mode_changed(_is_gamepad: bool) -> void:
+	if is_inside_tree():
+		_refresh_footer_bar()
+
+
+func _refresh_footer_bar() -> void:
+	if _footer_bar == null:
+		return
+	for c in _footer_bar.get_children():
+		c.queue_free()
+	var pad := ArcadeManager.using_gamepad
+	if pad:
+		_add_footer_hint(InputIcon.make("a"), "PLAY")
+		_add_footer_spacer()
+		_add_footer_hint(InputIcon.make("b"), "INFO")
+		_add_footer_spacer()
+		_add_footer_hint(InputIcon.make("start"), "PLAYER")
+	else:
+		_add_footer_hint(InputIcon.make_key("Z"), "PLAY")
+		_add_footer_spacer()
+		_add_footer_hint(InputIcon.make_key("X"), "INFO")
+		_add_footer_spacer()
+		_add_footer_hint(InputIcon.make_key("ESC"), "PLAYER")
+
+
+func _add_footer_hint(icon: Control, txt: String) -> void:
+	_footer_bar.add_child(icon)
+	var lbl := Label.new()
+	lbl.text = txt
+	lbl.add_theme_font_size_override("font_size", 8)
+	lbl.add_theme_color_override("font_color", P8.LIGHT_GRAY)
+	_footer_bar.add_child(lbl)
+
+
+func _add_footer_spacer() -> void:
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(6, 1)
+	_footer_bar.add_child(sp)
 
 
 func _process(delta: float) -> void:
@@ -279,8 +330,9 @@ func _input(event: InputEvent) -> void:
 			_move_modal_focus(1)
 		elif event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_Y or event.axis == JOY_AXIS_LEFT_X):
 			get_viewport().set_input_as_handled()
-			var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
-			var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+			var st := ArcadeManager.get_left_stick()
+			var sx := st.x
+			var sy := st.y
 			var dir := Vector2i(
 				-1 if sx < -0.55 else (1 if sx > 0.55 else 0),
 				-1 if sy < -0.55 else (1 if sy > 0.55 else 0)
@@ -293,8 +345,9 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y):
 		get_viewport().set_input_as_handled()
-		var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-		var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+		var st := ArcadeManager.get_left_stick()
+		var sx := st.x
+		var sy := st.y
 		var dir := Vector2i(
 			-1 if sx < -0.55 else (1 if sx > 0.55 else 0),
 			-1 if sy < -0.55 else (1 if sy > 0.55 else 0)
@@ -307,7 +360,12 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		get_viewport().set_input_as_handled()
-		_open_info_for_current()
+		var hovered := _tile_at_screen_pos(event.position)
+		if hovered != null:
+			hovered.grab_focus()
+			_open_info_modal(hovered)
+		else:
+			_open_info_for_current()
 		return
 
 	if event.is_action_pressed("arcade_start"):
@@ -374,6 +432,19 @@ func _on_tile_pressed(tile: Button) -> void:
 		get_tree().change_scene_to_file(tile.scene_path)
 	else:
 		_open_info_modal(tile)
+
+
+func _tile_at_screen_pos(screen_pos: Vector2) -> Button:
+	if screen_display == null or screen_display.size.x <= 0.0 or screen_display.size.y <= 0.0:
+		return null
+	var local := screen_pos - screen_display.global_position
+	var vp_pos := local * (Vector2(320.0, 240.0) / screen_display.size)
+	if not scroll_container.get_global_rect().has_point(vp_pos):
+		return null
+	for tile in _tiles:
+		if tile.get_global_rect().has_point(vp_pos):
+			return tile
+	return null
 
 
 func _open_info_for_current() -> void:

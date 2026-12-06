@@ -132,7 +132,6 @@ func handle_mouse_input(event: InputEvent, vp_pos: Vector2) -> void:
 		return
 	if event is InputEventMouseMotion:
 		_cursor = _clamp_cursor(vp_pos)
-		_mark_acted()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		_cursor = _clamp_cursor(vp_pos)
 		_mark_acted()
@@ -177,8 +176,9 @@ func _process(delta: float) -> void:
 func _update_cursor_input(delta: float) -> void:
 	var ix := Input.get_axis("arcade_left", "arcade_right")
 	var iy := Input.get_axis("arcade_up", "arcade_down")
-	var sx := Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
-	var sy := Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+	var st := ArcadeManager.get_left_stick()
+	var sx := st.x
+	var sy := st.y
 	if Vector2(sx, sy).length() > 0.2:
 		ix = clampf(ix + sx, -1.0, 1.0)
 		iy = clampf(iy + sy, -1.0, 1.0)
@@ -280,10 +280,12 @@ func _update_bomber(delta: float) -> void:
 			_bomber_timer -= delta
 			if _bomber_timer <= 0.0:
 				var from_left := randi() % 2 == 0
+				var is_sat := _wave >= 3 and randi() % 2 == 0
 				_bomber = {
-					"pos": Vector2(-10.0 if from_left else 330.0, randf_range(38.0, 84.0)),
-					"vx": 36.0 if from_left else -36.0,
+					"pos": Vector2(-12.0 if from_left else 332.0, randf_range(38.0, 84.0)),
+					"vx": (34.0 if is_sat else 40.0) * (1.0 if from_left else -1.0),
 					"drop_t": randf_range(1.6, 2.8),
+					"kind": "sat" if is_sat else "jet",
 				}
 	else:
 		var bp: Vector2 = _bomber["pos"] + Vector2(float(_bomber["vx"]) * delta, 0.0)
@@ -567,21 +569,9 @@ func _draw() -> void:
 		draw_rect(Rect2(bx - 16.0, GROUND_Y - 5.0, 32.0, 5.0), ground_col, true)
 		draw_rect(Rect2(bx - 12.0, GROUND_Y - 7.0, 24.0, 2.0), ridge_col, true)
 
-	# 6 Pixel Cities
+	# 6 Pixel Cities (varied silhouettes + rooftop spires)
 	for i in 6:
-		var cx := float(CITY_XS[i])
-		if _cities[i]:
-			draw_rect(Rect2(cx - 8, GROUND_Y - 5, 4, 5), city_col, true)
-			draw_rect(Rect2(cx - 3, GROUND_Y - 9, 5, 9), city_col, true)
-			draw_rect(Rect2(cx + 3, GROUND_Y - 6, 5, 6), city_col, true)
-			# Glowing windows
-			draw_rect(Rect2(cx - 2, GROUND_Y - 7, 1, 1), P8.YELLOW, true)
-			draw_rect(Rect2(cx, GROUND_Y - 5, 1, 1), P8.YELLOW, true)
-			draw_rect(Rect2(cx + 4, GROUND_Y - 4, 1, 1), P8.YELLOW, true)
-			draw_rect(Rect2(cx - 7, GROUND_Y - 3, 1, 1), P8.WHITE, true)
-		else:
-			# Crumbled rubble
-			draw_rect(Rect2(cx - 6, GROUND_Y - 2, 12, 2), P8.DARK_GRAY, true)
+		_draw_city(float(CITY_XS[i]), i, _cities[i], city_col)
 
 	# 3 Battery ammo pyramids (10 missiles arranged 1 + 2 + 3 + 4)
 	var pyramid_offsets := [
@@ -605,19 +595,19 @@ func _draw() -> void:
 	for m in _missiles:
 		var mp: Vector2 = m["pos"]
 		if bool(m["smart"]):
-			var sc: Color = P8.WHITE if int(_anim_time * 16.0) % 2 == 0 else P8.PINK
-			draw_rect(Rect2(floorf(mp.x - 2), floorf(mp.y - 2), 4, 4), sc, true)
-			draw_rect(Rect2(floorf(mp.x - 1), floorf(mp.y - 1), 2, 2), P8.RED, true)
+			_draw_smart_bomb(mp)
 		else:
 			draw_line(m["start"], mp, P8.RED, 1.0, false)
 			draw_rect(Rect2(floorf(mp.x - 1), floorf(mp.y - 1), 2, 2), P8.WHITE, true)
 
-	# Stage 2+ Bomber Satellite
+	# Stage 2+ Bomber Jet / Orbital Satellite
 	if not _bomber.is_empty():
 		var bp := Vector2(floorf(Vector2(_bomber["pos"]).x), floorf(Vector2(_bomber["pos"]).y))
-		draw_rect(Rect2(bp.x - 5, bp.y - 2, 10, 4), P8.PINK, true)
-		draw_rect(Rect2(bp.x - 2, bp.y - 4, 4, 8), P8.ORANGE, true)
-		draw_rect(Rect2(bp.x - 1, bp.y - 1, 2, 2), P8.WHITE, true)
+		var dir := 1 if float(_bomber["vx"]) >= 0.0 else -1
+		if str(_bomber.get("kind", "jet")) == "sat":
+			_draw_satellite(bp)
+		else:
+			_draw_bomber_jet(bp, dir)
 
 	# Player interceptors + locked target X markers
 	for it in _interceptors:
@@ -681,3 +671,87 @@ func _draw() -> void:
 		draw_string(SILKSCREEN, Vector2(106, 120), _banner_text, HORIZONTAL_ALIGNMENT_CENTER, 108.0, 16, P8.WHITE)
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_city(cx: float, idx: int, alive: bool, city_col: Color) -> void:
+	if alive:
+		var tall_h := 10.0 if idx % 2 == 0 else 9.0
+		var left_h := 5.0 if idx % 3 != 0 else 6.0
+		var right_h := 7.0 if idx % 2 == 1 else 6.0
+		# Three stepped towers + rooftop spire
+		draw_rect(Rect2(cx - 8, GROUND_Y - left_h, 4, left_h), city_col, true)
+		draw_rect(Rect2(cx - 3, GROUND_Y - tall_h, 5, tall_h), city_col, true)
+		draw_rect(Rect2(cx + 3, GROUND_Y - right_h, 5, right_h), city_col, true)
+		draw_rect(Rect2(cx - 1, GROUND_Y - tall_h - 2, 1, 2), P8.LIGHT_GRAY, true)
+		# Warm lit windows
+		draw_rect(Rect2(cx - 2, GROUND_Y - tall_h + 2, 1, 1), P8.YELLOW, true)
+		draw_rect(Rect2(cx, GROUND_Y - tall_h + 4, 1, 1), P8.YELLOW, true)
+		draw_rect(Rect2(cx - 2, GROUND_Y - tall_h + 6, 1, 1), P8.WHITE, true)
+		draw_rect(Rect2(cx + 4, GROUND_Y - right_h + 2, 1, 1), P8.YELLOW, true)
+		draw_rect(Rect2(cx + 6, GROUND_Y - right_h + 4, 1, 1), P8.WHITE, true)
+		draw_rect(Rect2(cx - 7, GROUND_Y - left_h + 2, 1, 1), P8.WHITE, true)
+	else:
+		# Jagged crumbled rubble
+		draw_rect(Rect2(cx - 7, GROUND_Y - 2, 14, 2), P8.DARK_GRAY, true)
+		draw_rect(Rect2(cx - 4, GROUND_Y - 3, 3, 1), P8.DARK_GRAY, true)
+		draw_rect(Rect2(cx + 2, GROUND_Y - 3, 2, 1), P8.BROWN, true)
+
+
+func _draw_smart_bomb(mp: Vector2) -> void:
+	var x := floorf(mp.x)
+	var y := floorf(mp.y)
+	var phase := int(floorf(_anim_time * 18.0)) % 3
+	var tip_col := P8.WHITE if phase == 0 else (P8.YELLOW if phase == 1 else P8.PINK)
+	# Crisp 5x5 diamond/crosshair seeker (100% integer-snapped pixels)
+	draw_rect(Rect2(x, y - 2, 1, 5), tip_col, true)
+	draw_rect(Rect2(x - 2, y, 5, 1), tip_col, true)
+	draw_rect(Rect2(x - 1, y - 1, 3, 3), P8.PINK, true)
+	draw_rect(Rect2(x, y, 1, 1), P8.RED if phase != 0 else P8.WHITE, true)
+
+
+func _draw_bomber_jet(bp: Vector2, dir: int) -> void:
+	var x := bp.x
+	var y := bp.y
+	var d := float(dir)
+	# Animated flickering jet exhaust behind tail
+	var flame := int(floorf(_anim_time * 20.0)) % 2 == 0
+	var tail_x := x - d * 7.0
+	draw_rect(Rect2(tail_x - (2.0 if dir > 0 else 0.0), y, 3, 2), P8.YELLOW if flame else P8.ORANGE, true)
+	if flame:
+		draw_rect(Rect2(tail_x - (4.0 if dir > 0 else -2.0), y, 2, 1), P8.RED, true)
+	# Raised swept tail fin
+	draw_rect(Rect2(x - d * 6.0 - 1.0, y - 4.0, 3, 4), P8.RED, true)
+	draw_rect(Rect2(x - d * 5.0 - 1.0, y - 2.0, 2, 2), P8.PINK, true)
+	# Sleek main fuselage
+	draw_rect(Rect2(x - 6.0, y - 1.0, 12, 3), P8.PINK, true)
+	draw_rect(Rect2(x - 4.0, y - 2.0, 8, 1), P8.LIGHT_GRAY, true)
+	# Pointed nose cone
+	var nose_x := x + (6.0 if dir > 0 else -8.0)
+	draw_rect(Rect2(nose_x, y, 2, 2), P8.WHITE, true)
+	# Swept delta wing & underbelly bomb bay
+	draw_rect(Rect2(x - 3.0, y + 2.0, 6, 2), P8.ORANGE, true)
+	draw_rect(Rect2(x - 1.0 - d, y + 4.0, 3, 1), P8.RED, true)
+	# Glowing cockpit canopy
+	var cab_x := x + (2.0 if dir > 0 else -4.0)
+	draw_rect(Rect2(cab_x, y - 2.0, 2, 2), P8.BLUE, true)
+	draw_rect(Rect2(cab_x + (1.0 if dir > 0 else 0.0), y - 2.0, 1, 1), P8.WHITE, true)
+
+
+func _draw_satellite(bp: Vector2) -> void:
+	var x := bp.x
+	var y := bp.y
+	var blink := int(floorf(_anim_time * 12.0)) % 2 == 0
+	# Flanking solar-panel wing arrays
+	draw_rect(Rect2(x - 9.0, y - 2.0, 5, 5), P8.BLUE, true)
+	draw_rect(Rect2(x + 5.0, y - 2.0, 5, 5), P8.BLUE, true)
+	draw_rect(Rect2(x - 7.0, y - 2.0, 1, 5), P8.DARK_BLUE, true)
+	draw_rect(Rect2(x + 7.0, y - 2.0, 1, 5), P8.DARK_BLUE, true)
+	draw_rect(Rect2(x - 4.0, y, 9, 1), P8.LIGHT_GRAY, true)
+	# Central armored core sphere
+	draw_rect(Rect2(x - 3.0, y - 3.0, 7, 7), P8.RED, true)
+	draw_rect(Rect2(x - 2.0, y - 2.0, 5, 5), P8.PINK, true)
+	draw_rect(Rect2(x - 1.0, y - 1.0, 2, 2), P8.WHITE if blink else P8.YELLOW, true)
+	# Top & bottom blinking sensor dishes
+	var ant_col := P8.YELLOW if blink else P8.WHITE
+	draw_rect(Rect2(x, y - 5.0, 1, 2), ant_col, true)
+	draw_rect(Rect2(x, y + 4.0, 1, 2), ant_col, true)
