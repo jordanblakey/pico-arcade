@@ -4,7 +4,7 @@
 
 ## Up Next
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for `Zalaxa`, `Vortex`, and upcoming cartridges #13–#18 (plus `Ping` once retrofitted)
-- [ ] Build remaining cartridges #13–#18 (`Star Guard`, `Tetromino`, `Tank Duel`, `Blastman`, `Barrel Run`, `Line Cut`)
+- [ ] Build remaining cartridges #14–#18 (`Tetromino`, `Tank Duel`, `Blastman`, `Barrel Run`, `Line Cut`)
 - [ ] **Hub Collection Sorting & Playtime Tracking:** Arrange the 18-cartridge collection chronologically by year (`1972 → 1984`) as the default museum timeline, track per-cartridge total playtime in `arcade_save.json`, and add a quick Hub sort toggle (`YEAR` / `PLAYTIME` / `PLAYED & MEDALS` / `A–Z`).
 
 ---

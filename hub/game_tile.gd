@@ -292,6 +292,22 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_line(center + Vector2(4, 11), center + Vector2(0, 6), P8.YELLOW, 1.0, false)
 			draw_rect(Rect2(center.x - 1, center.y + 6, 2, 2), P8.WHITE, true)
 
+		"starguard":
+			# Defender starfighter + horizontal streak laser + jagged orange ridge + green Lander
+			draw_line(center + Vector2(-18, 10), center + Vector2(-8, 5), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(-8, 5), center + Vector2(2, 10), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(2, 10), center + Vector2(12, 4), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(12, 4), center + Vector2(18, 10), P8.ORANGE, 1.0, false)
+			# Starfighter left + streak laser
+			draw_rect(Rect2(center.x - 15, center.y - 3, 9, 4), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 16, center.y - 5, 3, 2), P8.RED, true)
+			draw_rect(Rect2(center.x - 6, center.y - 2, 3, 2), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 2, center.y - 2, 10, 1), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 5, center.y - 2, 3, 1), P8.WHITE, true)
+			# Green Lander on right
+			draw_rect(Rect2(center.x + 10, center.y - 6, 6, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 12, center.y - 5, 2, 2), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)
