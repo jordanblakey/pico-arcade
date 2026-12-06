@@ -24,7 +24,7 @@ var _next_player := 0
 
 
 func _ready() -> void:
-	for i in 12:
+	for i in 16:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = -8.0
 		add_child(p)
@@ -105,8 +105,17 @@ func _ready() -> void:
 func play(sfx_name: String, pitch_jitter: float = 0.06, volume_offset_db: float = 0.0) -> void:
 	if not _streams.has(sfx_name):
 		return
-	var player := _players[_next_player]
-	_next_player = (_next_player + 1) % _players.size()
+	# Prefer an idle player so rapid-fire shots never steal a long jingle or warp thruster!
+	var player: AudioStreamPlayer = null
+	for k in _players.size():
+		var idx := (_next_player + k) % _players.size()
+		if not _players[idx].playing:
+			player = _players[idx]
+			_next_player = (idx + 1) % _players.size()
+			break
+	if player == null:
+		player = _players[_next_player]
+		_next_player = (_next_player + 1) % _players.size()
 	player.stream = _streams[sfx_name]
 	player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	player.volume_db = -8.0 + volume_offset_db
@@ -132,6 +141,10 @@ func add_sweep(sfx_name: String, duration: float, start_freq: float, end_freq: f
 
 func add_noise(sfx_name: String, duration: float, start_clk: float, end_clk: float, sub_freq: float, amp: float = 0.42) -> void:
 	_streams[sfx_name] = _pokey_noise(duration, start_clk, end_clk, sub_freq, amp)
+
+
+func add_thruster_arc(sfx_name: String, duration: float, low_clk: float, peak_clk: float, peak_ratio: float, sub_freq: float, amp: float = 0.56) -> void:
+	_streams[sfx_name] = _pokey_thruster_arc(duration, low_clk, peak_clk, peak_ratio, sub_freq, amp)
 
 
 func add_arpeggio(sfx_name: String, notes: Array, note_len: float = 0.08, amp: float = 0.28, wave: String = "pulse25") -> void:
@@ -221,6 +234,44 @@ func _pokey_noise(duration: float, start_clk: float, end_clk: float, sub_freq: f
 		var sub := 1.0 if s_phase < 0.5 else -1.0
 		var env := _q4(pow(1.0 - step_t, 1.65))
 		samples[i] = (n_hold * 0.72 + sub * 0.28) * env * amp
+	return _pack_wav(samples)
+
+
+func _pokey_thruster_arc(duration: float, low_clk: float, peak_clk: float, peak_ratio: float, sub_freq: float, amp: float) -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var total_ticks := maxf(8.0, roundf(duration * TICK_HZ))
+	var n_phase := 0.0
+	var s_phase := 0.0
+	var lfsr := 0x1FFFF
+	var n_hold := 1.0
+	var pr := clampf(peak_ratio, 0.15, 0.85)
+	for i in count:
+		var t := float(i) / float(count)
+		var step_t := floorf(t * total_ticks) / total_ticks
+		# Continuous arch: low rumble -> peak jet roar -> low retro-brake landing
+		var arch := (step_t / pr) if step_t <= pr else ((1.0 - step_t) / (1.0 - pr))
+		arch = clampf(arch, 0.0, 1.0)
+		var clk := low_clk * pow(peak_clk / low_clk, arch)
+		n_phase += clk / float(SAMPLE_RATE)
+		if n_phase >= 1.0:
+			n_phase -= 1.0
+			var bit := ((lfsr >> 0) ^ (lfsr >> 5)) & 1
+			lfsr = (lfsr >> 1) | (bit << 16)
+			n_hold = 1.0 if (lfsr & 1) == 1 else -1.0
+		# Heavy low-end sub-rumble swells with the thruster
+		var sf := lerpf(sub_freq * 0.65, sub_freq * 1.45, arch)
+		s_phase = fmod(s_phase + sf / float(SAMPLE_RATE), 1.0)
+		var sub := 1.0 if s_phase < 0.5 else -1.0
+		# Immersive swell-in -> full roar across peak -> long atmospheric tail
+		var env_raw := 1.0
+		if step_t < 0.08:
+			env_raw = lerpf(0.35, 1.0, step_t / 0.08)
+		elif step_t > 0.62:
+			env_raw = pow(maxf(0.0, (1.0 - step_t) / 0.38), 1.55)
+		var env := _q4(env_raw)
+		samples[i] = (n_hold * 0.56 + sub * 0.44) * env * amp
 	return _pack_wav(samples)
 
 

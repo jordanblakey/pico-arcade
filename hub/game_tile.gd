@@ -275,6 +275,23 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 4), P8.ORANGE, true)
 			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 2), P8.YELLOW, true)
 
+		"vortex":
+			# 3D neon perspective octagon tube + yellow Blaster Claw at bottom rim
+			for i in 8:
+				var a0 := float(i) * TAU / 8.0
+				var a1 := float((i + 1) % 8) * TAU / 8.0
+				var o0 := center + Vector2(cos(a0) * 14.0, sin(a0) * 11.0)
+				var o1 := center + Vector2(cos(a1) * 14.0, sin(a1) * 11.0)
+				var n0 := center + Vector2(cos(a0) * 4.5, sin(a0) * 3.5)
+				var n1 := center + Vector2(cos(a1) * 4.5, sin(a1) * 3.5)
+				draw_line(n0, o0, P8.BLUE, 1.0, false)
+				draw_line(o0, o1, P8.PINK, 1.0, false)
+				draw_line(n0, n1, P8.DARK_BLUE, 1.0, false)
+			# Mini yellow blaster claw on bottom rim
+			draw_line(center + Vector2(-4, 11), center + Vector2(0, 6), P8.YELLOW, 1.0, false)
+			draw_line(center + Vector2(4, 11), center + Vector2(0, 6), P8.YELLOW, 1.0, false)
+			draw_rect(Rect2(center.x - 1, center.y + 6, 2, 2), P8.WHITE, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

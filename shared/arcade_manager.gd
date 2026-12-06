@@ -317,7 +317,7 @@ func _write_save_data() -> void:
 
 # --- Pause & Game Over Modal Routing ---
 
-func show_game_over(score: int, best: int, rank: int, on_retry: Callable, delay: float = 1.0) -> void:
+func show_game_over(score: int, best: int, rank: int, on_retry: Callable, delay: float = 0.7) -> void:
 	if delay > 0.0:
 		_go_pending = true
 		_go_delay_timer = delay
@@ -500,21 +500,25 @@ func _draw_gameover_fx() -> void:
 		_go_fx_layer.draw_rect(Rect2(px, py, float(p["w"]), float(p["h"])), col, true)
 
 
-func _input(event: InputEvent) -> void:
+func notify_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton:
 		active_joy_device = event.device
 		if not using_gamepad:
 			using_gamepad = true
 			input_mode_changed.emit(true)
-	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.28:
 		active_joy_device = event.device
 		if not using_gamepad:
 			using_gamepad = true
 			input_mode_changed.emit(true)
-	elif event is InputEventKey and event.pressed:
+	elif (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed) or (event is InputEventMouseMotion and event.relative.length() > 3.0):
 		if using_gamepad:
 			using_gamepad = false
 			input_mode_changed.emit(false)
+
+
+func _input(event: InputEvent) -> void:
+	notify_input(event)
 
 	# Debug-only F2 hotkey toggles live Gamepad Tester anywhere (even on Hub / Title Screen)
 	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:

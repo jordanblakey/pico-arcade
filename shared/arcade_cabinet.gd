@@ -34,7 +34,9 @@ func _attach_world(world_node: Node2D, pause_controls: Array, kb_hint: String, p
 	_pause_controls = pause_controls
 	_controls_kb = kb_hint
 	_controls_pad = pad_hint
-	controls_label.text = kb_hint
+	_sync_controls_hint(ArcadeManager.using_gamepad)
+	if not ArcadeManager.input_mode_changed.is_connected(_sync_controls_hint):
+		ArcadeManager.input_mode_changed.connect(_sync_controls_hint)
 
 	screen_display.gui_input.connect(_on_screen_gui_input)
 
@@ -66,14 +68,20 @@ func _on_screen_gui_input(event: InputEvent) -> void:
 			world.call("handle_mouse_input", event, vp_pos)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
-		if _controls_pad != "":
-			controls_label.text = _controls_pad
-	elif event is InputEventKey and event.pressed:
-		if _controls_kb != "":
-			controls_label.text = _controls_kb
+func _exit_tree() -> void:
+	if ArcadeManager.input_mode_changed.is_connected(_sync_controls_hint):
+		ArcadeManager.input_mode_changed.disconnect(_sync_controls_hint)
 
+
+func _sync_controls_hint(is_gamepad: bool) -> void:
+	if controls_label == null:
+		return
+	var txt := _controls_pad if (is_gamepad and _controls_pad != "") else _controls_kb
+	if txt != "":
+		controls_label.text = txt
+
+
+func _unhandled_input(event: InputEvent) -> void:
 	if _game_over:
 		if event.is_action_pressed("arcade_a") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R):
 			_start_game()

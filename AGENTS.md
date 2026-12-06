@@ -29,7 +29,8 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - `Sky Shield` — F♯ Harmonic Minor
   - `Zalaxa` — B♭ Hirajoshi (Japanese Pentatonic)
   - `Moon Drop` — D Dorian
-  - Planned: `Vortex` (E Whole-Tone), `Line Cut` (Octatonic/Chromatic).
+  - `Vortex` — E Whole-Tone
+  - Planned: `Line Cut` (Octatonic/Chromatic).
 
 ## 3. Shared Wrapper, HUD & Controls
 - **Use `shared/arcade_cabinet.tscn` + `ArcadeWorld`:** New cartridges should inherit `shared/arcade_cabinet.tscn` (`extends ArcadeCabinet`) + `shared/arcade_world.gd` (`extends ArcadeWorld`) and call `mount_world(...)` instead of duplicating `SubViewport` / `RetroSFX` / `ControlsLabel` / HUD boilerplate.
@@ -42,7 +43,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
 
 ## 4. Branding, Saves & Verification
 - **Original Cartridge Names:** All 18 cartridge titles must remain original & trademark-safe; keep real arcade history inside each cartridge's Info Modal `"history"` field.
-- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`, `xalaga`, `moondrop`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
+- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`, `xalaga`, `moondrop`, `vortex`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
 - **GDScript & WebGL Hygiene:**
   - Never use untyped array ternaries (`[a] if cond else [b]`) when assigning to typed arrays (`Array[Color]`).
   - Avoid integer division warnings (`COLS / 2`) and shadowed built-ins (`ord`).

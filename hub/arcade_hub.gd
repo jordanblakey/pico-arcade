@@ -186,6 +186,7 @@ func _on_profile_chosen(_initials: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	ArcadeManager.notify_input(event)
 	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventMouseMotion:
 		_idle_timer = 0.0
 	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.35:

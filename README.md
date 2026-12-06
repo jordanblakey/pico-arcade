@@ -16,7 +16,7 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 | **Pakku** | **Sky Shield** |
 | ![Pakku](marketing/screenshots/15_pakku.png) | ![Sky Shield](marketing/screenshots/21_skyshield.png) |
 
-## Playable Cartridges (11 / 18)
+## Playable Cartridges (12 / 18)
 
 - **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
@@ -29,6 +29,7 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 - **Sky Shield** *(F♯ Harmonic Minor)* (`games/skyshield/skyshield.tscn`) — 3 interceptor batteries, 6 cities, splitting MIRV warheads, Stage 2+ Smart Bombs & Bomber Jet / Orbital Satellite, and dual 1:1 Mouse + Gamepad crosshair.
 - **Zalaxa** *(B♭ Hirajoshi)* (`games/xalaga/xalaga.tscn`) — Swooping enemy squadrons, 2-HP Commander Bosses, Stage 2+ Tractor Beam capture & Dual Fighter rescue, and every-3rd-stage Challenging Stages.
 - **Moon Drop** *(D Dorian)* (`games/moondrop/moondrop.tscn`) — Vector-inspired lunar lander with scarce fuel-as-life, 2X/3X/5X pads, live flight telemetry, Stage 2+ solar wind & floating fuel pods, and Stage 3+ micrometeorites.
+- **Vortex** *(E Whole-Tone)* (`games/vortex/vortex.tscn`) — 3D perspective color-vector tube shooter with 6 web shapes, Flippers, Tankers, Spikers, Fuseballs, Superzapper, and high-speed Warp Tunnels.
 
 ## Universal Controls
 
