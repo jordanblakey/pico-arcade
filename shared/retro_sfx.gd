@@ -83,7 +83,7 @@ func _ready() -> void:
 	_streams["brick_wall_side"] = _pokey_arpeggio([392.00], 0.045, 0.22, "square")
 	_streams["brick_wall_top"] = _pokey_arpeggio([1046.50], 0.065, 0.28, "square")
 	_streams["brick_launch"] = _pokey_arpeggio([261.63, 392.00, 523.25], 0.04, 0.26, "pulse25")
-	_streams["brick_armor"] = _pokey_sweep(0.065, 783.99, 1046.50, 0.26, "square", 0.24)
+	_streams["brick_armor"] = _pokey_arpeggio([783.99, 1046.50], 0.032, 0.26, "square")
 	_streams["brick_powerup"] = _pokey_arpeggio([523.25, 659.25, 783.99, 987.77, 1046.50], 0.055, 0.30, "pulse25")
 	_streams["brick_clear"] = _pokey_arpeggio([523.25, 659.25, 783.99, 1046.50, 1318.51], 0.08, 0.32, "pulse25")
 	_streams["brick_lose"] = _pokey_arpeggio([392.00, 329.63, 261.63, 130.81], 0.085, 0.30, "square")
@@ -91,14 +91,15 @@ func _ready() -> void:
 	# Space Rocks — A Minor musical soundscape (heartbeat A2<->C3 minor 3rd, triad rocks A2/C3/E3, laser A6->E5, thrust A1)
 	_streams["ast_beat_0"] = _pokey_arpeggio([110.00], 0.075, 0.34, "square")
 	_streams["ast_beat_1"] = _pokey_arpeggio([130.81], 0.075, 0.34, "square")
-	_streams["ast_laser"] = _pokey_sweep(0.095, 1760.0, 659.25, 0.26, "pulse25", 0.14)
+	_streams["ast_laser"] = _pokey_arpeggio([1760.00, 1567.98, 1318.51, 1046.50, 880.00, 659.25], 0.015, 0.26, "pulse25")
 	_streams["ast_rock_lg"] = _pokey_noise(0.42, 1800.0, 220.0, 110.00, 0.46)
 	_streams["ast_rock_md"] = _pokey_noise(0.28, 2400.0, 320.0, 130.81, 0.40)
 	_streams["ast_rock_sm"] = _pokey_noise(0.17, 3200.0, 480.0, 164.81, 0.34)
 	_streams["ast_thrust"] = _pokey_noise(0.12, 520.0, 260.0, 55.00, 0.20)
 	_streams["ast_extra_life"] = _pokey_arpeggio([440.00, 523.25, 659.25, 880.00], 0.09, 0.32, "pulse25")
 	_streams["ast_wave_clear"] = _pokey_arpeggio([329.63, 440.00, 523.25, 659.25], 0.085, 0.28, "pulse25")
-	_streams["ast_ufo_laser"] = _pokey_sweep(0.11, 659.25, 440.00, 0.26, "square", 0.25)
+	_streams["ast_ufo_laser"] = _pokey_arpeggio([659.25, 523.25, 440.00], 0.032, 0.26, "square")
+	_streams["ast_hyperspace"] = _pokey_arpeggio([220.00, 261.63, 329.63, 440.00, 523.25, 659.25, 880.00], 0.032, 0.28, "pulse25")
 
 
 func play(sfx_name: String, pitch_jitter: float = 0.06, volume_offset_db: float = 0.0) -> void:

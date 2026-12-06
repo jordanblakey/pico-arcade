@@ -126,11 +126,11 @@ func _init_audio() -> void:
 	# Self-contained C Major (C, D, E, F, G, A, B, C) Pico-POKEY bank matching pakku_jingle
 	var s4 := RetroSFX.build_scale(261.63, RetroSFX.SCALE_MAJOR)
 	var s5 := RetroSFX.build_scale(523.25, RetroSFX.SCALE_MAJOR)
-	# Throaty square + poly5 waka-waka locked to C4 <-> E5
-	sfx.add_sweep("pk_chomp_a", 0.065, s4[0], s5[2], 0.24, "square", 0.14)
-	sfx.add_sweep("pk_chomp_b", 0.065, s5[2], s4[0], 0.24, "square", 0.14)
+	# Throaty 3-step C-Major square chomp (C4 <-> G4 <-> E5)
+	sfx.add_arpeggio("pk_chomp_a", [s4[0], s4[4], s5[2]], 0.020, 0.24, "square")
+	sfx.add_arpeggio("pk_chomp_b", [s5[2], s4[4], s4[0]], 0.020, 0.24, "square")
 	sfx.add_arpeggio("pk_power", [s4[0], s4[2], s4[4], s5[0]], 0.055, 0.26, "pulse25")
-	sfx.add_sweep("pk_eat_ghost", 0.22, s4[2], s5[7], 0.30, "pulse25", 0.20)
+	sfx.add_arpeggio("pk_eat_ghost", [s4[2], s4[4], s5[0], s5[2], s5[4], s5[7]], 0.032, 0.30, "pulse25")
 	sfx.add_arpeggio("pk_fruit", [s5[0], s5[2], s5[4], s5[7]], 0.06, 0.28, "pulse25")
 	sfx.add_arpeggio("pk_clear", [s5[0], s5[2], s5[4], s5[5], s5[4], s5[7]], 0.075, 0.30, "pulse25")
 	sfx.add_arpeggio("pk_die", [s5[0], s4[6], s4[5], s4[4], s4[2], s4[1], s4[0]], 0.085, 0.30, "square")

@@ -163,7 +163,7 @@ func _on_ship_fired(pos: Vector2, direction: Vector2, ship_velocity: Vector2) ->
 	bullet.setup(pos, direction, ship_velocity)
 	bullets_layer.add_child(bullet)
 	if sfx:
-		sfx.play("ast_laser", 0.02, -2.0)
+		sfx.play("ast_laser", 0.0, -2.0)
 	_rumble(0.18, 0.0, 0.05)
 
 
@@ -171,7 +171,7 @@ func _on_ship_hyperspaced(old_pos: Vector2, new_pos: Vector2) -> void:
 	_spawn_burst(old_pos, [P8.WHITE, P8.BLUE, P8.DARK_BLUE], 10, 55.0, 0.30)
 	_spawn_burst(new_pos, [P8.WHITE, P8.PINK, P8.DARK_PURPLE], 12, 65.0, 0.35)
 	if sfx:
-		sfx.play("hyperspace", 0.05)
+		sfx.play("ast_hyperspace", 0.0)
 
 
 func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, _color: Color) -> void:
@@ -324,7 +324,7 @@ func _spawn_ufo() -> void:
 	asteroids_layer.add_child(ufo)
 	_active_ufo = ufo
 	if sfx:
-		sfx.play("hyperspace", 0.04, -5.0)
+		sfx.play("ast_hyperspace", 0.0, -5.0)
 
 
 func _on_ufo_fired(pos: Vector2, vel: Vector2) -> void:
@@ -332,7 +332,7 @@ func _on_ufo_fired(pos: Vector2, vel: Vector2) -> void:
 		return
 	_ufo_shots.append({"pos": pos, "vel": vel, "age": 0.0})
 	if sfx:
-		sfx.play("ast_ufo_laser", 0.04, -5.0)
+		sfx.play("ast_ufo_laser", 0.0, -5.0)
 
 
 func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:

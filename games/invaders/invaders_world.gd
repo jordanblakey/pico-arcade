@@ -167,7 +167,7 @@ func _init_audio() -> void:
 	sfx.add_arpeggio("inv_march_1", [s2[2]], 0.075, 0.40, "square")
 	sfx.add_arpeggio("inv_march_2", [s2[1]], 0.075, 0.40, "square")
 	sfx.add_arpeggio("inv_march_3", [s2[0]], 0.075, 0.40, "square")
-	sfx.add_sweep("inv_laser", 0.095, s5[4] * 2.0, s5[0], 0.28, "pulse25", 0.16)
+	sfx.add_arpeggio("inv_laser", [s5[4] * 2.0, s5[3] * 2.0, s5[1] * 2.0, s5[7], s5[4], s5[0]], 0.016, 0.28, "pulse25")
 	# Tiered alien hits in C Phrygian triad (bottom C3, mid Eb3, top G3)
 	sfx.add_noise("inv_hit_0", 0.16, 2600.0, 420.0, s3[0], 0.36)
 	sfx.add_noise("inv_hit_1", 0.16, 3000.0, 480.0, s3[2], 0.36)
