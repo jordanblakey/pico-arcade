@@ -4,7 +4,7 @@
 
 # Pico Arcade
 
-A PICO-8 palette retro fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` (4:3) resolution with 1-bit Silkscreen typography, procedural retro audio, and a curved CRT shader.
+A PICO-8 palette retro fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` (4:3) resolution with 1-bit Silkscreen typography, a curved CRT shader, and a custom **Pico-POKEY** procedural sound chip where every cartridge has its own dedicated musical scale.
 
 **Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
 
@@ -14,26 +14,28 @@ A PICO-8 palette retro fantasy console featuring a growing collection of 18 clas
 | :---: | :---: | :---: |
 | ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Astro Intruders](marketing/screenshots/12_invaders.png) | ![Pakku](marketing/screenshots/14_pakku.png) |
 
-## Playable Cartridges (6 / 18)
+## Playable Cartridges (7 / 18)
 
 - **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
-- **Space Rocks** (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, and Hyperspace.
-- **Brickout** (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, and power-ups (`W`, `3`, `+`).
-- **Slither** (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, and Turbo boost.
-- **Astro Intruders** (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note heartbeat, destructible bunkers, and Mystery UFO.
-- **Pakku** (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, and bonus fruits.
+- **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
+- **Brickout** *(C Major)* (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
+- **Slither** *(F Lydian)* (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.
+- **Astro Intruders** *(C Phrygian)* (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note Phrygian march, destructible bunkers, and Mystery UFO.
+- **Pakku** *(C Major)* (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, bonus fruits, and custom 2-voice chiptune jingle.
+- **Crawler** *(G Diminished)* (`games/crawler/crawler.tscn`) — Splitting crawler chain, 4-HP mushroom field, diving Spider, bassy Flea, poison Scorpion, and dual 1:1 Mouse + Gamepad controls.
 
 ## Universal Controls
 
-- **Move / Steer:** Arrow Keys, `WASD`, Gamepad D-Pad, or Left Stick
-- **Action A:** `Z`, `Space`, `Enter`, or Gamepad `A`
+- **Move / Steer:** Arrow Keys, `WASD`, Gamepad D-Pad, or Left Stick *(plus 1:1 Mouse for trackball games like Crawler)*
+- **Action A:** `Z`, `Space`, `Enter`, Left Click, or Gamepad `A`
 - **Action B:** `X`, `Shift`, or Gamepad `B`
-- **Pause / Menu:** `Esc` or Gamepad `Start`
+- **Pause / Audio / Hub:** `Esc` or Gamepad `Start`
 
 ## Development
 
 1. Open `project.godot` in **Godot 4.7+**.
 2. Press `F5` to launch the Arcade Hub (or `F6` to run the currently open scene).
+3. Run `.\marketing\capture.ps1` to regenerate fresh screenshots of all playable cartridges into `marketing/screenshots/`.
 
 ## Publishing to itch.io
 
