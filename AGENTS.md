@@ -43,4 +43,5 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
 - **Marketing Assets & Auto-Screenshots:**
   - Store cover art and screenshots in `marketing/` (which contains `.gdignore` so Godot never imports them into game builds).
   - Keep `README.md` (the `Playable Cartridges (N / 18)` count, titles, scales, and summaries) in sync whenever a new cartridge becomes playable or is rebranded.
+  - **itch.io Listing Sync:** Whenever `README.md` is updated with new/rebranded playable cartridges, remind/ask the user if they want to launch a browser session to update the live itch.io game listing (`https://jordanblakey.itch.io/pico-arcade` — tagline, playable game list, and fresh screenshots/cover).
   - To refresh screenshots of the Profile Menu, Hub, Info Modal, and every playable cartridge + Pause Menu, run `.\marketing\capture.ps1` (uses windowed Godot `--script marketing/capture_screenshots.gd`, NOT `--headless`, because `--headless` uses the dummy renderer and cannot capture GPU frames). It dynamically reads `hub/arcade_hub.gd`'s `CATALOG`, so new cartridges are captured automatically.
