@@ -151,9 +151,35 @@ var _banner_color: Color = P8.BLUE
 var _banner_timer := 0.0
 var _shake := 0.0
 var _clock := 0.0
+var _audio_ready := false
+
+
+func _init_audio() -> void:
+	if _audio_ready or sfx == null:
+		return
+	_audio_ready = true
+	# Self-contained C Phrygian (C, Db, Eb, F, G, Ab, Bb) Pico-POKEY bank
+	var s2 := RetroSFX.build_scale(65.41, RetroSFX.SCALE_PHRYGIAN)
+	var s3 := RetroSFX.build_scale(130.81, RetroSFX.SCALE_PHRYGIAN)
+	var s5 := RetroSFX.build_scale(523.25, RetroSFX.SCALE_PHRYGIAN)
+	# Menacing 4-note descending Phrygian bass march: F2 -> Eb2 -> Db2 -> C2
+	sfx.add_arpeggio("inv_march_0", [s2[3]], 0.075, 0.40, "square")
+	sfx.add_arpeggio("inv_march_1", [s2[2]], 0.075, 0.40, "square")
+	sfx.add_arpeggio("inv_march_2", [s2[1]], 0.075, 0.40, "square")
+	sfx.add_arpeggio("inv_march_3", [s2[0]], 0.075, 0.40, "square")
+	sfx.add_sweep("inv_laser", 0.095, s5[4] * 2.0, s5[0], 0.28, "pulse25", 0.16)
+	# Tiered alien hits in C Phrygian triad (bottom C3, mid Eb3, top G3)
+	sfx.add_noise("inv_hit_0", 0.16, 2600.0, 420.0, s3[0], 0.36)
+	sfx.add_noise("inv_hit_1", 0.16, 3000.0, 480.0, s3[2], 0.36)
+	sfx.add_noise("inv_hit_2", 0.16, 3400.0, 540.0, s3[4], 0.36)
+	sfx.add_arpeggio("inv_ufo", [s5[1], s5[0], s5[1], s5[0]], 0.055, 0.24, "pulse25")
+	sfx.add_arpeggio("inv_ufo_hit", [s5[0], s5[1], s5[3], s5[4], s5[7]], 0.06, 0.30, "pulse25")
+	sfx.add_arpeggio("inv_clear", [s5[0], s5[2], s5[4], s5[5], s5[4], s5[7]], 0.075, 0.32, "pulse25")
+	sfx.add_noise("inv_die", 0.72, 1800.0, 110.0, s2[0], 0.56)
 
 
 func start_new_game() -> void:
+	_init_audio()
 	for c in get_children():
 		c.queue_free()
 
@@ -270,7 +296,7 @@ func _process(delta: float) -> void:
 
 	if _aliens.is_empty():
 		if sfx:
-			sfx.play("wave_clear", 0.02)
+			sfx.play("inv_clear", 0.0)
 		_start_next_wave()
 
 	queue_redraw()
@@ -292,7 +318,7 @@ func _update_player(delta: float) -> void:
 		_fire_cd = 0.22
 		_player_shots.append(Vector2(_player_x, PLAYER_Y - 5.0))
 		if sfx:
-			sfx.play("laser", 0.06, -3.0)
+			sfx.play("inv_laser", 0.0, -3.0)
 		_rumble(0.14, 0.0, 0.04)
 		_mark_acted()
 
@@ -323,7 +349,7 @@ func _update_player_shots(delta: float) -> void:
 			_ufo_timer = randf_range(14.0, 22.0)
 			_shake = maxf(_shake, 0.45)
 			if sfx:
-				sfx.play("extra_life", 0.04, 0.0)
+				sfx.play("inv_ufo_hit", 0.0, 0.0)
 			_rumble(0.35, 0.40, 0.15)
 			_player_shots.remove_at(i)
 			continue
@@ -349,8 +375,9 @@ func _update_player_shots(delta: float) -> void:
 			if absf(p.x - ap.x) <= 6.5 and absf(p.y - ap.y) <= 5.0:
 				_add_score(int(a["pts"]))
 				_spawn_burst(ap, [P8.WHITE, a["color"], P8.DARK_BLUE], 10, 58.0, 0.28)
+				var tier := 2 if int(a["pts"]) >= 30 else (1 if int(a["pts"]) >= 20 else 0)
 				if sfx:
-					sfx.play("explosion_small", 0.10, -2.0)
+					sfx.play("inv_hit_%d" % tier, 0.0, -2.0)
 				_rumble(0.20, 0.12, 0.06)
 				_aliens.remove_at(a_idx)
 				_player_shots.remove_at(i)
@@ -386,7 +413,7 @@ func _update_aliens(delta: float) -> void:
 func _step_aliens() -> void:
 	_alien_frame = 1 - _alien_frame
 	if sfx:
-		sfx.play("march_%d" % _march_step_note, 0.0, -2.0)
+		sfx.play("inv_march_%d" % _march_step_note, 0.0, -2.0)
 	_march_step_note = (_march_step_note + 1) % 4
 
 	var step_x := 4.0 * float(_alien_dir)
@@ -467,7 +494,7 @@ func _update_ufo(delta: float) -> void:
 			_ufo_dir = 1 if randi() % 2 == 0 else -1
 			_ufo_pos = Vector2(-12.0 if _ufo_dir == 1 else 332.0, 29.0)
 			if sfx:
-				sfx.play("hyperspace", 0.04, -5.0)
+				sfx.play("inv_ufo", 0.0, -4.0)
 
 
 func _kill_player() -> void:
@@ -476,7 +503,7 @@ func _kill_player() -> void:
 	_shake = 0.85
 	_spawn_burst(Vector2(_player_x, PLAYER_Y), [P8.WHITE, P8.YELLOW, P8.ORANGE, P8.RED], 18, 75.0, 0.50)
 	if sfx:
-		sfx.play("ship_explode", 0.04, 1.0)
+		sfx.play("inv_die", 0.0, 1.0)
 	_rumble(0.60, 0.80, 0.38)
 	if _lives <= 0:
 		_trigger_game_over()

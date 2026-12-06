@@ -7,6 +7,17 @@ extends Node
 const SAMPLE_RATE := 22050
 const TICK_HZ := 60.0
 
+# Semitone intervals for Pico Arcade's per-cartridge musical modes/scales
+const SCALE_MAJOR: Array[int] = [0, 2, 4, 5, 7, 9, 11, 12]
+const SCALE_MINOR: Array[int] = [0, 2, 3, 5, 7, 8, 10, 12]
+const SCALE_PHRYGIAN: Array[int] = [0, 1, 3, 5, 7, 8, 10, 12]
+const SCALE_LYDIAN: Array[int] = [0, 2, 4, 6, 7, 9, 11, 12]
+const SCALE_DORIAN: Array[int] = [0, 2, 3, 5, 7, 9, 10, 12]
+const SCALE_HARMONIC_MINOR: Array[int] = [0, 2, 3, 5, 7, 8, 11, 12]
+const SCALE_WHOLE_TONE: Array[int] = [0, 2, 4, 6, 8, 10, 12]
+const SCALE_DIMINISHED: Array[int] = [0, 2, 3, 5, 6, 8, 9, 11, 12]
+const SCALE_HIRAJOSHI: Array[int] = [0, 2, 3, 7, 8, 12]
+
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _next_player := 0
@@ -101,6 +112,35 @@ func play(sfx_name: String, pitch_jitter: float = 0.06, volume_offset_db: float 
 	player.play()
 
 
+# --- Public Per-Cartridge Sound Bank API ---
+
+static func note_hz(root_hz: float, semitones: int) -> float:
+	return root_hz * pow(2.0, float(semitones) / 12.0)
+
+
+static func build_scale(root_hz: float, intervals: Array[int]) -> Array[float]:
+	var out: Array[float] = []
+	for st in intervals:
+		out.append(note_hz(root_hz, st))
+	return out
+
+
+func add_sweep(sfx_name: String, duration: float, start_freq: float, end_freq: float, amp: float = 0.30, wave: String = "square", poly_mix: float = 0.0) -> void:
+	_streams[sfx_name] = _pokey_sweep(duration, start_freq, end_freq, amp, wave, poly_mix)
+
+
+func add_noise(sfx_name: String, duration: float, start_clk: float, end_clk: float, sub_freq: float, amp: float = 0.42) -> void:
+	_streams[sfx_name] = _pokey_noise(duration, start_clk, end_clk, sub_freq, amp)
+
+
+func add_arpeggio(sfx_name: String, notes: Array, note_len: float = 0.08, amp: float = 0.28, wave: String = "pulse25") -> void:
+	_streams[sfx_name] = _pokey_arpeggio(notes, note_len, amp, wave)
+
+
+func add_jingle(sfx_name: String, lead: Array, bass: Array, step_len: float = 0.095, amp: float = 0.28) -> void:
+	_streams[sfx_name] = _pokey_jingle(lead, bass, step_len, amp)
+
+
 # --- Pico-POKEY Hardware Synthesis Primitives ---
 
 func _q4(v: float) -> float:
@@ -183,7 +223,7 @@ func _pokey_noise(duration: float, start_clk: float, end_clk: float, sub_freq: f
 	return _pack_wav(samples)
 
 
-func _pokey_arpeggio(notes: Array[float], note_len: float, amp: float, wave: String) -> AudioStreamWAV:
+func _pokey_arpeggio(notes: Array, note_len: float, amp: float, wave: String) -> AudioStreamWAV:
 	var per_note := int(SAMPLE_RATE * note_len)
 	var count := per_note * notes.size()
 	var samples := PackedFloat32Array()
@@ -191,7 +231,7 @@ func _pokey_arpeggio(notes: Array[float], note_len: float, amp: float, wave: Str
 	var ticks_per_note := maxf(2.0, roundf(note_len * TICK_HZ))
 	var phase := 0.0
 	for n_idx in notes.size():
-		var freq := notes[n_idx]
+		var freq := float(notes[n_idx])
 		for i in per_note:
 			var t := float(i) / float(per_note)
 			var step_t := floorf(t * ticks_per_note) / ticks_per_note

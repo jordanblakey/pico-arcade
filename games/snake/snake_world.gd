@@ -47,9 +47,33 @@ var _alive := true
 var _acted := false
 var _stick_dir := Vector2i.ZERO
 var _sparks: Array[Dictionary] = []  # Zero-alpha palette-stepped pixel sparks
+var _audio_ready := false
+var _eat_note_idx := 0
+
+
+func _init_audio() -> void:
+	if _audio_ready or sfx == null:
+		return
+	_audio_ready = true
+	# Self-contained F Lydian (F, G, A, B, C, D, E, F) Pico-POKEY bank
+	var s4 := RetroSFX.build_scale(349.23, RetroSFX.SCALE_LYDIAN)
+	var s5 := RetroSFX.build_scale(698.46, RetroSFX.SCALE_LYDIAN)
+	# Subtle directional turn plucks (F4, A4, B4 #4, C5)
+	sfx.add_arpeggio("sl_turn_down", [s4[0]], 0.032, 0.16, "pulse25")
+	sfx.add_arpeggio("sl_turn_left", [s4[2]], 0.032, 0.16, "pulse25")
+	sfx.add_arpeggio("sl_turn_right", [s4[3]], 0.032, 0.16, "pulse25")
+	sfx.add_arpeggio("sl_turn_up", [s4[4]], 0.032, 0.16, "pulse25")
+	# Ascending F Lydian apple chimes
+	for i in s5.size():
+		sfx.add_arpeggio("sl_eat_%d" % i, [s5[i]], 0.075, 0.30, "pulse25")
+	# Sparkling F Lydian Golden Apple fanfare & descending death sigh
+	sfx.add_arpeggio("sl_gold", [s5[0], s5[2], s5[3], s5[4], s5[6], s5[7]], 0.055, 0.30, "pulse25")
+	sfx.add_arpeggio("sl_die", [s4[4], s4[3], s4[2], s4[1], s4[0], 174.61], 0.075, 0.30, "square")
 
 
 func start_new_game() -> void:
+	_init_audio()
+	_eat_note_idx = 0
 	_sparks.clear()
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	_score = 0
@@ -132,7 +156,12 @@ func _process(delta: float) -> void:
 
 func _step_snake(boosting: bool) -> void:
 	if _input_queue.size() > 0:
-		_dir = _input_queue.pop_front()
+		var next_d: Vector2i = _input_queue.pop_front()
+		if next_d != _dir:
+			_dir = next_d
+			if sfx:
+				var tn := "sl_turn_up" if _dir == Vector2i.UP else ("sl_turn_down" if _dir == Vector2i.DOWN else ("sl_turn_left" if _dir == Vector2i.LEFT else "sl_turn_right"))
+				sfx.play(tn, 0.0, -7.0)
 
 	var next_head := _snake[0] + _dir
 
@@ -162,7 +191,8 @@ func _step_snake(boosting: bool) -> void:
 		_best = maxi(_best, _score)
 		_spawn_pixel_burst(_cell_center(_apple), [P8_WHITE, P8_YELLOW, P8_ORANGE, P8_RED], 8, 52.0, 0.28)
 		if sfx:
-			sfx.play("laser", 0.08, -3.0)
+			sfx.play("sl_eat_%d" % _eat_note_idx, 0.0, -1.0)
+			_eat_note_idx = (_eat_note_idx + 1) % 8
 		_rumble(0.18, 0.0, 0.05)
 		_spawn_apple()
 		if _gold_apple.x < 0 and randf() < 0.22:
@@ -175,7 +205,7 @@ func _step_snake(boosting: bool) -> void:
 		_spawn_pixel_burst(_cell_center(_gold_apple), [P8_WHITE, P8_YELLOW, P8_ORANGE, P8_DARK_PURPLE], 14, 72.0, 0.36)
 		_gold_apple = Vector2i(-1, -1)
 		if sfx:
-			sfx.play("extra_life", 0.04, -1.0)
+			sfx.play("sl_gold", 0.0, -1.0)
 		_rumble(0.30, 0.25, 0.10)
 
 	hud_changed.emit(_score, _best, _snake.size(), boosting)
@@ -185,7 +215,7 @@ func _die() -> void:
 	_alive = false
 	_spawn_pixel_burst(_cell_center(_snake[0]), [P8_WHITE, P8_GREEN, P8_DARK_GREEN, P8_DARK_BLUE], 18, 78.0, 0.48)
 	if sfx:
-		sfx.play("ship_explode", 0.05)
+		sfx.play("sl_die", 0.0, 0.0)
 	_rumble(0.60, 0.75, 0.35)
 	var rank := ArcadeManager.record_score(GAME_ID, _score)
 	_best = ArcadeManager.get_best_score(GAME_ID)

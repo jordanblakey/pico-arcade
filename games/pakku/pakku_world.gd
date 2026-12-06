@@ -116,9 +116,29 @@ var _fruit_timer := 0.0
 var _fruit_spawns_done := 0
 var _popups: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
+var _audio_ready := false
+
+
+func _init_audio() -> void:
+	if _audio_ready or sfx == null:
+		return
+	_audio_ready = true
+	# Self-contained C Major (C, D, E, F, G, A, B, C) Pico-POKEY bank matching pakku_jingle
+	var s4 := RetroSFX.build_scale(261.63, RetroSFX.SCALE_MAJOR)
+	var s5 := RetroSFX.build_scale(523.25, RetroSFX.SCALE_MAJOR)
+	# Throaty square + poly5 waka-waka locked to C4 <-> E5
+	sfx.add_sweep("pk_chomp_a", 0.065, s4[0], s5[2], 0.24, "square", 0.14)
+	sfx.add_sweep("pk_chomp_b", 0.065, s5[2], s4[0], 0.24, "square", 0.14)
+	sfx.add_arpeggio("pk_power", [s4[0], s4[2], s4[4], s5[0]], 0.055, 0.26, "pulse25")
+	sfx.add_sweep("pk_eat_ghost", 0.22, s4[2], s5[7], 0.30, "pulse25", 0.20)
+	sfx.add_arpeggio("pk_fruit", [s5[0], s5[2], s5[4], s5[7]], 0.06, 0.28, "pulse25")
+	sfx.add_arpeggio("pk_clear", [s5[0], s5[2], s5[4], s5[5], s5[4], s5[7]], 0.075, 0.30, "pulse25")
+	sfx.add_arpeggio("pk_die", [s5[0], s4[6], s4[5], s4[4], s4[2], s4[1], s4[0]], 0.085, 0.30, "square")
+	sfx.add_arpeggio("pk_extra_life", [s5[0], s5[2], s5[4], s5[6], s5[7]], 0.08, 0.32, "pulse25")
 
 
 func start_new_game() -> void:
+	_init_audio()
 	_score = 0
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	_lives = 3
@@ -368,13 +388,13 @@ func _update_pakku(delta: float) -> void:
 			if cell == ".":
 				_add_score(10)
 				if sfx:
-					sfx.play("chomp_a" if _chomp_toggle else "chomp_b", 0.03, -4.0)
+					sfx.play("pk_chomp_a" if _chomp_toggle else "pk_chomp_b", 0.0, -4.0)
 					_chomp_toggle = not _chomp_toggle
 			else:
 				_add_score(50)
 				_start_frightened()
 				if sfx:
-					sfx.play("power_pellet", 0.02, -1.0)
+					sfx.play("pk_power", 0.0, -1.0)
 
 			# Spawn bonus fruit at 70 and 150 pellets eaten
 			if (_pellets_eaten == 70 and _fruit_spawns_done == 0) or (_pellets_eaten == 150 and _fruit_spawns_done == 1):
@@ -386,7 +406,7 @@ func _update_pakku(delta: float) -> void:
 				_clear_timer = 1.6
 				_fruit_active = false
 				if sfx:
-					sfx.play("wave_clear", 0.02, 0.0)
+					sfx.play("pk_clear", 0.0, 0.0)
 
 
 func _start_frightened() -> void:
@@ -419,7 +439,7 @@ func _update_fruit(delta: float) -> void:
 		_popups.append({"pos": fpos, "text": "%d" % pts, "col": P8.PINK, "age": 0.0})
 		_spawn_sparks(fpos, P8.YELLOW, 10)
 		if sfx:
-			sfx.play("fruit", 0.02, 0.0)
+			sfx.play("pk_fruit", 0.0, 0.0)
 
 
 func _update_ghosts(delta: float) -> void:
@@ -581,7 +601,7 @@ func _check_ghost_collisions() -> void:
 				_spawn_sparks(g["pos"], P8.WHITE, 12)
 				_rumble(0.30, 0.40, 0.12)
 				if sfx:
-					sfx.play("eat_ghost", 0.03, 0.0)
+					sfx.play("pk_eat_ghost", 0.0, 0.0)
 				return
 			else:
 				_dying_timer = 1.15
@@ -589,7 +609,7 @@ func _check_ghost_collisions() -> void:
 				_spawn_sparks(_pakku_pos, P8.YELLOW, 16)
 				_rumble(0.60, 0.80, 0.35)
 				if sfx:
-					sfx.play("pakku_die", 0.01, 0.0)
+					sfx.play("pk_die", 0.0, 0.0)
 				return
 
 
@@ -601,7 +621,7 @@ func _add_score(pts: int) -> void:
 		_lives += 1
 		_popups.append({"pos": _pakku_pos, "text": "1UP!", "col": P8.GREEN, "age": 0.0})
 		if sfx:
-			sfx.play("extra_life", 0.02, 0.0)
+			sfx.play("pk_extra_life", 0.0, 0.0)
 
 
 func _trigger_game_over() -> void:

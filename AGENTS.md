@@ -15,7 +15,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - **4 waveforms only (zero smooth sine waves):** `square`, `pulse25`, 5-bit LFSR metallic `poly5`, and 17-bit LFSR `noise17`.
   - **60Hz register stepping** (`TICK_HZ = 60.0`) on sweeps and envelopes.
   - **4-bit volume quantization** (`_q4()`, 16 discrete levels).
-- **Harmonic Cohesion Rule:** Every cartridge has a **dedicated musical key/mode**. **Every sound inside that cartridge** — including gameplay SFX, bounces, enemy cues, **Extra Life**, **Wave/Stage Clear**, and death jingles — **must be tuned to that cartridge's key/scale** and played with **`0.0` pitch jitter** so pitched notes stay dead-on in 12-TET.
+- **Harmonic Cohesion Rule:** Every cartridge has a **dedicated musical key/mode**. **Every sound inside that cartridge** — including gameplay SFX, bounces, enemy cues, **Extra Life**, **Wave/Stage Clear**, and death jingles — **must be tuned to that cartridge's key/scale** and played with **`0.0` pitch jitter** so pitched notes stay dead-on in 12-TET. Prefer **fast scale-locked micro-arpeggios** (15–60ms per step via `RetroSFX.build_scale()`) over unquantized pitch sweeps so even zaps and thumps stay harmonically pure.
 - **Current Scale Map:**
   - `Brickout` — C Major (`C4` paddle, `G4` side walls, `C5–C6` brick rows, `C6` top wall)
   - `Space Rocks` — A Minor (`A2↔C3` minor-3rd heartbeat, `A2/C3/E3` triad rocks, `A6→E5` laser, `A1` thrust, `A4-C5-E5-A5` extra life)

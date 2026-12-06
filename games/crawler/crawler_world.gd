@@ -43,6 +43,35 @@ var _spider_timer := 6.0
 var _flea_timer := 4.0
 var _scorpion_timer := 12.0
 var _crawler_sfx_timer := 0.0
+var _audio_ready := false
+
+
+func _init_audio() -> void:
+	if _audio_ready or sfx == null:
+		return
+	_audio_ready = true
+	# Self-contained G Diminished (G, A, Bb, C, Db, Eb, E, F#, G) Pico-POKEY bank
+	var s2 := RetroSFX.build_scale(98.00, RetroSFX.SCALE_DIMINISHED)
+	var s4 := RetroSFX.build_scale(392.00, RetroSFX.SCALE_DIMINISHED)
+	var s5 := RetroSFX.build_scale(783.99, RetroSFX.SCALE_DIMINISHED)
+	# Fast downward G-Diminished arpeggio zap (every micro-step locked in-scale!)
+	sfx.add_arpeggio("cr_shot", [s5[8], s5[6], s5[4], s5[2], s5[0], s4[4], s4[0]], 0.015, 0.30, "pulse25")
+	# Ultra-fast scale-locked arpeggio thump (starts low on G2, whips up Gdim at the end)
+	sfx.add_arpeggio("cr_step", [s2[0], s2[0], s2[2] * 2.0, s4[4]], 0.015, 0.28, "square")
+	# Fast descending G-Diminished scale cascade for the Flea drop
+	sfx.add_arpeggio("cr_flea", [s4[5], s4[4], s4[2], s4[0], s2[5] * 2.0, s2[4] * 2.0, s2[2] * 2.0, s2[0] * 2.0, s2[0], s2[0]], 0.058, 0.38, "square")
+	sfx.add_arpeggio("cr_mush", [s4[0]], 0.032, 0.22, "square")
+	sfx.add_noise("cr_seg_body", 0.15, 2800.0, 420.0, s2[2] * 2.0, 0.36)
+	sfx.add_noise("cr_seg_head", 0.18, 3400.0, 480.0, s2[4] * 2.0, 0.40)
+	sfx.add_arpeggio("cr_spider", [s4[2], s4[4], s4[0], s4[5]], 0.055, 0.22, "pulse25")
+	sfx.add_arpeggio("cr_spider_kill", [s4[0], s4[2], s4[4], s4[6]], 0.055, 0.30, "pulse25")
+	sfx.add_arpeggio("cr_flea_hit", [s4[4]], 0.045, 0.24, "square")
+	sfx.add_noise("cr_flea_kill", 0.20, 3000.0, 380.0, s2[2] * 2.0, 0.38)
+	sfx.add_arpeggio("cr_scorpion", [s2[0] * 2.0, s2[4] * 2.0], 0.06, 0.22, "square")
+	sfx.add_arpeggio("cr_scorpion_kill", [s4[0], s4[4], s4[6], s5[0], s5[4]], 0.055, 0.30, "pulse25")
+	sfx.add_arpeggio("cr_wave_clear", [s4[0], s4[2], s4[4], s4[6], s5[0]], 0.075, 0.30, "pulse25")
+	sfx.add_arpeggio("cr_extra_life", [s4[0], s4[2], s4[4], s4[7], s5[0]], 0.08, 0.32, "pulse25")
+	sfx.add_noise("cr_die", 0.70, 1800.0, 110.0, s2[0], 0.56)
 
 var _score := 0
 var _best := 0
@@ -70,6 +99,7 @@ var _mouse_firing := false
 
 
 func start_new_game() -> void:
+	_init_audio()
 	_score = 0
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	_lives = 3
@@ -210,7 +240,7 @@ func _process(delta: float) -> void:
 	if _segments.is_empty():
 		_wave += 1
 		if sfx:
-			sfx.play("wave_clear", 0.02, 0.0)
+			sfx.play("cr_wave_clear", 0.0, 0.0)
 		_spawn_wave()
 
 	queue_redraw()
@@ -243,7 +273,7 @@ func _update_player(delta: float) -> void:
 		_shots.append(_player_pos + Vector2(0.0, -5.0))
 		_mark_acted()
 		if sfx:
-			sfx.play("crawler_shot", 0.06, -1.0)
+			sfx.play("cr_shot", 0.0, -1.0)
 
 
 func _update_shots(delta: float) -> void:
@@ -277,7 +307,7 @@ func _update_shots(delta: float) -> void:
 			_spider_timer = randf_range(6.0, 10.0)
 			_shots.remove_at(i)
 			if sfx:
-				sfx.play("explosion_medium", 0.06, -1.0)
+				sfx.play("cr_spider_kill", 0.0, -1.0)
 			continue
 
 		# Check Flea (2 HP)
@@ -291,12 +321,12 @@ func _update_shots(delta: float) -> void:
 				_flea.clear()
 				_flea_timer = randf_range(5.0, 8.0)
 				if sfx:
-					sfx.play("explosion_small", 0.08, -2.0)
+					sfx.play("cr_flea_kill", 0.0, -2.0)
 			else:
 				_flea["spd"] = 148.0
 				_spawn_sparks(_flea["pos"], P8.WHITE, 5)
 				if sfx:
-					sfx.play("chomp_a", 0.05, -2.0)
+					sfx.play("cr_flea_hit", 0.0, -2.0)
 			continue
 
 		# Check Scorpion
@@ -308,7 +338,7 @@ func _update_shots(delta: float) -> void:
 			_scorpion_timer = randf_range(12.0, 18.0)
 			_shots.remove_at(i)
 			if sfx:
-				sfx.play("eat_ghost", 0.04, -1.0)
+				sfx.play("cr_scorpion_kill", 0.0, -1.0)
 			continue
 
 		# Check Mushroom
@@ -322,7 +352,7 @@ func _update_shots(delta: float) -> void:
 				_add_score(1)
 			_shots.remove_at(i)
 			if sfx:
-				sfx.play("chomp_b", 0.10, -6.0)
+				sfx.play("cr_mush", 0.0, -6.0)
 
 
 func _destroy_segment(idx: int) -> void:
@@ -335,7 +365,7 @@ func _destroy_segment(idx: int) -> void:
 	_spawn_sparks(sp, P8.YELLOW if bool(seg["is_head"]) else P8.GREEN, 10)
 	_rumble(0.18, 0.12, 0.05)
 	if sfx:
-		sfx.play("explosion_small", 0.10, -2.0)
+		sfx.play("cr_seg_head" if bool(seg["is_head"]) else "cr_seg_body", 0.0, -2.0)
 
 	# Leave a fresh mushroom behind on that tile
 	var cell := _world_to_tile(sp)
@@ -360,7 +390,7 @@ func _update_segments(delta: float) -> void:
 		if _crawler_sfx_timer <= 0.0:
 			_crawler_sfx_timer = maxf(0.13, 0.22 - float(_wave - 1) * 0.015)
 			if sfx:
-				sfx.play("crawler_step", 0.03, -6.0)
+				sfx.play("cr_step", 0.0, -6.0)
 
 	for seg in _segments:
 		var pos: Vector2 = seg["pos"]
@@ -443,7 +473,7 @@ func _update_special_enemies(delta: float) -> void:
 		if float(_spider["sfx_t"]) <= 0.0:
 			_spider["sfx_t"] = 0.36
 			if sfx:
-				sfx.play("spider_step", 0.04, -5.0)
+				sfx.play("cr_spider", 0.0, -5.0)
 		_spider["turn_t"] = float(_spider["turn_t"]) - delta
 		if float(_spider["turn_t"]) <= 0.0:
 			_spider["turn_t"] = randf_range(0.30, 0.65)
@@ -482,7 +512,7 @@ func _update_special_enemies(delta: float) -> void:
 				"last_row": -1,
 			}
 			if sfx:
-				sfx.play("flea_drop", 0.02, 1.0)
+				sfx.play("cr_flea", 0.0, 1.0)
 			_flea_timer = randf_range(5.0, 8.0)
 	else:
 		var fp: Vector2 = _flea["pos"] + Vector2(0.0, float(_flea["spd"]) * delta)
@@ -512,7 +542,7 @@ func _update_special_enemies(delta: float) -> void:
 			if float(_scorpion["sfx_t"]) <= 0.0:
 				_scorpion["sfx_t"] = 0.30
 				if sfx:
-					sfx.play("scorpion_step", 0.04, -5.0)
+					sfx.play("cr_scorpion", 0.0, -5.0)
 			var scp: Vector2 = _scorpion["pos"] + Vector2(float(_scorpion["vx"]) * delta, 0.0)
 			_scorpion["pos"] = scp
 			var sct := _world_to_tile(scp)
@@ -546,7 +576,7 @@ func _kill_player() -> void:
 	_spawn_sparks(_player_pos, P8.RED, 12)
 	_rumble(0.65, 0.85, 0.35)
 	if sfx:
-		sfx.play("ship_explode", 0.04, 0.0)
+		sfx.play("cr_die", 0.0, 0.0)
 	if _lives <= 0:
 		_game_over = true
 		var rank := ArcadeManager.record_score(GAME_ID, _score)
@@ -584,7 +614,7 @@ func _add_score(pts: int) -> void:
 		_lives += 1
 		_popups.append({"pos": _player_pos, "text": "1UP!", "col": P8.GREEN, "age": 0.0})
 		if sfx:
-			sfx.play("extra_life", 0.02, 0.0)
+			sfx.play("cr_extra_life", 0.0, 0.0)
 
 
 func _spawn_sparks(pos: Vector2, col: Color, count: int) -> void:
