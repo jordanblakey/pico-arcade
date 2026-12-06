@@ -56,8 +56,9 @@ static func make_key(label: String) -> InputIcon:
 
 
 static func populate_control_row(container: HBoxContainer, key_text: String) -> void:
-	# Protect compound direction phrases like "LEFT/RIGHT" before splitting on "/"
+	# Protect compound direction phrases like "LEFT/RIGHT" and normalize "OR" separators before splitting
 	var safe := key_text.to_upper().replace("LEFT/RIGHT", "LEFT_RIGHT").replace("UP/DOWN", "UP_DOWN")
+	safe = safe.replace("  OR  ", " / ").replace(" OR ", " / ")
 	var raw_parts := safe.split("/", false)
 	var parts: Array[String] = []
 	for p in raw_parts:
@@ -139,6 +140,7 @@ static func populate_bezel_bar(container: HBoxContainer, hint_text: String) -> v
 
 static func _populate_bezel_keys(container: HBoxContainer, key_text: String) -> void:
 	var safe := key_text.to_upper().replace("LEFT/RIGHT", "LEFT_RIGHT").replace("UP/DOWN", "UP_DOWN")
+	safe = safe.replace("  OR  ", " / ").replace(" OR ", " / ")
 	var raw_parts := safe.split("/", false)
 	var parts: Array[String] = []
 	for p in raw_parts:

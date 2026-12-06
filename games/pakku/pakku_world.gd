@@ -92,6 +92,7 @@ var _dying_timer := 0.0
 var _clear_timer := 0.0
 var _freeze_timer := 0.0
 var _fright_timer := 0.0
+var _fright_sfx_timer := 0.0
 var _fright_combo := 0
 var _mode_idx := 0
 var _mode_timer := 0.0
@@ -130,6 +131,8 @@ func _init_audio() -> void:
 	sfx.add_arpeggio("pk_chomp_a", [s4[0], s4[4], s5[2]], 0.020, 0.24, "square")
 	sfx.add_arpeggio("pk_chomp_b", [s5[2], s4[4], s4[0]], 0.020, 0.24, "square")
 	sfx.add_arpeggio("pk_power", [s4[0], s4[2], s4[4], s5[0]], 0.055, 0.26, "pulse25")
+	sfx.add_arpeggio("pk_fright_pulse", [s4[0], s4[4], s5[0], s4[4]], 0.036, 0.22, "square")
+	sfx.add_arpeggio("pk_fright_warn", [s4[4], s5[0], s5[2], s5[4]], 0.026, 0.24, "pulse25")
 	sfx.add_arpeggio("pk_eat_ghost", [s4[2], s4[4], s5[0], s5[2], s5[4], s5[7]], 0.032, 0.30, "pulse25")
 	sfx.add_arpeggio("pk_fruit", [s5[0], s5[2], s5[4], s5[7]], 0.06, 0.28, "pulse25")
 	sfx.add_arpeggio("pk_clear", [s5[0], s5[2], s5[4], s5[5], s5[4], s5[7]], 0.075, 0.30, "pulse25")
@@ -314,6 +317,13 @@ func _read_player_input() -> void:
 func _update_mode_timers(delta: float) -> void:
 	if _fright_timer > 0.0:
 		_fright_timer -= delta
+		if _fright_timer > 0.0:
+			_fright_sfx_timer -= delta
+			if _fright_sfx_timer <= 0.0:
+				var warn := _fright_timer < 2.0
+				_fright_sfx_timer = 0.16 if warn else 0.24
+				if sfx:
+					sfx.play("pk_fright_warn" if warn else "pk_fright_pulse", 0.0, -5.0 if warn else -6.0)
 		if _fright_timer <= 0.0:
 			_fright_timer = 0.0
 			_fright_combo = 0
@@ -419,6 +429,7 @@ func _update_pakku(delta: float) -> void:
 func _start_frightened() -> void:
 	var dur := maxf(2.2, 7.0 - float(_stage - 1) * 0.75)
 	_fright_timer = dur
+	_fright_sfx_timer = 0.26
 	_fright_combo = 0
 	for g in _ghosts:
 		if g["state"] == "active":

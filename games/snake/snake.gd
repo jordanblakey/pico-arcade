@@ -56,6 +56,4 @@ func _on_player_acted() -> void:
 	if _controls_faded:
 		return
 	_controls_faded = true
-	var t := create_tween()
-	t.tween_interval(3.0)
-	t.tween_property(controls_label, "modulate:a", 0.22, 1.5)
+	controls_label.visible = false

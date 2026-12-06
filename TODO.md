@@ -3,9 +3,7 @@
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
 ## Up Next
-- [ ] **Gamepad compatibility pass** (PS5 DualSense + generic USB/DirectInput controllers): Switch & Xbox Series X work, but PS5 DualSense had no inputs and a generic gamepad had working sticks/D-Pad with non-working face buttons — investigate SDL2 controller GUID mappings, `Input.add_joy_mapping()`, device-index handling (`device = -1`), and Web Gamepad API button mapping
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for the remaining cartridges once built (plus `PING` once retrofitted)
-- [ ] SVG icon for builds.
 - [ ] Rename project folder and remove wrapping directory.
 ---
 
