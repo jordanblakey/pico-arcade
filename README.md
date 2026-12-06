@@ -10,11 +10,13 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 
 ## Screenshots
 
-| Arcade Hub | Astro Intruders | Pakku |
-| :---: | :---: | :---: |
-| ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Astro Intruders](marketing/screenshots/12_invaders.png) | ![Pakku](marketing/screenshots/14_pakku.png) |
+| Arcade Hub | Astro Intruders |
+| :---: | :---: |
+| ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Astro Intruders](marketing/screenshots/12_invaders.png) |
+| **Pakku** | **Toady** |
+| ![Pakku](marketing/screenshots/14_pakku.png) | ![Toady](marketing/screenshots/18_toady.png) |
 
-## Playable Cartridges (7 / 18)
+## Playable Cartridges (8 / 18)
 
 - **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
@@ -23,6 +25,7 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 - **Astro Intruders** *(C Phrygian)* (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note Phrygian march, destructible bunkers, and Mystery UFO.
 - **Pakku** *(C Major)* (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, bonus fruits, and custom 2-voice chiptune jingle.
 - **Crawler** *(G Diminished)* (`games/crawler/crawler.tscn`) — Splitting crawler chain, 4-HP mushroom field, diving Spider, bassy Flea, poison Scorpion, and dual 1:1 Mouse + Gamepad controls.
+- **Toady** *(D Major Pentatonic)* (`games/toady/toady.tscn`) — 5-lane highway, 5-lane river with drifting logs & 4-stage diving turtles, 5 home bays, bonus fireflies, and Stage 2+ median snake & snapping alligators.
 
 ## Universal Controls
 

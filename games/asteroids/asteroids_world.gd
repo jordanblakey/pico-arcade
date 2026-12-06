@@ -121,6 +121,14 @@ func _process(delta: float) -> void:
 			_thrust_sfx_timer = 0.0
 
 
+func debug_jump_stage(delta: int) -> void:
+	for a in asteroids_layer.get_children():
+		a.queue_free()
+	_asteroids_remaining = 0
+	wave = maxi(0, wave + delta - 1)
+	_start_next_wave()
+
+
 func _start_next_wave() -> void:
 	wave += 1
 	_wave_elapsed = 0.0

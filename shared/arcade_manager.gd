@@ -48,6 +48,7 @@ var _title_label: Label
 var _controls_box: VBoxContainer
 var _resume_btn: Button
 var _audio_btn: Button
+var _debug_stage_btn: Button
 var _hub_btn: Button
 var _stick_dir := 0
 
@@ -330,6 +331,9 @@ func _input(event: InputEvent) -> void:
 	elif (event.is_action_pressed("arcade_left") or event.is_action_pressed("arcade_right")) and _pause_vp.gui_get_focus_owner() == _audio_btn:
 		get_viewport().set_input_as_handled()
 		_cycle_sfx_volume(-1 if event.is_action_pressed("arcade_left") else 1)
+	elif (event.is_action_pressed("arcade_left") or event.is_action_pressed("arcade_right")) and _debug_stage_btn != null and _pause_vp.gui_get_focus_owner() == _debug_stage_btn:
+		get_viewport().set_input_as_handled()
+		_trigger_debug_stage(-1 if event.is_action_pressed("arcade_left") else 1)
 
 
 func _open_pause_menu(current_scene: Node) -> void:
@@ -363,6 +367,10 @@ func _open_pause_menu(current_scene: Node) -> void:
 		hbox.add_child(key_lbl)
 		hbox.add_child(desc_lbl)
 		_controls_box.add_child(hbox)
+
+	if _debug_stage_btn != null:
+		var w := _find_active_world(current_scene)
+		_debug_stage_btn.visible = OS.is_debug_build() and w != null and w.has_method("debug_jump_stage")
 
 	get_tree().paused = true
 	_gameover_panel.visible = false
@@ -403,13 +411,31 @@ func _move_gameover_focus(dir: int) -> void:
 
 
 func _move_pause_focus(dir: int) -> void:
-	var buttons: Array[Button] = [_resume_btn, _audio_btn, _hub_btn]
+	var buttons: Array[Button] = [_resume_btn, _audio_btn]
+	if _debug_stage_btn != null and _debug_stage_btn.visible:
+		buttons.append(_debug_stage_btn)
+	buttons.append(_hub_btn)
 	var focused := _pause_vp.gui_get_focus_owner()
 	var idx := buttons.find(focused)
 	if idx == -1:
 		buttons[0].grab_focus()
 	else:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+
+
+func _find_active_world(scene: Node) -> Node:
+	if scene == null:
+		return null
+	if "world" in scene and scene.get("world") is Node:
+		return scene.get("world")
+	return null
+
+
+func _trigger_debug_stage(delta: int = 1) -> void:
+	var w := _find_active_world(get_tree().current_scene)
+	if w != null and w.has_method("debug_jump_stage"):
+		w.call("debug_jump_stage", delta)
+		_resume_game()
 
 
 func _cycle_sfx_volume(step_dir: int = 1) -> void:
@@ -542,6 +568,14 @@ func _build_pause_menu() -> void:
 	_audio_btn.custom_minimum_size = Vector2(0, 20)
 	_audio_btn.pressed.connect(_cycle_sfx_volume.bind(1))
 	vbox.add_child(_audio_btn)
+
+	if OS.is_debug_build():
+		_debug_stage_btn = Button.new()
+		_debug_stage_btn.text = "DEBUG: NEXT STAGE"
+		_debug_stage_btn.custom_minimum_size = Vector2(0, 20)
+		_debug_stage_btn.visible = false
+		_debug_stage_btn.pressed.connect(_trigger_debug_stage.bind(1))
+		vbox.add_child(_debug_stage_btn)
 
 	_hub_btn = Button.new()
 	_hub_btn.text = "RETURN TO HUB"

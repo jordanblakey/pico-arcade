@@ -154,6 +154,15 @@ func _generate_mushrooms() -> void:
 		_mushrooms[cell] = {"hp": 4, "poison": false}
 
 
+func debug_jump_stage(delta: int) -> void:
+	_wave = maxi(1, _wave + delta)
+	_spider.clear()
+	_flea.clear()
+	_scorpion.clear()
+	_spawn_wave()
+	queue_redraw()
+
+
 func _spawn_wave() -> void:
 	_segments.clear()
 	_spider_timer = randf_range(5.0, 8.0)

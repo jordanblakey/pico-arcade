@@ -217,6 +217,20 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x + 4, center.y + 6, 6, 4), P8.WHITE, true)
 			draw_rect(Rect2(center.x + 6, center.y + 2, 2, 3), P8.YELLOW, true)
 
+		"toady":
+			# River band + log + cute PICO-8 green frog
+			draw_rect(Rect2(center.x - 18, center.y - 10, 36, 9), P8.DARK_BLUE, true)
+			draw_rect(Rect2(center.x - 12, center.y - 8, 24, 5), P8.BROWN, true)
+			draw_rect(Rect2(center.x - 10, center.y - 7, 20, 1), P8.ORANGE, true)
+			# Frog below hopping up
+			draw_rect(Rect2(center.x - 4, center.y + 2, 8, 7), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 7, center.y + 3, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 4, center.y + 3, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 7, center.y + 7, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 4, center.y + 7, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 3, center.y + 3, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 1, center.y + 3, 2, 2), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

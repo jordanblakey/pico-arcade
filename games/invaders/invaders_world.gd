@@ -203,6 +203,11 @@ func start_new_game() -> void:
 	_start_next_wave()
 
 
+func debug_jump_stage(delta: int) -> void:
+	_wave = maxi(0, _wave + delta - 1)
+	_start_next_wave()
+
+
 func _start_next_wave() -> void:
 	_wave += 1
 	_player_shots.clear()

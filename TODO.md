@@ -9,6 +9,11 @@
 
 ## Up Next
 - [ ] Gamepad input icons (pixel A / B / D-Pad glyphs in HUD hints & Pause Menu)
+- [ ] **Crawler sprite art pass** (`games/crawler/crawler_world.gd`) — *ties into Plan #1 original character design (no need to copy Centipede's exact critters!)*:
+  - Redesign player blaster (currently looks like a bottle of milk — give it an original crisp 1-bit pixel turret / bug-bot silhouette)
+  - Redesign the mushroom-dropper ("Flea") into a clear, original pixel creature (e.g., floating spore pod / diving beetle)
+  - Redesign the mushroom-poisoner ("Scorpion") into a clear, original pixel creature (e.g., blight wasp / venom bug)
+  - *(Mushrooms are good as-is)*
 
 ---
 
@@ -35,16 +40,17 @@ Goal: Every cartridge achieves authentic classic parity first, then gets unmista
   - `PAKKU`: Give Pakku a signature cute pixel visor/eyes or ear-fin silhouette + distinct Pico-styled chaser sprites (instead of 1:1 Pac-Man pie-slice + ghosts).
   - `ASTRO INTRUDERS`: Custom PICO-8 alien silhouettes (keep the 3-tier 1-bit charm, distinct from Taito's exact 1978 bitmaps).
   - `SPACE ROCKS` / `BRICKOUT` / `SLITHER` / `CRAWLER`: Already visually distinct in PICO-8!
-- **Post-Parity Pico Twists (decisions needed):**
-  - Should twists live as an **unlockable Remix Mode** (keep Classic Mode 100% pure, unlock Remix on Bronze/Silver/Gold) OR be **baked into the base game** (like Brickout's power-ups & Slither's Turbo)?
-  - Candidate twists per playable cart:
+- **Post-Parity Pico Twists (Decided — "Stage 1 Classic, Stage 2+ Pico Evolution"):**
+  - **Stage 1** of every cartridge plays with pure, immediately recognizable classic arcade parity (instant muscle memory, zero tutorial friction).
+  - **Stage 2+** progressively introduces original **Pico Arcade** enemies, power-ups, and mechanics (e.g., Brickout's armored bricks on Stage 2+, Space Rocks' small aimed saucers on Wave 2+, Crawler's original critters & chain-reaction mushrooms on Wave 2+).
+  - Candidate Stage 2+ twists per playable cart:
     - `PING`: Curveball spin / power-up arena modifiers
     - `SPACE ROCKS`: Gravity-well anomalies or mega-boulder boss waves
-    - `BRICKOUT`: Already has Arkanoid power-ups (`W`, `3`, `+`)
-    - `SLITHER`: Already has Turbo `+50%` & Golden Apples
-    - `ASTRO INTRUDERS`: Shield-repair UFO drops or diving squadrons
-    - `PAKKU`: Warp-maze phase shift or dash-chomp cooldown
-    - `CRAWLER`: Chain-reaction toxic mushrooms
+    - `BRICKOUT`: Armored bricks (Stage 2+) & Arkanoid power-ups (`W`, `3`, `+`)
+    - `SLITHER`: Turbo `+50%` & Golden Apples (+ optional Blockade mode)
+    - `ASTRO INTRUDERS`: Shield-repair UFO drops or diving squadrons (Wave 2+)
+    - `PAKKU`: Warp-maze phase shift or bonus twist items (Stage 2+)
+    - `CRAWLER`: Novel original enemies, power-ups, and chain-reaction toxic mushrooms (Wave 2+)
 
 ---
 

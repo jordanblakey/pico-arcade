@@ -152,6 +152,12 @@ func start_new_game() -> void:
 	queue_redraw()
 
 
+func debug_jump_stage(delta: int) -> void:
+	_stage = maxi(1, _stage + delta)
+	_load_stage()
+	queue_redraw()
+
+
 func _load_stage() -> void:
 	_grid.clear()
 	_pellets_left = 0

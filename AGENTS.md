@@ -30,7 +30,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
 - **Unified Score Formatting:** Every HUD, shared Game Over modal, and Hub Top-3 leaderboard uses **`SCORE %06d`** and **`HI %06d`** (6 digits everywhere; never `BEST` or `SC`).
 - **Shared Modals:** All games emit `game_over_triggered(score, best, rank)` and delegate to `ArcadeManager.show_game_over(...)` (which displays inline Gold/Silver/Bronze podium medals) and the shared Pause Menu (with persistent SFX Volume/Mute).
 - **Universal Controls:** Use `arcade_up/down/left/right`, `arcade_a`, `arcade_b`, `arcade_start`. Trackball/aiming games (`Crawler`, `Sky Shield`) must support **both** 1:1 swept Mouse input (via `ArcadeCabinet.handle_mouse_input`) and snappy Gamepad/Keyboard movement.
-- **Gameplay Authenticity:** Build to authentic classic arcade parity first (avoid unauthentic abilities like a Space Invaders speed dash that break original tension) before layering intentional Pico Twists.
+- **Gameplay Authenticity & Evolution ("Stage 1 Classic, Stage 2+ Pico Evolution"):** Stage 1 of every cartridge should play with pure, immediately recognizable classic arcade parity (avoid unauthentic abilities like a Space Invaders speed dash that break original tension). Introduce novel Pico Arcade enemies, power-ups, and twists starting on **Stage / Wave 2+**.
 
 ## 4. Branding, Saves & Verification
 - **Original Cartridge Names:** All 18 cartridge titles must remain original & trademark-safe; keep real arcade history inside each cartridge's Info Modal `"history"` field.

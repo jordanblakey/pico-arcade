@@ -116,6 +116,11 @@ func _build_walls() -> void:
 		add_child(wall)
 
 
+func debug_jump_stage(delta: int) -> void:
+	stage = maxi(0, stage + delta - 1)
+	_start_next_stage()
+
+
 func _start_next_stage() -> void:
 	for layer in [bricks_layer, balls_layer, powerups_layer]:
 		for child in layer.get_children():
