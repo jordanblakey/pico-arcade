@@ -16,6 +16,7 @@ const TRAIL_MAX := 4
 var current_speed: float = 148.0
 var stuck_to_paddle := true
 var _trail: Array[Vector2] = []
+var _paddle_cd := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +43,9 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 
+	if _paddle_cd > 0.0:
+		_paddle_cd -= delta
+
 	_trail.push_front(position)
 	if _trail.size() > TRAIL_MAX:
 		_trail.pop_back()
@@ -51,11 +55,24 @@ func _physics_process(delta: float) -> void:
 		var collider := collision.get_collider()
 		if collider.has_method("get_paddle_half_width"):
 			var half_w: float = collider.get_paddle_half_width()
-			var rel := clampf((position.x - collider.position.x) / maxf(half_w, 1.0), -1.0, 1.0)
-			var bounce_angle := rel * deg_to_rad(64.0)
-			current_speed = minf(current_speed + 2.5, max_speed)
-			velocity = Vector2(sin(bounce_angle), -cos(bounce_angle)).normalized() * current_speed
-			hit_paddle.emit()
+			if position.y <= collider.position.y + 1.5:
+				# Pop ball cleanly above the paddle top so fast lateral sweeps never trap it
+				position.y = collider.position.y - 6.0
+				var rel := clampf((position.x - collider.position.x) / maxf(half_w, 1.0), -1.0, 1.0)
+				var bounce_angle := rel * deg_to_rad(64.0)
+				current_speed = minf(current_speed + 2.5, max_speed)
+				velocity = Vector2(sin(bounce_angle), -cos(bounce_angle)).normalized() * current_speed
+				if _paddle_cd <= 0.0:
+					_paddle_cd = 0.08
+					hit_paddle.emit()
+			else:
+				# Ball already below paddle center — push cleanly outside the side cap so it can't buzz/stick
+				var side := -1.0 if position.x < collider.position.x else 1.0
+				position.x = collider.position.x + side * (half_w + 3.5)
+				velocity.x = absf(velocity.x) * side
+				if _paddle_cd <= 0.0:
+					_paddle_cd = 0.08
+					hit_paddle.emit()
 		elif collider.has_method("hit"):
 			velocity = velocity.bounce(collision.get_normal())
 			_enforce_min_vertical()

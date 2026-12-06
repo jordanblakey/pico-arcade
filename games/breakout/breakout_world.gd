@@ -72,7 +72,7 @@ func launch_stuck_balls() -> void:
 			var aim := randf_range(-0.28, 0.28)
 			b.launch(aim, 148.0 + (stage - 1) * 9.0)
 			if sfx:
-				sfx.play("laser", 0.05, -2.0)
+				sfx.play("brick_launch", 0.0, -2.0)
 			player_acted.emit()
 
 
@@ -210,7 +210,7 @@ func _on_ball_hit_wall(is_top: bool) -> void:
 
 func _on_brick_damaged(pos: Vector2, _color: Color) -> void:
 	if sfx:
-		sfx.play("brick_armor", 0.03, -2.0)
+		sfx.play("brick_armor", 0.0, -2.0)
 	_spawn_burst(pos, [P8.WHITE, P8.LIGHT_GRAY, P8.DARK_GRAY], 5, 45.0, 0.22)
 	_add_trauma(0.14)
 	_rumble(0.18, 0.10, 0.05)
@@ -237,7 +237,7 @@ func _on_brick_broken(pos: Vector2, points: int, color: Color) -> void:
 
 	if _bricks_remaining == 0 and not _game_over:
 		if sfx:
-			sfx.play("wave_clear", 0.02)
+			sfx.play("brick_clear", 0.0)
 		_show_banner("STAGE CLEAR!", P8.GREEN)
 		get_tree().create_timer(1.4).timeout.connect(func() -> void:
 			if not _game_over and _bricks_remaining == 0:
@@ -262,7 +262,7 @@ func _on_powerup_collected(kind: int, pos: Vector2) -> void:
 	if _game_over:
 		return
 	if sfx:
-		sfx.play("extra_life", 0.04, -1.0)
+		sfx.play("brick_powerup", 0.0, -1.0)
 	_rumble(0.25, 0.25, 0.10)
 	match kind:
 		0:
@@ -299,7 +299,7 @@ func _on_ball_lost(lost_ball: CharacterBody2D) -> void:
 	_add_trauma(0.65)
 	_rumble(0.55, 0.70, 0.32)
 	if sfx:
-		sfx.play("ship_explode", 0.05)
+		sfx.play("brick_lose", 0.0)
 
 	if lives <= 0:
 		_game_over = true

@@ -183,7 +183,7 @@ func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, _colo
 		_next_extra_life += EXTRA_LIFE_STEP
 		lives += 1
 		if sfx:
-			sfx.play("extra_life", 0.02, 1.0)
+			sfx.play("ast_extra_life", 0.0, 1.0)
 		_show_banner("EXTRA LIFE!", P8.GREEN)
 
 	match asteroid_size:
@@ -209,7 +209,7 @@ func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, _colo
 
 	if _asteroids_remaining == 0 and not _game_over:
 		if sfx:
-			sfx.play("wave_clear", 0.02)
+			sfx.play("ast_wave_clear", 0.0)
 		get_tree().create_timer(1.3).timeout.connect(func() -> void:
 			if not _game_over and _asteroids_remaining == 0:
 				_start_next_wave()
@@ -332,7 +332,7 @@ func _on_ufo_fired(pos: Vector2, vel: Vector2) -> void:
 		return
 	_ufo_shots.append({"pos": pos, "vel": vel, "age": 0.0})
 	if sfx:
-		sfx.play("laser", 0.14, -6.0)
+		sfx.play("ast_ufo_laser", 0.04, -5.0)
 
 
 func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:
@@ -344,7 +344,7 @@ func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:
 		_next_extra_life += EXTRA_LIFE_STEP
 		lives += 1
 		if sfx:
-			sfx.play("extra_life", 0.02, 1.0)
+			sfx.play("ast_extra_life", 0.0, 1.0)
 		_show_banner("EXTRA LIFE!", P8.GREEN)
 	_popups.append({"pos": pos, "text": "+%d" % points, "age": 0.0})
 	var ramp: Array[Color]
@@ -356,7 +356,7 @@ func _on_ufo_destroyed(pos: Vector2, points: int, is_small: bool) -> void:
 	_add_trauma(0.55)
 	_rumble(0.45, 0.55, 0.20)
 	if sfx:
-		sfx.play("explosion_large", 0.06)
+		sfx.play("ast_rock_lg", 0.04, 1.0)
 	hud_draw.queue_redraw()
 
 

@@ -48,11 +48,13 @@ Goal: Every cartridge achieves authentic classic parity first, then gets unmista
 
 ---
 
-## Plan #5 — 2-Player Cartridges (`PING` & `TANK DUEL`)
+## Plan #5 — 2-Player Cartridges (`PING`, `TANK DUEL`, & `SLITHER: BLOCKADE`)
 Goal: Keep 2-player couch rivalries awesome while making every cartridge fun solo (and Steam Deck friendly).
 
 - **Shared 1P / 2P Pre-Match Selector:**
   - Quick `320×240` PICO-8 overlay on launch: `1P VS CPU (EASY / NORMAL / HARD)` vs `2P LOCAL`.
+- **Slither — Blockade Mode (1976 Roots):**
+  - Second mode inside `Slither`: pure territorial wall-boxing (no pickups, ever-growing trails like 1976 Gremlin *Blockade* / Go / Light Cycles), playable 1P vs CPU or 2P Local.
 - **Ping (User hand-coded!):**
   - Retrofit to `shared/arcade_cabinet.tscn` (`320×240` 4:3 PICO-8).
   - Add center dashed net, 1st-to-11 (or 7) score tally, ball speed ramp, and reactive CPU paddle AI with slight prediction error so it feels beatable & fun.
