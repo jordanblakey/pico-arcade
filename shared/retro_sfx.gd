@@ -138,8 +138,8 @@ func add_arpeggio(sfx_name: String, notes: Array, note_len: float = 0.08, amp: f
 	_streams[sfx_name] = _pokey_arpeggio(notes, note_len, amp, wave)
 
 
-func add_jingle(sfx_name: String, lead: Array, bass: Array, step_len: float = 0.095, amp: float = 0.28) -> void:
-	_streams[sfx_name] = _pokey_jingle(lead, bass, step_len, amp)
+func add_jingle(sfx_name: String, lead: Array, bass: Array, step_len: float = 0.095, amp: float = 0.28, harmony: Array = []) -> void:
+	_streams[sfx_name] = _pokey_jingle(lead, bass, step_len, amp, harmony)
 
 
 # --- Pico-POKEY Hardware Synthesis Primitives ---
@@ -242,30 +242,46 @@ func _pokey_arpeggio(notes: Array, note_len: float, amp: float, wave: String) ->
 	return _pack_wav(samples)
 
 
-func _pokey_jingle(lead: Array, bass: Array, step_len: float, amp: float) -> AudioStreamWAV:
+func _pokey_jingle(lead: Array, bass: Array, step_len: float, amp: float, harmony: Array = []) -> AudioStreamWAV:
 	var per_step := int(SAMPLE_RATE * step_len)
-	var steps := lead.size()
+	var steps := maxi(maxi(lead.size(), bass.size()), harmony.size())
 	var samples := PackedFloat32Array()
 	samples.resize(per_step * steps)
-	var ticks_per_step := maxf(2.0, roundf(step_len * TICK_HZ))
-	var p_lead := 0.0
-	var p_bass := 0.0
-	for s_idx in steps:
-		var lf := float(lead[s_idx])
-		var bf := float(bass[s_idx]) if s_idx < bass.size() else 0.0
-		for i in per_step:
-			var t := float(i) / float(per_step)
-			var step_t := floorf(t * ticks_per_step) / ticks_per_step
-			var env := _q4(1.0 - step_t * 0.65)
-			var out := 0.0
-			if lf > 0.0:
-				p_lead = fmod(p_lead + lf / float(SAMPLE_RATE), 1.0)
-				out += _osc_wave(p_lead, "pulse25") * 0.58 * env
-			if bf > 0.0:
-				p_bass = fmod(p_bass + bf / float(SAMPLE_RATE), 1.0)
-				out += _osc_wave(p_bass, "square") * 0.38 * env
-			samples[s_idx * per_step + i] = out * amp
+	var has_harm := not harmony.is_empty()
+	_render_jingle_voice(samples, lead, steps, per_step, step_len, "pulse25", (0.50 if has_harm else 0.58) * amp)
+	if has_harm:
+		_render_jingle_voice(samples, harmony, steps, per_step, step_len, "pulse25", 0.34 * amp)
+	_render_jingle_voice(samples, bass, steps, per_step, step_len, "square", (0.30 if has_harm else 0.36) * amp)
 	return _pack_wav(samples)
+
+
+func _render_jingle_voice(samples: PackedFloat32Array, track: Array, steps: int, per_step: int, step_len: float, wave: String, gain: float) -> void:
+	# Values > 0 start a note; values < 0 (e.g. -1.0) sustain/tie the previous note; 0 is rest.
+	var phase := 0.0
+	var s_idx := 0
+	while s_idx < steps:
+		var freq := float(track[s_idx]) if s_idx < track.size() else 0.0
+		if freq <= 0.0:
+			s_idx += 1
+			continue
+		var run_steps := 1
+		while s_idx + run_steps < steps and s_idx + run_steps < track.size() and float(track[s_idx + run_steps]) < 0.0:
+			run_steps += 1
+		var total_samples := run_steps * per_step
+		var total_ticks := maxf(2.0, roundf(float(run_steps) * step_len * TICK_HZ))
+		var gap_samples := mini(int(SAMPLE_RATE * 0.008), per_step / 5)
+		var active_samples := maxi(1, total_samples - gap_samples)
+		var base_offset := s_idx * per_step
+		for i in active_samples:
+			var t := float(i) / float(active_samples)
+			var step_t := floorf(t * total_ticks) / total_ticks
+			# Crisp arcade hold with gentle 4-bit quantized decay (longer notes sustain fuller)
+			var decay := 0.58 if run_steps == 1 else 0.80
+			var shape := 1.0 - step_t * decay if run_steps == 1 else 1.0 - pow(step_t, 1.8) * decay
+			var env := _q4(shape)
+			phase = fmod(phase + freq / float(SAMPLE_RATE), 1.0)
+			samples[base_offset + i] += _osc_wave(phase, wave) * env * gain
+		s_idx += run_steps
 
 
 func _pokey_flea_drop(duration: float, start_freq: float, end_freq: float, amp: float) -> AudioStreamWAV:

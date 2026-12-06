@@ -23,6 +23,12 @@ ArcadeManager="*uid://dgxt36sqrolq8"
 
 window/stretch/mode="canvas_items"
 
+[editor]
+
+movie_writer/video_quality=0.9
+movie_writer/ogv/encoding_speed=2
+movie_writer/movie_file="C:/Users/jorda/Videos/godot_recording.avi"
+
 [gui]
 
 theme/custom="res://shared/arcade_theme.tres"

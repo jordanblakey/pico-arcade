@@ -8,6 +8,7 @@
 - [x] Unify audio on the **Pico-POKEY** fantasy sound chip (4 waveforms, 60Hz stepping, 4-bit volume) with a dedicated **musical key per cartridge** (`Brickout` = C Major, `Space Rocks` = A Minor, `Astro Intruders` = C Minor, `Pakku` = C Major)
 
 ## Up Next
+- [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for the remaining cartridges once built (plus `PING` once retrofitted)
 - [ ] Gamepad input icons (pixel A / B / D-Pad glyphs in HUD hints & Pause Menu)
 - [ ] **Crawler sprite art pass** (`games/crawler/crawler_world.gd`) — *ties into Plan #1 original character design (no need to copy Centipede's exact critters!)*:
   - Redesign player blaster (currently looks like a bottle of milk — give it an original crisp 1-bit pixel turret / bug-bot silhouette)

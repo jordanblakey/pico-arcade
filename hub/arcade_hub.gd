@@ -4,7 +4,9 @@ extends Control
 const P8 := preload("res://shared/pico8.gd")
 const GAME_TILE_SCRIPT := preload("res://hub/game_tile.gd")
 const PROFILE_OVERLAY_SCRIPT := preload("res://hub/profile_overlay.gd")
+const TITLE_OVERLAY_SCRIPT := preload("res://hub/title_overlay.gd")
 const COLUMNS := 3
+const IDLE_TO_TITLE_SEC := 15.0
 
 const CATALOG := [
 	{
@@ -95,7 +97,17 @@ const CATALOG := [
 		"icon": "toady",
 		"color": P8.GREEN,
 	},
-	{"title": "SKY SHIELD", "year": "1980", "origin": "ARCADE ERA", "history": "Inspired by Dave Theurer's 1980 cold-war arcade classic forcing players to lead incoming warheads with finite interceptor batteries.", "color": P8.ORANGE},
+	{
+		"id": "skyshield",
+		"title": "SKY SHIELD",
+		"year": "1980",
+		"origin": "ARCADE ERA",
+		"subtitle": "Lead warheads & defend cities.",
+		"history": "Inspired by Dave Theurer's 1980 cold-war arcade classic forcing players to lead incoming warheads with finite interceptor batteries.",
+		"scene": "res://games/skyshield/skyshield.tscn",
+		"icon": "skyshield",
+		"color": P8.ORANGE,
+	},
 	{"title": "XALAXA", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by the 1981 space shooter that introduced swooping formations, Challenging Stages, and tractor-beam ship rescues for double firepower.", "color": P8.BLUE},
 	{"title": "MOON DROP", "year": "1979", "origin": "ARCADE ERA", "history": "Inspired by 1979's vector thruster challenge of managing scarce fuel and gravity to touch down softly on jagged terrain.", "color": P8.LIGHT_GRAY},
 	{"title": "VORTEX", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by one of the first color vector arcade games, projecting 3D geometric webs spun at blinding speed.", "color": P8.PINK},
@@ -122,6 +134,8 @@ var _selected_tile: Button
 var _playable_count := 0
 
 var _profile_overlay: Control
+var _title_overlay: Control
+var _idle_timer := 0.0
 
 var _info_panel: Control
 var _info_title: Label
@@ -156,20 +170,49 @@ func _ready() -> void:
 	hub_ui.add_child(_profile_overlay)
 	_profile_overlay.profile_chosen.connect(_on_profile_chosen)
 
+	_title_overlay = TITLE_OVERLAY_SCRIPT.new()
+	hub_ui.add_child(_title_overlay)
+	_title_overlay.start_pressed.connect(_on_title_dismissed)
+
 	screen_display.gui_input.connect(_on_screen_gui_input)
 	_update_header()
 
 	if _tiles.size() > 0:
 		_selected_tile = _tiles[0]
 
-	if not ArcadeManager.has_active_profile():
+	if not ArcadeManager.title_dismissed:
+		_title_overlay.open(_playable_count, _catalog_title_map())
+	elif not ArcadeManager.has_active_profile():
 		_profile_overlay.open()
 	elif _selected_tile != null:
 		_selected_tile.grab_focus()
 
 
+func _catalog_title_map() -> Dictionary:
+	var out := {}
+	for data in CATALOG:
+		if data.has("id") and data.has("title"):
+			out[str(data["id"])] = str(data["title"])
+	return out
+
+
+func _process(delta: float) -> void:
+	if _title_overlay == null or _title_overlay.visible:
+		_idle_timer = 0.0
+		return
+	_idle_timer += delta
+	if _idle_timer >= IDLE_TO_TITLE_SEC:
+		_idle_timer = 0.0
+		if _info_panel != null and _info_panel.visible:
+			_info_panel.visible = false
+		if _profile_overlay != null and _profile_overlay.visible:
+			_profile_overlay.close()
+		_title_overlay.open(_playable_count, _catalog_title_map())
+
+
 func _on_screen_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse and is_inside_tree() and low_res_vp.is_inside_tree():
+		_idle_timer = 0.0
 		var scaled: InputEventMouse = event.duplicate()
 		var scale_v := Vector2(320.0, 240.0) / screen_display.size
 		scaled.position = event.position * scale_v
@@ -191,6 +234,14 @@ func _refresh_tile_badges() -> void:
 			tile.refresh_status(played, rank)
 
 
+func _on_title_dismissed() -> void:
+	ArcadeManager.title_dismissed = true
+	if not ArcadeManager.has_active_profile():
+		_profile_overlay.open()
+	elif _selected_tile != null:
+		_selected_tile.grab_focus()
+
+
 func _on_profile_chosen(_initials: String) -> void:
 	_update_header()
 	if _selected_tile != null:
@@ -198,6 +249,15 @@ func _on_profile_chosen(_initials: String) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton or event is InputEventMouseMotion:
+		_idle_timer = 0.0
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.35:
+		_idle_timer = 0.0
+
+	if _title_overlay != null and _title_overlay.visible:
+		_title_overlay.handle_input(event)
+		return
+
 	if _profile_overlay != null and _profile_overlay.visible:
 		_profile_overlay.handle_input(event)
 		return
@@ -252,6 +312,7 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed("arcade_start"):
 		get_viewport().set_input_as_handled()
+		ArcadeManager.play_ui("pause")
 		_profile_overlay.open()
 		return
 
@@ -295,6 +356,8 @@ func _move_grid_focus(delta: Vector2i) -> void:
 	col = clampi(col + delta.x, 0, COLUMNS - 1)
 	row = clampi(row + delta.y, 0, total_rows - 1)
 	var next_idx := mini(row * COLUMNS + col, _tiles.size() - 1)
+	if next_idx != idx:
+		ArcadeManager.play_ui("move")
 	_tiles[next_idx].grab_focus()
 	scroll_container.ensure_control_visible(_tiles[next_idx])
 
@@ -306,6 +369,7 @@ func _on_tile_focused(tile: Button) -> void:
 func _on_tile_pressed(tile: Button) -> void:
 	_selected_tile = tile
 	if tile.playable:
+		ArcadeManager.play_ui("launch")
 		ArcadeManager.mark_game_played(tile.game_id)
 		get_tree().change_scene_to_file(tile.scene_path)
 	else:
@@ -356,6 +420,7 @@ func _open_info_modal(tile: Button) -> void:
 
 	_info_play_btn.visible = tile.playable
 	_info_panel.visible = true
+	ArcadeManager.play_ui("confirm")
 	if tile.playable:
 		_info_play_btn.grab_focus()
 	else:
@@ -363,6 +428,7 @@ func _open_info_modal(tile: Button) -> void:
 
 
 func _close_info_modal() -> void:
+	ArcadeManager.play_ui("back")
 	_info_panel.visible = false
 	if _selected_tile != null:
 		_selected_tile.grab_focus()

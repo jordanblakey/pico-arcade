@@ -787,19 +787,31 @@ func _draw() -> void:
 
 
 func _draw_toad_sprite(pos: Vector2, dir: Vector2i, leaping: bool) -> void:
-	var x := floorf(pos.x)
-	var y := floorf(pos.y)
-	var stretch := 1.0 if leaping else 0.0
-	# Cute 8x8 PICO-8 frog silhouette
-	draw_rect(Rect2(x - 3, y - 3 - stretch, 6, 6 + stretch * 2.0), P8.GREEN, true)
-	draw_rect(Rect2(x - 2, y - 2, 4, 4), P8.DARK_GREEN, true)
-	# Legs
-	draw_rect(Rect2(x - 5, y - 2, 2, 2), P8.GREEN, true)
-	draw_rect(Rect2(x + 3, y - 2, 2, 2), P8.GREEN, true)
-	draw_rect(Rect2(x - 5, y + 1 + stretch, 2, 2), P8.GREEN, true)
-	draw_rect(Rect2(x + 3, y + 1 + stretch, 2, 2), P8.GREEN, true)
-	# Eyes facing direction
-	var ex := float(dir.x) * 2.0
-	var ey := float(dir.y) * 2.0
-	draw_rect(Rect2(x - 2 + ex * 0.5, y - 2 + ey * 0.5, 2, 2), P8.YELLOW, true)
-	draw_rect(Rect2(x + 1 + ex * 0.5, y - 2 + ey * 0.5, 2, 2), P8.YELLOW, true)
+	var c := Vector2(floorf(pos.x), floorf(pos.y))
+	var st := 1.0 if leaping else 0.0
+	# Authored facing UP, then rotated cleanly in exact 90-degree pixel steps
+	_draw_rot_rect(c, Rect2(-2, -4 - st, 4, 2), dir, P8.GREEN)             # Snout
+	_draw_rot_rect(c, Rect2(-3, -2 - st, 6, 5 + st * 2.0), dir, P8.GREEN) # Body
+	_draw_rot_rect(c, Rect2(-2, -1, 4, 3), dir, P8.DARK_GREEN)            # Back stripe
+	# Front paws
+	_draw_rot_rect(c, Rect2(-5, -3 - st, 2, 2), dir, P8.GREEN)
+	_draw_rot_rect(c, Rect2(3, -3 - st, 2, 2), dir, P8.GREEN)
+	# Hind legs (kick back when leaping!)
+	_draw_rot_rect(c, Rect2(-5, 1 + st, 2, 3), dir, P8.GREEN)
+	_draw_rot_rect(c, Rect2(3, 1 + st, 2, 3), dir, P8.GREEN)
+	# Bright yellow eyes at front of head
+	_draw_rot_rect(c, Rect2(-2, -3 - st, 1, 2), dir, P8.YELLOW)
+	_draw_rot_rect(c, Rect2(1, -3 - st, 1, 2), dir, P8.YELLOW)
+
+
+func _draw_rot_rect(center: Vector2, r: Rect2, dir: Vector2i, col: Color) -> void:
+	var out: Rect2
+	if dir == Vector2i.DOWN:
+		out = Rect2(-r.end.x, -r.end.y, r.size.x, r.size.y)
+	elif dir == Vector2i.RIGHT:
+		out = Rect2(-r.end.y, r.position.x, r.size.y, r.size.x)
+	elif dir == Vector2i.LEFT:
+		out = Rect2(r.position.y, -r.end.x, r.size.y, r.size.x)
+	else:
+		out = r
+	draw_rect(Rect2(center + out.position, out.size), col, true)

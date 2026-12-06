@@ -86,9 +86,11 @@ func _handle_slot_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_last_slot_idx = _focused_slot_index()
 		_quit_btn.grab_focus()
+		ArcadeManager.play_ui("move")
 	elif event.is_action_pressed("arcade_up") and _is_quit_focused():
 		get_viewport().set_input_as_handled()
 		_slot_buttons[_last_slot_idx].grab_focus()
+		ArcadeManager.play_ui("move")
 	elif event.is_action_pressed("arcade_left"):
 		get_viewport().set_input_as_handled()
 		if not _is_quit_focused():
@@ -109,6 +111,7 @@ func _handle_slot_input(event: InputEvent) -> void:
 			_begin_edit_slot(_focused_slot_index())
 	elif event.is_action_pressed("arcade_start") and ArcadeManager.has_active_profile():
 		get_viewport().set_input_as_handled()
+		ArcadeManager.play_ui("back")
 		close()
 		profile_chosen.emit(ArcadeManager.active_initials)
 
@@ -152,6 +155,7 @@ func _handle_edit_input(event: InputEvent) -> void:
 			_confirm_edit()
 	elif event.is_action_pressed("arcade_b") or event.is_action_pressed("arcade_start"):
 		get_viewport().set_input_as_handled()
+		ArcadeManager.play_ui("back")
 		_editing = false
 		_slot_panel.visible = true
 		_edit_panel.visible = false
@@ -172,13 +176,16 @@ func _move_slot_focus(delta: int) -> void:
 	var idx := _focused_slot_index()
 	var next := (idx + delta + _slot_buttons.size()) % _slot_buttons.size()
 	_slot_buttons[next].grab_focus()
+	ArcadeManager.play_ui("move")
 
 
 func _on_slot_activated(slot_idx: int) -> void:
 	var profiles := ArcadeManager.get_profiles()
 	if profiles[slot_idx] == null:
+		ArcadeManager.play_ui("confirm")
 		_begin_edit_slot(slot_idx)
 	else:
+		ArcadeManager.play_ui("confirm")
 		ArcadeManager.select_profile(slot_idx)
 		close()
 		profile_chosen.emit(ArcadeManager.active_initials)
@@ -204,15 +211,18 @@ func _begin_edit_slot(slot_idx: int) -> void:
 
 func _cycle_char(delta: int) -> void:
 	_edit_chars[_edit_col] = (_edit_chars[_edit_col] + delta + ALPHABET.length()) % ALPHABET.length()
+	ArcadeManager.play_ui("move")
 	_refresh_edit_ui()
 
 
 func _move_edit_col(delta: int) -> void:
 	_edit_col = clampi(_edit_col + delta, 0, 2)
+	ArcadeManager.play_ui("move")
 	_refresh_edit_ui()
 
 
 func _confirm_edit() -> void:
+	ArcadeManager.play_ui("confirm")
 	var tag := ""
 	for idx in _edit_chars:
 		tag += ALPHABET[idx]
