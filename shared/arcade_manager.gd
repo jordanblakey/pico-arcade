@@ -103,6 +103,7 @@ var _demo_audio_player: AudioStreamPlayer
 var _demo_preview_layer: Control
 var _demo_preview_pages: Array[Texture2D] = []
 var _demo_preview_t := 0.0
+var _demo_page_cache: Dictionary = {}
 var _attract_index := -1
 
 
@@ -460,13 +461,13 @@ func _process(delta: float) -> void:
 	if _toast_layer != null:
 		_toast_layer.visible = _rec_active or _toast_timer > 0.0
 
-	# 3. Debug demo preview playback (frame-locked to audio when available)
+	# 3. Debug demo preview playback (always advances via delta; syncs to audio only when audio clock moves)
 	if _demo_preview_layer != null and _demo_preview_layer.visible:
 		var dur := float(DEMO_TOTAL_FRAMES) / DEMO_FPS
-		if _demo_audio_player != null and _demo_audio_player.playing:
-			_demo_preview_t = _demo_audio_player.get_playback_position() + AudioServer.get_time_since_last_mix()
-		else:
-			_demo_preview_t += delta
+		_demo_preview_t += delta
+		var audio_t := get_demo_audio_time()
+		if audio_t > 0.05 and absf(audio_t - _demo_preview_t) < 0.25:
+			_demo_preview_t = audio_t
 		if _demo_preview_t >= dur:
 			_demo_preview_t = fmod(_demo_preview_t, dur)
 			if _demo_audio_player != null and _demo_audio_player.stream != null:
@@ -1295,6 +1296,8 @@ func load_demo_pages(game_id: String) -> Array[Texture2D]:
 	var pages: Array[Texture2D] = []
 	if game_id == "":
 		return pages
+	if not OS.is_debug_build() and _demo_page_cache.has(game_id):
+		return _demo_page_cache[game_id]
 	for p in DEMO_PAGES:
 		var rp := _demo_page_path(game_id, p)
 		var tex: Texture2D = null
@@ -1311,6 +1314,8 @@ func load_demo_pages(game_id: String) -> Array[Texture2D]:
 		if tex == null:
 			return []
 		pages.append(tex)
+	if not OS.is_debug_build():
+		_demo_page_cache[game_id] = pages
 	return pages
 
 

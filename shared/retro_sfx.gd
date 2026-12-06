@@ -269,7 +269,7 @@ func _render_jingle_voice(samples: PackedFloat32Array, track: Array, steps: int,
 			run_steps += 1
 		var total_samples := run_steps * per_step
 		var total_ticks := maxf(2.0, roundf(float(run_steps) * step_len * TICK_HZ))
-		var gap_samples := mini(int(SAMPLE_RATE * 0.008), per_step / 5)
+		var gap_samples := mini(int(SAMPLE_RATE * 0.008), int(float(per_step) * 0.2))
 		var active_samples := maxi(1, total_samples - gap_samples)
 		var base_offset := s_idx * per_step
 		for i in active_samples:

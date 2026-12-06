@@ -177,11 +177,10 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	if _demo_active:
+		_demo_t += delta
 		var audio_t := ArcadeManager.get_demo_audio_time()
-		if audio_t >= 0.0:
+		if audio_t > 0.05 and absf(audio_t - _demo_t) < 0.25:
 			_demo_t = audio_t
-		else:
-			_demo_t += delta
 		var dur := float(ArcadeManager.DEMO_TOTAL_FRAMES) / ArcadeManager.DEMO_FPS
 		if _demo_t >= dur:
 			_stop_demo()
