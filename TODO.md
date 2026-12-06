@@ -1,13 +1,10 @@
-# Pico Arcade — Roadmap & Planning
+# Pico Arcade — Roadmap & Backlog
 
-## Completed
-- [x] Replace trademarked cartridge names with original 18-cart Pico Arcade lineup (`PING`, `SPACE ROCKS`, `BRICKOUT`, `SLITHER`, `ASTRO INTRUDERS`, `PAKKU`, `CRAWLER`, `TOADY`, `SKY SHIELD`, `XALAXA`, `MOON DROP`, `VORTEX`, `STAR GUARD`, `TETROMINO`, `TANK DUEL`, `BLASTMAN`, `BARREL RUN`, `LINE CUT`)
-- [x] Add SFX Volume / Mute toggle in shared Pause Menu (`shared/arcade_manager.gd`)
-- [x] Extract shared `320×240` `ArcadeCabinet` wrapper (`shared/arcade_cabinet.tscn`) with built-in mouse coordinate forwarding
-- [x] Build **Crawler** (Game #7) with dual Mouse (trackball) + Gamepad/Keyboard support
-- [x] Unify audio on the **Pico-POKEY** fantasy sound chip (4 waveforms, 60Hz stepping, 4-bit volume) with a dedicated **musical key per cartridge** (`Brickout` = C Major, `Space Rocks` = A Minor, `Astro Intruders` = C Minor, `Pakku` = C Major)
+*(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
 ## Up Next
+- [ ] Add a ~1.5–2.0s delay before showing the Game Over modal & playing its chime/fanfare (`shared/arcade_manager.gd`) so final death/explosion SFX finish cleanly without overlapping
+- [ ] **Gamepad compatibility pass** (PS5 DualSense + generic USB/DirectInput controllers): Switch & Xbox Series X work, but PS5 DualSense had no inputs and a generic gamepad had working sticks/D-Pad with non-working face buttons — investigate SDL2 controller GUID mappings, `Input.add_joy_mapping()`, device-index handling (`device = -1`), and Web Gamepad API button mapping
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for the remaining cartridges once built (plus `PING` once retrofitted)
 - [ ] Gamepad input icons (pixel A / B / D-Pad glyphs in HUD hints & Pause Menu)
 - [ ] **Crawler sprite art pass** (`games/crawler/crawler_world.gd`) — *ties into Plan #1 original character design (no need to copy Centipede's exact critters!)*:
@@ -18,19 +15,11 @@
 
 ---
 
-## Audio Identity — Pico-POKEY Scale Map (One Mode / Scale per Cartridge)
-- `BRICKOUT` — **C Major** *(done)*
-- `SPACE ROCKS` — **A Minor** *(done)*
-- `PAKKU` — **C Major / Mixolydian** *(done)*
-- `ASTRO INTRUDERS` — **C Phrygian**
-- `SLITHER` — **F Lydian**
-- `CRAWLER` — **G Diminished**
-- `TOADY` — **D Major Pentatonic**
-- `XALAXA` — **B♭ Hirajoshi (Japanese Pentatonic)**
-- `VORTEX` — **E Whole-Tone**
-- `MOON DROP` — **D Dorian**
-- `SKY SHIELD` — **F♯ Harmonic Minor**
-- `LINE CUT` — **Octatonic / Chromatic**
+## Mid-Project Refactor Pass (Scaling Past 18 Cartridges)
+- [ ] **Single-source Cartridge Registry (`shared/catalog.gd`):** Consolidate cartridge metadata (`id`, `title`, `year`, `scene`, `scale`, `color`, `controls`, `history`) in one place so `ArcadeHub`, `ArcadeManager` (`GAME_SCALES` + attract demos), and `capture_screenshots.gd` stay automatically in sync.
+- [ ] **Split `shared/arcade_manager.gd` (~1,400 lines):** Extract focused child helpers (`shared/demo_manager.gd` for 60 FPS demo recording/playback, `shared/arcade_audio.gd` for console SFX & scale-matched jingles) to keep each script modular and ~250–350 lines.
+- [ ] **Shared `ArcadeWorld` Base Class (`shared/arcade_world.gd`):** Unify `score`/`best_score`/`lives`/`stage`, `SCORE %06d` / `HI %06d` HUD rendering, boxed `STAGE X` banners, `debug_jump_stage()`, and the delayed Game Over trigger across new cartridges.
+- [ ] *(Optional)* Migrate early cartridges (#2–#6: `Space Rocks`, `Brickout`, `Slither`, `Astro Intruders`, `Pakku`) onto `shared/arcade_cabinet.tscn` to remove legacy `SubViewport` wrapper duplication.
 
 ---
 
@@ -44,11 +33,9 @@ Goal: Every cartridge achieves authentic classic parity first, then gets unmista
 - **Post-Parity Pico Twists (Decided — "Stage 1 Classic, Stage 2+ Pico Evolution"):**
   - **Stage 1** of every cartridge plays with pure, immediately recognizable classic arcade parity (instant muscle memory, zero tutorial friction).
   - **Stage 2+** progressively introduces original **Pico Arcade** enemies, power-ups, and mechanics (e.g., Brickout's armored bricks on Stage 2+, Space Rocks' small aimed saucers on Wave 2+, Crawler's original critters & chain-reaction mushrooms on Wave 2+).
-  - Candidate Stage 2+ twists per playable cart:
+  - Candidate Stage 2+ twists still to explore:
     - `PING`: Curveball spin / power-up arena modifiers
     - `SPACE ROCKS`: Gravity-well anomalies or mega-boulder boss waves
-    - `BRICKOUT`: Armored bricks (Stage 2+) & Arkanoid power-ups (`W`, `3`, `+`)
-    - `SLITHER`: Turbo `+50%` & Golden Apples (+ optional Blockade mode)
     - `ASTRO INTRUDERS`: Shield-repair UFO drops or diving squadrons (Wave 2+)
     - `PAKKU`: Warp-maze phase shift or bonus twist items (Stage 2+)
     - `CRAWLER`: Novel original enemies, power-ups, and chain-reaction toxic mushrooms (Wave 2+)
