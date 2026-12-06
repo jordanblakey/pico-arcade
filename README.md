@@ -4,7 +4,7 @@
 
 # Pico Arcade
 
-A PICO-8 palette retro fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` (4:3) resolution with 1-bit Silkscreen typography, a curved CRT shader, and a custom **Pico-POKEY** procedural sound chip where every cartridge has its own dedicated musical scale.
+A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` resolution with a PICO-8-inspired palette, 1-bit Silkscreen typography, a curved CRT shader, and a custom **Atari POKEY-inspired musical sound chip** where every cartridge has its own dedicated scale.
 
 **Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
 
