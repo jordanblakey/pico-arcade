@@ -1,8 +1,11 @@
 class_name RetroSFX
 extends Node
-## Synthesizes retro arcade sound effects in memory using AudioStreamWAV.
+## Pico-POKEY Fantasy Sound Chip — synthesizes all Pico Arcade audio in memory.
+## Unified hardware constraints: 4 waveforms (square, pulse25, 5-bit metallic poly5,
+## 17-bit LFSR noise17), 60Hz register stepping, and 4-bit (16-level) volume quantization.
 
 const SAMPLE_RATE := 22050
+const TICK_HZ := 60.0
 
 var _streams: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
@@ -16,27 +19,24 @@ func _ready() -> void:
 		add_child(p)
 		_players.append(p)
 
-	_streams["laser"] = _make_sweep(0.11, 1040.0, 210.0, 0.32, "square")
-	_streams["explosion_large"] = _make_explosion(0.45, 95.0, 0.55)
-	_streams["explosion_medium"] = _make_explosion(0.30, 145.0, 0.45)
-	_streams["explosion_small"] = _make_explosion(0.18, 220.0, 0.38)
-	_streams["ship_explode"] = _make_explosion(0.75, 65.0, 0.65)
-	_streams["hyperspace"] = _make_sweep(0.24, 240.0, 1320.0, 0.30, "sine")
-	_streams["wave_clear"] = _make_arpeggio([440.0, 554.37, 659.25, 880.0], 0.085, 0.30)
-	_streams["extra_life"] = _make_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.09, 0.34)
-	_streams["chomp_a"] = _make_sweep(0.055, 380.0, 880.0, 0.19, "square")
-	_streams["chomp_b"] = _make_sweep(0.055, 840.0, 360.0, 0.19, "square")
-	_streams["power_pellet"] = _make_arpeggio([261.63, 329.63, 392.0, 523.25], 0.055, 0.28)
-	_streams["eat_ghost"] = _make_sweep(0.22, 320.0, 1280.0, 0.32, "square")
-	_streams["fruit"] = _make_arpeggio([587.33, 739.99, 880.0], 0.06, 0.28)
-	_streams["pakku_die"] = _make_arpeggio([620.0, 540.0, 460.0, 380.0, 300.0, 220.0, 140.0], 0.09, 0.32)
-	# Space Invaders 4-note descending bass heartbeat (F2 -> Eb2 -> D2 -> C2)
-	_streams["march_0"] = _make_sweep(0.075, 92.5, 87.3, 0.42, "square")
-	_streams["march_1"] = _make_sweep(0.075, 82.4, 77.8, 0.42, "square")
-	_streams["march_2"] = _make_sweep(0.075, 73.4, 69.3, 0.42, "square")
-	_streams["march_3"] = _make_sweep(0.075, 65.4, 61.7, 0.42, "square")
-	# Original 2-voice Pakku Pakku arcade start / between-stage jingle (~2.3s)
-	_streams["pakku_jingle"] = _make_jingle(
+	# Core arcade SFX
+	_streams["laser"] = _pokey_sweep(0.11, 1120.0, 220.0, 0.30, "square", 0.15)
+	_streams["explosion_large"] = _pokey_noise(0.46, 2200.0, 180.0, 92.0, 0.50)
+	_streams["explosion_medium"] = _pokey_noise(0.30, 2800.0, 260.0, 140.0, 0.42)
+	_streams["explosion_small"] = _pokey_noise(0.18, 3600.0, 420.0, 210.0, 0.36)
+	_streams["ship_explode"] = _pokey_noise(0.75, 1900.0, 110.0, 64.0, 0.58)
+	_streams["hyperspace"] = _pokey_sweep(0.24, 240.0, 1360.0, 0.28, "pulse25", 0.25)
+	_streams["wave_clear"] = _pokey_arpeggio([440.0, 554.37, 659.25, 880.0], 0.085, 0.28, "pulse25")
+	_streams["extra_life"] = _pokey_arpeggio([523.25, 659.25, 783.99, 1046.5], 0.09, 0.32, "pulse25")
+
+	# Pakku SFX & 2-voice chiptune jingle
+	_streams["chomp_a"] = _pokey_sweep(0.065, 260.0, 620.0, 0.24, "square", 0.14)
+	_streams["chomp_b"] = _pokey_sweep(0.065, 580.0, 230.0, 0.24, "square", 0.14)
+	_streams["power_pellet"] = _pokey_arpeggio([261.63, 329.63, 392.0, 523.25], 0.055, 0.26, "pulse25")
+	_streams["eat_ghost"] = _pokey_sweep(0.22, 320.0, 1280.0, 0.30, "pulse25", 0.20)
+	_streams["fruit"] = _pokey_arpeggio([587.33, 739.99, 880.0], 0.06, 0.26, "pulse25")
+	_streams["pakku_die"] = _pokey_arpeggio([620.0, 540.0, 460.0, 380.0, 300.0, 220.0, 140.0], 0.09, 0.30, "square")
+	_streams["pakku_jingle"] = _pokey_jingle(
 		[
 			523.25, 1046.50, 783.99, 659.25, 1046.50, 783.99, 659.25, 0.0,
 			587.33, 1174.66, 880.00, 698.46, 1174.66, 880.00, 698.46, 0.0,
@@ -48,8 +48,39 @@ func _ready() -> void:
 			130.81, 164.81, 174.61, 196.00, 130.81, 0.0, 261.63, 0.0,
 		],
 		0.095,
-		0.30
+		0.28
 	)
+
+	# Astro Intruders 4-note descending bass heartbeat (F2 -> Eb2 -> D2 -> C2)
+	_streams["march_0"] = _pokey_sweep(0.075, 92.5, 87.3, 0.40, "square", 0.0)
+	_streams["march_1"] = _pokey_sweep(0.075, 82.4, 77.8, 0.40, "square", 0.0)
+	_streams["march_2"] = _pokey_sweep(0.075, 73.4, 69.3, 0.40, "square", 0.0)
+	_streams["march_3"] = _pokey_sweep(0.075, 65.4, 61.7, 0.40, "square", 0.0)
+
+	# Crawler POKEY soundscape
+	_streams["flea_drop"] = _pokey_flea_drop(0.68, 620.0, 72.0, 0.42)
+	_streams["spider_step"] = _pokey_arpeggio([520.0, 690.0, 440.0, 620.0], 0.055, 0.22, "pulse25")
+	_streams["scorpion_step"] = _pokey_arpeggio([240.0, 310.0], 0.06, 0.22, "square")
+	_streams["crawler_step"] = _pokey_crawler_thump()
+	_streams["crawler_shot"] = _pokey_sweep(0.11, 1750.0, 250.0, 0.34, "square", 0.38)
+
+	# Brickout ascending major-scale row tones (bottom row -> top row: C5, E5, G5, A5, B5, C6)
+	var brick_notes: Array[float] = [523.25, 659.25, 783.99, 880.00, 987.77, 1046.50]
+	for b_i in brick_notes.size():
+		_streams["brick_%d" % b_i] = _pokey_arpeggio([brick_notes[b_i]], 0.075, 0.30, "pulse25")
+	_streams["brick_paddle"] = _pokey_arpeggio([261.63], 0.065, 0.30, "square")
+	_streams["brick_wall_side"] = _pokey_arpeggio([392.00], 0.045, 0.22, "square")
+	_streams["brick_wall_top"] = _pokey_arpeggio([1046.50], 0.065, 0.28, "square")
+	_streams["brick_armor"] = _pokey_sweep(0.065, 920.0, 1280.0, 0.26, "square", 0.28)
+
+	# Space Rocks — A Minor musical soundscape (heartbeat A2<->G2, triad rocks A2/C3/E3, laser A5->E5, thrust A1)
+	_streams["ast_beat_0"] = _pokey_arpeggio([110.00], 0.075, 0.34, "square")
+	_streams["ast_beat_1"] = _pokey_arpeggio([98.00], 0.075, 0.34, "square")
+	_streams["ast_laser"] = _pokey_sweep(0.095, 1760.0, 659.25, 0.26, "pulse25", 0.14)
+	_streams["ast_rock_lg"] = _pokey_noise(0.42, 1800.0, 220.0, 110.00, 0.46)
+	_streams["ast_rock_md"] = _pokey_noise(0.28, 2400.0, 320.0, 130.81, 0.40)
+	_streams["ast_rock_sm"] = _pokey_noise(0.17, 3200.0, 480.0, 164.81, 0.34)
+	_streams["ast_thrust"] = _pokey_noise(0.12, 520.0, 260.0, 55.00, 0.20)
 
 
 func play(sfx_name: String, pitch_jitter: float = 0.06, volume_offset_db: float = 0.0) -> void:
@@ -61,6 +92,18 @@ func play(sfx_name: String, pitch_jitter: float = 0.06, volume_offset_db: float 
 	player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	player.volume_db = -8.0 + volume_offset_db
 	player.play()
+
+
+# --- Pico-POKEY Hardware Synthesis Primitives ---
+
+func _q4(v: float) -> float:
+	return floorf(clampf(v, 0.0, 1.0) * 15.0) / 15.0
+
+
+func _osc_wave(phase01: float, wave: String) -> float:
+	if wave == "pulse25":
+		return 1.0 if phase01 < 0.25 else -1.0
+	return 1.0 if phase01 < 0.5 else -1.0
 
 
 func _pack_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
@@ -77,63 +120,86 @@ func _pack_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
 	return wav
 
 
-func _make_sweep(duration: float, start_freq: float, end_freq: float, amp: float, wave: String) -> AudioStreamWAV:
+func _pokey_sweep(duration: float, start_freq: float, end_freq: float, amp: float, wave: String, poly_mix: float) -> AudioStreamWAV:
 	var count := int(SAMPLE_RATE * duration)
 	var samples := PackedFloat32Array()
 	samples.resize(count)
+	var total_ticks := maxf(2.0, roundf(duration * TICK_HZ))
 	var phase := 0.0
+	var poly_phase := 0.0
+	var lfsr := 0x1F
+	var poly_hold := 1.0
 	for i in count:
 		var t := float(i) / float(count)
-		var freq := lerpf(start_freq, end_freq, t)
-		phase += TAU * freq / float(SAMPLE_RATE)
-		var env := (1.0 - t) * (1.0 - t)
-		var raw := sin(phase)
-		if wave == "square":
-			raw = 1.0 if raw >= 0.0 else -1.0
-		samples[i] = raw * env * amp
+		# 60Hz register-stepped pitch & 4-bit volume quantization
+		var step_t := floorf(t * total_ticks) / total_ticks
+		var freq := start_freq * pow(end_freq / start_freq, step_t)
+		phase = fmod(phase + freq / float(SAMPLE_RATE), 1.0)
+		var out := _osc_wave(phase, wave)
+		if poly_mix > 0.0:
+			poly_phase += (freq * 3.5) / float(SAMPLE_RATE)
+			if poly_phase >= 1.0:
+				poly_phase -= 1.0
+				var bit := ((lfsr >> 0) ^ (lfsr >> 2)) & 1
+				lfsr = (lfsr >> 1) | (bit << 4)
+				poly_hold = 1.0 if (lfsr & 1) == 1 else -1.0
+			out = out * (1.0 - poly_mix) + poly_hold * poly_mix
+		var env := _q4(pow(1.0 - step_t, 1.35))
+		samples[i] = out * env * amp
 	return _pack_wav(samples)
 
 
-func _make_explosion(duration: float, tone_freq: float, amp: float) -> AudioStreamWAV:
+func _pokey_noise(duration: float, start_clk: float, end_clk: float, sub_freq: float, amp: float) -> AudioStreamWAV:
 	var count := int(SAMPLE_RATE * duration)
 	var samples := PackedFloat32Array()
 	samples.resize(count)
-	var phase := 0.0
-	var smooth := 0.0
+	var total_ticks := maxf(4.0, roundf(duration * TICK_HZ))
+	var n_phase := 0.0
+	var s_phase := 0.0
+	var lfsr := 0x1FFFF
+	var n_hold := 1.0
 	for i in count:
 		var t := float(i) / float(count)
-		var env := pow(1.0 - t, 1.8)
-		var noise := randf_range(-1.0, 1.0)
-		smooth = lerpf(smooth, noise, 0.25)
-		var freq := lerpf(tone_freq, tone_freq * 0.35, t)
-		phase += TAU * freq / float(SAMPLE_RATE)
-		var sub := sin(phase) * 0.45
-		samples[i] = (smooth * 0.75 + sub) * env * amp
+		var step_t := floorf(t * total_ticks) / total_ticks
+		var clk := start_clk * pow(end_clk / start_clk, step_t)
+		n_phase += clk / float(SAMPLE_RATE)
+		if n_phase >= 1.0:
+			n_phase -= 1.0
+			var bit := ((lfsr >> 0) ^ (lfsr >> 5)) & 1
+			lfsr = (lfsr >> 1) | (bit << 16)
+			n_hold = 1.0 if (lfsr & 1) == 1 else -1.0
+		var sf := lerpf(sub_freq, sub_freq * 0.35, step_t)
+		s_phase = fmod(s_phase + sf / float(SAMPLE_RATE), 1.0)
+		var sub := 1.0 if s_phase < 0.5 else -1.0
+		var env := _q4(pow(1.0 - step_t, 1.65))
+		samples[i] = (n_hold * 0.72 + sub * 0.28) * env * amp
 	return _pack_wav(samples)
 
 
-func _make_arpeggio(notes: Array[float], note_len: float, amp: float) -> AudioStreamWAV:
+func _pokey_arpeggio(notes: Array[float], note_len: float, amp: float, wave: String) -> AudioStreamWAV:
 	var per_note := int(SAMPLE_RATE * note_len)
 	var count := per_note * notes.size()
 	var samples := PackedFloat32Array()
 	samples.resize(count)
+	var ticks_per_note := maxf(2.0, roundf(note_len * TICK_HZ))
 	var phase := 0.0
 	for n_idx in notes.size():
 		var freq := notes[n_idx]
 		for i in per_note:
 			var t := float(i) / float(per_note)
-			phase += TAU * freq / float(SAMPLE_RATE)
-			var env := minf(t * 14.0, 1.0) * (1.0 - t * 0.75)
-			var tri := (2.0 / PI) * asin(sin(phase))
-			samples[n_idx * per_note + i] = tri * env * amp
+			var step_t := floorf(t * ticks_per_note) / ticks_per_note
+			phase = fmod(phase + freq / float(SAMPLE_RATE), 1.0)
+			var env := _q4(1.0 - step_t * 0.75)
+			samples[n_idx * per_note + i] = _osc_wave(phase, wave) * env * amp
 	return _pack_wav(samples)
 
 
-func _make_jingle(lead: Array, bass: Array, step_len: float, amp: float) -> AudioStreamWAV:
+func _pokey_jingle(lead: Array, bass: Array, step_len: float, amp: float) -> AudioStreamWAV:
 	var per_step := int(SAMPLE_RATE * step_len)
 	var steps := lead.size()
 	var samples := PackedFloat32Array()
 	samples.resize(per_step * steps)
+	var ticks_per_step := maxf(2.0, roundf(step_len * TICK_HZ))
 	var p_lead := 0.0
 	var p_bass := 0.0
 	for s_idx in steps:
@@ -141,16 +207,51 @@ func _make_jingle(lead: Array, bass: Array, step_len: float, amp: float) -> Audi
 		var bf := float(bass[s_idx]) if s_idx < bass.size() else 0.0
 		for i in per_step:
 			var t := float(i) / float(per_step)
-			var env := minf(t * 22.0, 1.0) * (1.0 - t * 0.65)
+			var step_t := floorf(t * ticks_per_step) / ticks_per_step
+			var env := _q4(1.0 - step_t * 0.65)
 			var out := 0.0
 			if lf > 0.0:
 				p_lead = fmod(p_lead + lf / float(SAMPLE_RATE), 1.0)
-				# Bright 25% duty pulse wave for classic arcade lead
-				var pulse := 1.0 if p_lead < 0.25 else -1.0
-				out += pulse * 0.60 * env
+				out += _osc_wave(p_lead, "pulse25") * 0.58 * env
 			if bf > 0.0:
 				p_bass = fmod(p_bass + bf / float(SAMPLE_RATE), 1.0)
-				var tri := 4.0 * absf(p_bass - 0.5) - 1.0
-				out += tri * 0.45 * env
+				out += _osc_wave(p_bass, "square") * 0.38 * env
 			samples[s_idx * per_step + i] = out * amp
+	return _pack_wav(samples)
+
+
+func _pokey_flea_drop(duration: float, start_freq: float, end_freq: float, amp: float) -> AudioStreamWAV:
+	var count := int(SAMPLE_RATE * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var total_ticks := maxf(4.0, roundf(duration * TICK_HZ))
+	var phase := 0.0
+	var sub_phase := 0.0
+	for i in count:
+		var t := float(i) / float(count)
+		var step_t := floorf(t * total_ticks) / total_ticks
+		var freq := start_freq * pow(end_freq / start_freq, step_t)
+		phase = fmod(phase + freq / float(SAMPLE_RATE), 1.0)
+		sub_phase = fmod(sub_phase + (freq * 0.5) / float(SAMPLE_RATE), 1.0)
+		var sq := _osc_wave(phase, "square")
+		var sub := _osc_wave(sub_phase, "square")
+		var env := _q4(minf((1.0 - t) * 16.0, 1.0) * lerpf(0.50, 1.0, step_t))
+		samples[i] = (sq * 0.55 + sub * 0.45) * env * amp
+	return _pack_wav(samples)
+
+
+func _pokey_crawler_thump() -> AudioStreamWAV:
+	var duration := 0.055
+	var count := int(SAMPLE_RATE * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(count)
+	var total_ticks := maxf(3.0, roundf(duration * TICK_HZ))
+	var phase := 0.0
+	for i in count:
+		var t := float(i) / float(count)
+		var step_t := floorf(t * total_ticks) / total_ticks
+		var freq := lerpf(92.0, 580.0, pow(step_t, 2.5))
+		phase = fmod(phase + freq / float(SAMPLE_RATE), 1.0)
+		var env := _q4(1.0 - step_t * 0.72)
+		samples[i] = _osc_wave(phase, "square") * env * 0.28
 	return _pack_wav(samples)

@@ -15,7 +15,7 @@ border_color = Color(0.22, 0.96, 1, 0.45)
 [sub_resource type="ViewportTexture" id="ViewportTexture_crt"]
 viewport_path = NodePath("LowResViewport")
 
-[node name="Snake" type="Control"]
+[node name="Slither" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

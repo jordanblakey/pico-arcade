@@ -7,14 +7,15 @@ const CRT_WEB_SHADER := preload("res://shared/crt_web.gdshader")
 const SAVE_PATH := "user://arcade_save.json"
 const MAX_PROFILES := 3
 const MAX_TOP_SCORES := 3
+const SFX_STEPS := [100, 75, 50, 25, 0]
 
 const DEFAULT_CONTROLS := {
-	"Asteroids": [
+	"Space Rocks": [
 		["ARROWS / D-PAD", "Left/Right to Rotate, Up to Thrust"],
 		["Z  /  A", "Fire Laser"],
 		["X  /  B", "Hyperspace Warp"],
 	],
-	"Pong": [
+	"Ping": [
 		["P1  (W / S)", "Move Left Paddle"],
 		["P2  (UP / DOWN)", "Move Right Paddle"],
 	],
@@ -26,6 +27,7 @@ var active_initials: String = ""
 var _save_data: Dictionary = {
 	"profiles": [null, null, null],
 	"leaderboards": {},
+	"settings": {"sfx_volume": 100},
 }
 
 var _pause_layer: CanvasLayer
@@ -45,6 +47,7 @@ var _crt_layer: CanvasLayer
 var _title_label: Label
 var _controls_box: VBoxContainer
 var _resume_btn: Button
+var _audio_btn: Button
 var _hub_btn: Button
 var _stick_dir := 0
 
@@ -54,6 +57,7 @@ func _ready() -> void:
 	_register_arcade_inputs()
 	_load_save_data()
 	_build_pause_menu()
+	_apply_audio_settings()
 	_build_crt_overlay()
 
 
@@ -183,7 +187,7 @@ func record_score(game_id: String, score: int) -> int:
 
 
 func _load_save_data() -> void:
-	_save_data = {"profiles": [null, null, null], "leaderboards": {}}
+	_save_data = {"profiles": [null, null, null], "leaderboards": {}, "settings": {"sfx_volume": 100}}
 	if FileAccess.file_exists(SAVE_PATH):
 		var raw := FileAccess.get_file_as_string(SAVE_PATH)
 		var parsed: Variant = JSON.parse_string(raw)
@@ -195,6 +199,8 @@ func _load_save_data() -> void:
 				_save_data["profiles"] = p.slice(0, MAX_PROFILES)
 			if parsed.has("leaderboards") and parsed["leaderboards"] is Dictionary:
 				_save_data["leaderboards"] = parsed["leaderboards"]
+			if parsed.has("settings") and parsed["settings"] is Dictionary:
+				_save_data["settings"] = parsed["settings"]
 			return
 
 	# One-time migration from legacy ConfigFile score if present
@@ -321,6 +327,9 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("arcade_down"):
 		get_viewport().set_input_as_handled()
 		_move_pause_focus(1)
+	elif (event.is_action_pressed("arcade_left") or event.is_action_pressed("arcade_right")) and _pause_vp.gui_get_focus_owner() == _audio_btn:
+		get_viewport().set_input_as_handled()
+		_cycle_sfx_volume(-1 if event.is_action_pressed("arcade_left") else 1)
 
 
 func _open_pause_menu(current_scene: Node) -> void:
@@ -394,13 +403,36 @@ func _move_gameover_focus(dir: int) -> void:
 
 
 func _move_pause_focus(dir: int) -> void:
-	var buttons: Array[Button] = [_resume_btn, _hub_btn]
+	var buttons: Array[Button] = [_resume_btn, _audio_btn, _hub_btn]
 	var focused := _pause_vp.gui_get_focus_owner()
 	var idx := buttons.find(focused)
 	if idx == -1:
 		buttons[0].grab_focus()
 	else:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+
+
+func _cycle_sfx_volume(step_dir: int = 1) -> void:
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100})
+	var cur := int(settings.get("sfx_volume", 100))
+	var idx := SFX_STEPS.find(cur)
+	if idx == -1:
+		idx = 0
+	var next_idx := (idx + step_dir + SFX_STEPS.size()) % SFX_STEPS.size()
+	settings["sfx_volume"] = SFX_STEPS[next_idx]
+	_save_data["settings"] = settings
+	_apply_audio_settings()
+	_write_save_data()
+
+
+func _apply_audio_settings() -> void:
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100})
+	var vol := int(settings.get("sfx_volume", 100))
+	AudioServer.set_bus_mute(0, vol <= 0)
+	if vol > 0:
+		AudioServer.set_bus_volume_db(0, linear_to_db(float(vol) / 100.0))
+	if _audio_btn != null:
+		_audio_btn.text = "SFX: MUTE" if vol <= 0 else "SFX: %d%%" % vol
 
 
 func _on_pause_gui_input(event: InputEvent) -> void:
@@ -501,13 +533,19 @@ func _build_pause_menu() -> void:
 
 	_resume_btn = Button.new()
 	_resume_btn.text = "RESUME"
-	_resume_btn.custom_minimum_size = Vector2(0, 22)
+	_resume_btn.custom_minimum_size = Vector2(0, 20)
 	_resume_btn.pressed.connect(_resume_game)
 	vbox.add_child(_resume_btn)
 
+	_audio_btn = Button.new()
+	_audio_btn.text = "SFX: 100%"
+	_audio_btn.custom_minimum_size = Vector2(0, 20)
+	_audio_btn.pressed.connect(_cycle_sfx_volume.bind(1))
+	vbox.add_child(_audio_btn)
+
 	_hub_btn = Button.new()
 	_hub_btn.text = "RETURN TO HUB"
-	_hub_btn.custom_minimum_size = Vector2(0, 22)
+	_hub_btn.custom_minimum_size = Vector2(0, 20)
 	_hub_btn.pressed.connect(_return_to_hub)
 	vbox.add_child(_hub_btn)
 

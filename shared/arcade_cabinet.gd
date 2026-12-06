@@ -1,0 +1,83 @@
+class_name ArcadeCabinet
+extends Control
+## Shared 320x240 (4:3) PICO-8 cabinet wrapper for Pico Arcade cartridges.
+## Handles SubViewport scaling, RetroSFX, Pause controls help, Game Over modal,
+## and automatic 320x240 mouse coordinate forwarding for trackball/aiming games.
+
+@onready var low_res_vp: SubViewport = $LowResViewport
+@onready var screen_display: TextureRect = $Center/Frame/ScreenDisplay
+@onready var sfx: Node = $RetroSFX
+@onready var controls_label: Label = $ControlsLabel
+
+var world: Node2D
+var _pause_controls: Array = []
+var _controls_kb := ""
+var _controls_pad := ""
+var _game_over := false
+var _controls_faded := false
+
+
+func get_controls_help() -> Array:
+	return _pause_controls
+
+
+func mount_world(world_script: Script, pause_controls: Array, kb_hint: String, pad_hint: String) -> void:
+	randomize()
+	_pause_controls = pause_controls
+	_controls_kb = kb_hint
+	_controls_pad = pad_hint
+	controls_label.text = kb_hint
+
+	screen_display.gui_input.connect(_on_screen_gui_input)
+
+	world = world_script.new()
+	world.set("sfx", sfx)
+	low_res_vp.add_child(world)
+	if world.has_signal("game_over_triggered"):
+		world.connect("game_over_triggered", _on_game_over)
+	if world.has_signal("player_acted"):
+		world.connect("player_acted", _on_player_acted)
+
+	_start_game()
+
+
+func _start_game() -> void:
+	_game_over = false
+	ArcadeManager.hide_game_over()
+	if world and world.has_method("start_new_game"):
+		world.call("start_new_game")
+
+
+func _on_screen_gui_input(event: InputEvent) -> void:
+	if _game_over or world == null or not low_res_vp.is_inside_tree():
+		return
+	if event is InputEventMouseMotion or event is InputEventMouseButton:
+		var scale_v := Vector2(320.0, 240.0) / screen_display.size
+		var vp_pos: Vector2 = event.position * scale_v
+		if world.has_method("handle_mouse_input"):
+			world.call("handle_mouse_input", event, vp_pos)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.35):
+		if _controls_pad != "":
+			controls_label.text = _controls_pad
+	elif event is InputEventKey and event.pressed:
+		if _controls_kb != "":
+			controls_label.text = _controls_kb
+
+	if _game_over:
+		if event.is_action_pressed("arcade_a") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R):
+			_start_game()
+
+
+func _on_game_over(score: int, best: int, rank: int) -> void:
+	_game_over = true
+	ArcadeManager.show_game_over(score, best, rank, _start_game)
+
+
+func _on_player_acted() -> void:
+	if _controls_faded:
+		return
+	_controls_faded = true
+	controls_label.visible = false

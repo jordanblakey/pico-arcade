@@ -37,6 +37,10 @@ var _active_ufo: Area2D = null
 var _ufo_timer := 16.0
 var _ufo_shots: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
+var _beat_timer := 0.0
+var _beat_toggle := false
+var _wave_elapsed := 0.0
+var _thrust_sfx_timer := 0.0
 
 
 func _ready() -> void:
@@ -68,6 +72,10 @@ func start_new_game() -> void:
 	_ufo_timer = randf_range(14.0, 20.0)
 	_ufo_shots.clear()
 	_popups.clear()
+	_beat_timer = 0.5
+	_beat_toggle = false
+	_wave_elapsed = 0.0
+	_thrust_sfx_timer = 0.0
 
 	ship.respawn(VIEW_SIZE * 0.5, 2.2)
 	_start_next_wave()
@@ -92,9 +100,30 @@ func _process(delta: float) -> void:
 
 	_update_ufo_and_shots(delta)
 
+	# A-Minor 2-note accelerating heartbeat (A2 <-> G2) + low A1 ship thrust rumble
+	if not _game_over and ship.alive:
+		_wave_elapsed += delta
+		_beat_timer -= delta
+		if _beat_timer <= 0.0:
+			var tempo := maxf(0.24, 0.78 - _wave_elapsed * 0.012 - float(wave - 1) * 0.04)
+			_beat_timer = tempo
+			if sfx:
+				sfx.play("ast_beat_0" if _beat_toggle else "ast_beat_1", 0.0, -4.0)
+			_beat_toggle = not _beat_toggle
+
+		if ship._is_thrusting:
+			_thrust_sfx_timer -= delta
+			if _thrust_sfx_timer <= 0.0:
+				_thrust_sfx_timer = 0.095
+				if sfx:
+					sfx.play("ast_thrust", 0.03, -4.0)
+		else:
+			_thrust_sfx_timer = 0.0
+
 
 func _start_next_wave() -> void:
 	wave += 1
+	_wave_elapsed = 0.0
 	_show_banner("WAVE %d" % wave, P8.BLUE)
 
 	var count := mini(3 + wave, 11)
@@ -134,7 +163,7 @@ func _on_ship_fired(pos: Vector2, direction: Vector2, ship_velocity: Vector2) ->
 	bullet.setup(pos, direction, ship_velocity)
 	bullets_layer.add_child(bullet)
 	if sfx:
-		sfx.play("laser", 0.08, -2.0)
+		sfx.play("ast_laser", 0.02, -2.0)
 	_rumble(0.18, 0.0, 0.05)
 
 
@@ -159,19 +188,19 @@ func _on_asteroid_destroyed(pos: Vector2, asteroid_size: int, points: int, _colo
 
 	match asteroid_size:
 		0:
-			if sfx: sfx.play("explosion_large", 0.08)
+			if sfx: sfx.play("ast_rock_lg", 0.02)
 			_add_trauma(0.45)
 			_rumble(0.35, 0.45, 0.16)
 			_spawn_burst(pos, [P8.WHITE, P8.BLUE, P8.INDIGO, P8.DARK_BLUE], 14, 72.0, 0.42)
 			_split_asteroid(pos, 1)
 		1:
-			if sfx: sfx.play("explosion_medium", 0.10)
+			if sfx: sfx.play("ast_rock_md", 0.02)
 			_add_trauma(0.30)
 			_rumble(0.25, 0.25, 0.11)
 			_spawn_burst(pos, [P8.WHITE, P8.PINK, P8.RED, P8.DARK_PURPLE], 10, 62.0, 0.34)
 			_split_asteroid(pos, 2)
 		_:
-			if sfx: sfx.play("explosion_small", 0.12)
+			if sfx: sfx.play("ast_rock_sm", 0.02)
 			_add_trauma(0.18)
 			_rumble(0.20, 0.10, 0.07)
 			_spawn_burst(pos, [P8.WHITE, P8.YELLOW, P8.ORANGE, P8.RED], 8, 55.0, 0.28)

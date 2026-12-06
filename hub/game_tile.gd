@@ -198,6 +198,25 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(gx - 4, gy - 1, 1, 2), P8.BLUE, true)
 			draw_rect(Rect2(gx + 1, gy - 1, 1, 2), P8.BLUE, true)
 
+		"crawler":
+			# Segmented crawler weaving past two mushrooms
+			var segs := [
+				Vector2(-16, -6), Vector2(-10, -6), Vector2(-4, -6),
+				Vector2(2, -6), Vector2(8, -2), Vector2(14, -2),
+			]
+			for i in segs.size():
+				var sc: Color = P8.RED if i == segs.size() - 1 else P8.GREEN
+				var p: Vector2 = center + segs[i]
+				draw_rect(Rect2(p.x - 3, p.y - 3, 6, 5), sc, true)
+				draw_rect(Rect2(p.x - 2, p.y + 2, 1, 1), P8.YELLOW, true)
+				draw_rect(Rect2(p.x + 1, p.y + 2, 1, 1), P8.YELLOW, true)
+			# Mushroom below
+			draw_rect(Rect2(center.x - 12, center.y + 3, 8, 3), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 10, center.y + 6, 4, 3), P8.PEACH, true)
+			# Blaster + dart
+			draw_rect(Rect2(center.x + 4, center.y + 6, 6, 4), P8.WHITE, true)
+			draw_rect(Rect2(center.x + 6, center.y + 2, 2, 3), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

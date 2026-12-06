@@ -6,7 +6,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mi230"]
 size = Vector2(1152, 20)
 
-[node name="Pong" type="Node2D" unique_id=726318618]
+[node name="Ping" type="Node2D" unique_id=726318618]
 
 [node name="Background" type="ColorRect" parent="." unique_id=1101004120]
 offset_right = 1152.0

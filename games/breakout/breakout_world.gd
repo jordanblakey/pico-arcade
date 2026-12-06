@@ -199,18 +199,18 @@ func _on_ball_hit_paddle() -> void:
 	combo = 0
 	hud_draw.queue_redraw()
 	if sfx:
-		sfx.play("laser", 0.04, -5.0)
+		sfx.play("brick_paddle", 0.0, -2.0)
 	_rumble(0.14, 0.0, 0.04)
 
 
-func _on_ball_hit_wall() -> void:
+func _on_ball_hit_wall(is_top: bool) -> void:
 	if sfx:
-		sfx.play("explosion_small", 0.15, -9.0)
+		sfx.play("brick_wall_top" if is_top else "brick_wall_side", 0.0, -3.0)
 
 
 func _on_brick_damaged(pos: Vector2, _color: Color) -> void:
 	if sfx:
-		sfx.play("explosion_small", 0.05, -3.0)
+		sfx.play("brick_armor", 0.03, -2.0)
 	_spawn_burst(pos, [P8.WHITE, P8.LIGHT_GRAY, P8.DARK_GRAY], 5, 45.0, 0.22)
 	_add_trauma(0.14)
 	_rumble(0.18, 0.10, 0.05)
@@ -224,9 +224,10 @@ func _on_brick_broken(pos: Vector2, points: int, color: Color) -> void:
 	best_score = maxi(best_score, score)
 	hud_draw.queue_redraw()
 
-	var pitch_boost := minf(combo * 0.06, 0.55)
+	# Ascending major-scale tone from bottom row (0) up to top row (5)
+	var row_from_bottom := clampi(5 - int(roundf((pos.y - 38.0) / 10.0)), 0, 5)
 	if sfx:
-		sfx.play("explosion_small", 0.03, -2.0 + pitch_boost)
+		sfx.play("brick_%d" % row_from_bottom, 0.0, -1.0)
 	_spawn_burst(pos, [P8.WHITE, color, P8.DARK_BLUE], 8, 55.0, 0.28)
 	_add_trauma(0.16)
 	_rumble(0.22, 0.12, 0.06)

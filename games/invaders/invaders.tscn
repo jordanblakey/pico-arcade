@@ -27,7 +27,7 @@ border_color = Color(1, 0, 0.301961, 1)
 [sub_resource type="ViewportTexture" id="ViewportTexture_crt"]
 viewport_path = NodePath("LowResViewport")
 
-[node name="Invaders" type="Control"]
+[node name="Astro Intruders" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

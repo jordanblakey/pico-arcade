@@ -2,7 +2,7 @@ extends CharacterBody2D
 ## 320x240 PICO-8 Breakout ball with discrete palette-stepped trail (zero alpha!).
 
 signal hit_paddle
-signal hit_wall
+signal hit_wall(is_top: bool)
 signal lost(ball: CharacterBody2D)
 
 const P8 := preload("res://shared/pico8.gd")
@@ -63,9 +63,10 @@ func _physics_process(delta: float) -> void:
 			velocity = velocity.normalized() * current_speed
 			collider.hit()
 		else:
-			velocity = velocity.bounce(collision.get_normal())
+			var n := collision.get_normal()
+			velocity = velocity.bounce(n)
 			_enforce_min_vertical()
-			hit_wall.emit()
+			hit_wall.emit(n.y > 0.5)
 
 	if position.y > VIEW_H + 10.0:
 		lost.emit(self)

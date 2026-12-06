@@ -10,18 +10,18 @@ A PICO-8 palette retro fantasy console featuring a growing collection of 18 clas
 
 ## Screenshots
 
-| Arcade Hub | Space Invaders | Pakku Pakku |
+| Arcade Hub | Astro Intruders | Pakku |
 | :---: | :---: | :---: |
-| ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Space Invaders](marketing/screenshots/12_invaders.png) | ![Pakku Pakku](marketing/screenshots/14_pakku.png) |
+| ![Arcade Hub](marketing/screenshots/02_arcade_hub.png) | ![Astro Intruders](marketing/screenshots/12_invaders.png) | ![Pakku](marketing/screenshots/14_pakku.png) |
 
 ## Playable Cartridges (6 / 18)
 
-- **Pong (1972)** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
-- **Asteroids (1979)** (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting UFOs, and Hyperspace.
-- **Breakout (1976)** (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, and Arkanoid power-ups (`W`, `3`, `+`).
-- **Snake (1976)** (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, and Turbo boost.
-- **Space Invaders (1978)** (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note heartbeat, destructible bunkers, and Mystery UFO.
-- **Pakku Pakku (1980)** (`games/pakku/pakku.tscn`) — Symmetric maze, 4 authentic ghost AIs, pre-turn cornering, power pellets, and bonus fruits.
+- **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
+- **Space Rocks** (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, and Hyperspace.
+- **Brickout** (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, and power-ups (`W`, `3`, `+`).
+- **Slither** (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, and Turbo boost.
+- **Astro Intruders** (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note heartbeat, destructible bunkers, and Mystery UFO.
+- **Pakku** (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, and bonus fruits.
 
 ## Universal Controls
 
