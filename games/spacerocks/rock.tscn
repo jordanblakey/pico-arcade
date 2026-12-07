@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://games/asteroids/asteroid.gd" id="1_asteroid"]
+[ext_resource type="Script" path="res://games/spacerocks/rock.gd" id="1_asteroid"]
 
 [node name="Asteroid" type="Area2D"]
 collision_layer = 4

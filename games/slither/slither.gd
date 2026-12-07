@@ -1,7 +1,7 @@
 extends ArcadeCabinet
 ## Slither host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
-const WORLD_SCRIPT := preload("res://games/snake/snake_world.gd")
+const WORLD_SCRIPT := preload("res://games/slither/slither_world.gd")
 
 
 func _ready() -> void:

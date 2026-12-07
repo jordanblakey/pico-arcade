@@ -6,9 +6,9 @@ signal player_acted
 
 const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
-const BULLET_SCENE := preload("res://games/asteroids/bullet.tscn")
-const ASTEROID_SCENE := preload("res://games/asteroids/asteroid.tscn")
-const UFO_SCRIPT := preload("res://games/asteroids/ufo.gd")
+const BULLET_SCENE := preload("res://games/spacerocks/bullet.tscn")
+const ASTEROID_SCENE := preload("res://games/spacerocks/rock.tscn")
+const UFO_SCRIPT := preload("res://games/spacerocks/ufo.gd")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
 const GAME_ID := "asteroids"
 const EXTRA_LIFE_STEP := 5000

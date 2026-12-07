@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://games/asteroids/asteroids_world.gd" id="1_world"]
-[ext_resource type="Script" path="res://games/asteroids/starfield.gd" id="2_stars"]
-[ext_resource type="PackedScene" path="res://games/asteroids/ship.tscn" id="3_ship"]
+[ext_resource type="Script" path="res://games/spacerocks/spacerocks_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://games/spacerocks/starfield.gd" id="2_stars"]
+[ext_resource type="PackedScene" path="res://games/spacerocks/ship.tscn" id="3_ship"]
 
 [node name="AsteroidsWorld" type="Node2D"]
 script = ExtResource("1_world")

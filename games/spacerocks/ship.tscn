@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3]
 
-[ext_resource type="Script" path="res://games/asteroids/ship.gd" id="1_ship"]
+[ext_resource type="Script" path="res://games/spacerocks/ship.gd" id="1_ship"]
 
 [node name="Ship" type="Area2D"]
 collision_layer = 1

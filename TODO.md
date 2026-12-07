@@ -39,7 +39,7 @@ Goal: Every cabinet plays with immediate classic parity on Stage 1, then evolves
 
 ## Plan #3 — Steam Release Prep
 - [x] Proprietary `LICENSE` (All Rights Reserved), `THIRD_PARTY_LICENSES.md` (Godot MIT + Silkscreen OFL), and in-game title screen copyright notice
-- [ ] Align internal folder/file names to in-game cabinet names (`pong`→`ping`, `breakout`→`brickout`, `snake`→`slither`, `invaders`→`astrointruders`, `asteroids`→`spacerocks`, `xalaga`→`zalaxa`) while preserving existing save-file `GAME_ID` keys (or migrating cleanly)
+- [x] Align internal folder/file names to in-game cabinet names (`pong`→`ping`, `breakout`→`brickout`, `snake`→`slither`, `invaders`→`astrointruders`, `asteroids`→`spacerocks`, `xalaga`→`zalaxa`) while preserving existing save-file `GAME_ID` keys
 - [ ] Achievements / Trophy cabinet per game (e.g., Bronze / Silver / Gold score milestones & challenge feats)
 - [ ] Steam Deck controller verification & native Steam build/packaging
 - [ ] Store page capsule art, trailer (from Attract Mode footage), and playtest pass across all 18 cabinets

@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://shared/arcade_cabinet.tscn" id="1_cab"]
-[ext_resource type="Script" path="res://games/snake/snake.gd" id="2_sn"]
+[ext_resource type="Script" path="res://games/slither/slither.gd" id="2_sn"]
 
 [node name="Slither" instance=ExtResource("1_cab")]
 script = ExtResource("2_sn")

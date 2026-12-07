@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://eii48lcw7sy4"]
 
-[ext_resource type="Script" uid="uid://dthj8hit8hjda" path="res://games/pong/ball.gd" id="1_000tm"]
+[ext_resource type="Script" uid="uid://dthj8hit8hjda" path="res://games/ping/ball.gd" id="1_000tm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_mi230"]
 size = Vector2(16, 16)

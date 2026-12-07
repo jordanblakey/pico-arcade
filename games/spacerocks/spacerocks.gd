@@ -1,7 +1,7 @@
 extends ArcadeCabinet
 ## Space Rocks host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
-const WORLD_SCENE := preload("res://games/asteroids/asteroids_world.tscn")
+const WORLD_SCENE := preload("res://games/spacerocks/spacerocks_world.tscn")
 
 
 func _ready() -> void:

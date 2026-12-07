@@ -1,7 +1,7 @@
 extends ArcadeCabinet
 ## Astro Intruders host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
-const WORLD_SCRIPT := preload("res://games/invaders/invaders_world.gd")
+const WORLD_SCRIPT := preload("res://games/astrointruders/astrointruders_world.gd")
 
 
 func _ready() -> void:

@@ -1,7 +1,7 @@
 extends ArcadeCabinet
 ## Ping host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
-const WORLD_SCRIPT := preload("res://games/pong/pong_world.gd")
+const WORLD_SCRIPT := preload("res://games/ping/ping_world.gd")
 
 
 func _ready() -> void:

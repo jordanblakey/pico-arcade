@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://shared/arcade_cabinet.tscn" id="1_cab"]
-[ext_resource type="Script" path="res://games/invaders/invaders.gd" id="2_inv"]
+[ext_resource type="Script" path="res://games/astrointruders/astrointruders.gd" id="2_inv"]
 
 [node name="Astro Intruders" instance=ExtResource("1_cab")]
 script = ExtResource("2_inv")

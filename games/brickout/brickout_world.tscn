@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://games/breakout/breakout_world.gd" id="1_world"]
-[ext_resource type="Script" path="res://games/breakout/paddle.gd" id="2_paddle"]
+[ext_resource type="Script" path="res://games/brickout/brickout_world.gd" id="1_world"]
+[ext_resource type="Script" path="res://games/brickout/paddle.gd" id="2_paddle"]
 
 [node name="BreakoutWorld" type="Node2D"]
 script = ExtResource("1_world")

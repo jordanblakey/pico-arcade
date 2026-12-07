@@ -20,18 +20,18 @@ A 16-color retro 4:3 CRT fantasy console featuring a complete collection of **18
 
 ## Playable Cabinets (18 / 18)
 
-- **Ping** *(1972 · C Major)* (`games/pong/pong.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard with smash & fake-out curveballs) & 2P Local paddle rally (Keyboard & 2-Gamepad support) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
-- **Brickout** *(1976 · C Major)* (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
-- **Slither** *(1976 · F Lydian)* (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.
+- **Ping** *(1972 · C Major)* (`games/ping/ping.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard with smash & fake-out curveballs) & 2P Local paddle rally (Keyboard & 2-Gamepad support) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
+- **Brickout** *(1976 · C Major)* (`games/brickout/brickout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
+- **Slither** *(1976 · F Lydian)* (`games/slither/slither.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.
 - **Tank Duel** *(1977 · G Mixolydian)* (`games/tankduel/tankduel.tscn`) — Twin-stick / WASD+Mouse ricochet tank battles across 3 arenas with BFS 4-class tactical AI, predictive bank shots, shell clashing, and 3-HP shields.
-- **Astro Intruders** *(1978 · C Phrygian)* (`games/invaders/invaders.tscn`) — 55 animated pixel aliens, accelerating 4-note Phrygian march, destructible bunkers, and Mystery UFO.
-- **Space Rocks** *(1979 · A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
+- **Astro Intruders** *(1978 · C Phrygian)* (`games/astrointruders/astrointruders.tscn`) — 55 animated pixel aliens, accelerating 4-note Phrygian march, destructible bunkers, and Mystery UFO.
+- **Space Rocks** *(1979 · A Minor)* (`games/spacerocks/spacerocks.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
 - **Moon Drop** *(1979 · D Dorian)* (`games/moondrop/moondrop.tscn`) — Vector-inspired lunar lander with scarce fuel-as-life, 2X/3X/5X pads, live flight telemetry, Stage 2+ solar wind & floating fuel pods, and Stage 3+ micrometeorites.
 - **Pakku** *(1980 · C Major)* (`games/pakku/pakku.tscn`) — Symmetric maze, 4 distinct ghost AIs, pre-turn cornering, power pellets, bonus fruits, and custom 2-voice chiptune jingle.
 - **Sky Shield** *(1980 · F♯ Harmonic Minor)* (`games/skyshield/skyshield.tscn`) — 3 interceptor batteries, 6 cities, splitting MIRV warheads, Stage 2+ Smart Bombs & Bomber Jet / Orbital Satellite, and dual 1:1 Mouse + Gamepad crosshair.
 - **Crawler** *(1981 · G Diminished)* (`games/crawler/crawler.tscn`) — Splitting crawler chain, 4-HP mushroom field, diving Spider, Spore Beetle, Blight Wasp, and dual 1:1 Mouse + Gamepad controls.
 - **Toady** *(1981 · D Major Pentatonic)* (`games/toady/toady.tscn`) — 5-lane highway, 5-lane river with drifting logs & 4-stage diving turtles, 5 home bays, bonus fireflies, Stage 2 median snake, and Stage 3+ snapping alligators.
-- **Zalaxa** *(1981 · B♭ Hirajoshi)* (`games/xalaga/xalaga.tscn`) — Swooping enemy squadrons, 2-HP Commander Bosses, Stage 2+ Tractor Beam capture & Dual Fighter rescue, and every-3rd-stage Challenging Stages.
+- **Zalaxa** *(1981 · B♭ Hirajoshi)* (`games/zalaxa/zalaxa.tscn`) — Swooping enemy squadrons, 2-HP Commander Bosses, Stage 2+ Tractor Beam capture & Dual Fighter rescue, and every-3rd-stage Challenging Stages.
 - **Vortex** *(1981 · E Whole-Tone)* (`games/vortex/vortex.tscn`) — 3D perspective color-vector tube shooter with 6 web shapes, Flippers, Tankers, Spikers, Fuseballs, Superzapper, and high-speed Warp Tunnels.
 - **Star Guard** *(1981 · F Minor)* (`games/starguard/starguard.tscn`) — Horizontal wrap-around planet defense with live top Scanner Radar, Lander abduction & mid-air Humanoid rescues, Mutants, Smart Bombs, and Wave 2+ Bombers & Pods.
 - **Barrel Run** *(1981 · C Blues)* (`games/barrelrun/barrelrun.tscn`) — Classic single-screen girder platformer with ladders, jump-over-barrel bonuses, oil-drum fireballs, smashing Hammer frenzy, Stage 2+ wild bouncing barrels, and 4 cycling stage color themes.

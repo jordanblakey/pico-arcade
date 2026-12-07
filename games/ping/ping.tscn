@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://shared/arcade_cabinet.tscn" id="1_cab"]
-[ext_resource type="Script" path="res://games/pong/pong.gd" id="2_pg"]
+[ext_resource type="Script" path="res://games/ping/ping.gd" id="2_pg"]
 
 [node name="Pong" instance=ExtResource("1_cab")]
 script = ExtResource("2_pg")

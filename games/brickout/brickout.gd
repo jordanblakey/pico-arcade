@@ -1,7 +1,7 @@
 extends ArcadeCabinet
 ## Brickout host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
-const WORLD_SCENE := preload("res://games/breakout/breakout_world.tscn")
+const WORLD_SCENE := preload("res://games/brickout/brickout_world.tscn")
 
 
 func _ready() -> void:

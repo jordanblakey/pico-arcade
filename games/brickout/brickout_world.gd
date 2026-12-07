@@ -6,9 +6,9 @@ signal player_acted
 
 const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
-const BRICK_SCRIPT := preload("res://games/breakout/brick.gd")
-const BALL_SCRIPT := preload("res://games/breakout/ball.gd")
-const POWERUP_SCRIPT := preload("res://games/breakout/powerup.gd")
+const BRICK_SCRIPT := preload("res://games/brickout/brick.gd")
+const BALL_SCRIPT := preload("res://games/brickout/ball.gd")
+const POWERUP_SCRIPT := preload("res://games/brickout/powerup.gd")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
 const GAME_ID := "breakout"
 const VIEW_SIZE := Vector2(320.0, 240.0)
