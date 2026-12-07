@@ -171,23 +171,16 @@ func _init_sfx() -> void:
 			_bgm_normal_stream = _cached_bgm_normal
 			_bgm_hammer_stream = _cached_bgm_hammer
 			_bgm_player.stream = _bgm_normal_stream
-		elif not OS.has_feature("web"):
-			var sfx_ref: RetroSFX = sfx
-			_bgm_thread = Thread.new()
-			_bgm_thread.start(func() -> void:
-				var norm: AudioStream = sfx_ref.make_music_loop(lead, bass, step, 0.20, harm)
-				_cached_bgm_normal = norm
-				call_deferred("_on_bgm_normal_ready", norm)
-				var ham: AudioStream = sfx_ref.make_music_loop(ham_lead, ham_bass, 0.095, 0.24)
-				_cached_bgm_hammer = ham
-				call_deferred("_on_bgm_hammer_ready", ham)
-			)
 		else:
-			_bgm_normal_stream = sfx.make_music_loop(lead, bass, step, 0.20, harm)
-			_bgm_hammer_stream = sfx.make_music_loop(ham_lead, ham_bass, 0.095, 0.24)
-			_cached_bgm_normal = _bgm_normal_stream
-			_cached_bgm_hammer = _bgm_hammer_stream
-			_bgm_player.stream = _bgm_normal_stream
+			sfx.make_music_loop_async(lead, bass, step, 0.20, harm, func(norm: AudioStreamWAV) -> void:
+				_cached_bgm_normal = norm
+				_on_bgm_normal_ready(norm)
+				if _cached_bgm_hammer == null and is_inside_tree() and sfx != null:
+					sfx.make_music_loop_async(ham_lead, ham_bass, 0.095, 0.24, [], func(ham: AudioStreamWAV) -> void:
+						_cached_bgm_hammer = ham
+						_on_bgm_hammer_ready(ham)
+					)
+			)
 
 
 func _on_bgm_normal_ready(stream: AudioStream) -> void:

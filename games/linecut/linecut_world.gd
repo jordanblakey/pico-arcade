@@ -138,18 +138,11 @@ func _init_sfx() -> void:
 		if _cached_bgm != null:
 			_bgm_stream = _cached_bgm
 			_bgm_player.stream = _bgm_stream
-		elif not OS.has_feature("web"):
-			var sfx_ref: RetroSFX = sfx
-			_bgm_thread = Thread.new()
-			_bgm_thread.start(func() -> void:
-				var norm: AudioStream = sfx_ref.make_music_loop(lead, bass, step, 0.18, harm)
-				_cached_bgm = norm
-				call_deferred("_on_bgm_ready", norm)
-			)
 		else:
-			_bgm_stream = sfx.make_music_loop(lead, bass, step, 0.18, harm)
-			_cached_bgm = _bgm_stream
-			_bgm_player.stream = _bgm_stream
+			sfx.make_music_loop_async(lead, bass, step, 0.18, harm, func(norm: AudioStreamWAV) -> void:
+				_cached_bgm = norm
+				_on_bgm_ready(norm)
+			)
 
 
 func _on_bgm_ready(stream: AudioStream) -> void:

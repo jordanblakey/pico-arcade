@@ -63,11 +63,12 @@ var _clear_timer := 0.0
 var _sparks: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
 var _bgm_player: AudioStreamPlayer = null
-var _bgm_tracks: Dictionary = {}   # key = track_idx (normal 148 BPM) or track_idx + 10 (panic 186 BPM)
+var _want_track := -1
 var _current_track := -1
 var _panic_bgm := false
-var _bgm_thread: Thread = null
-var _bgm_mutex: Mutex = Mutex.new()
+var _prebuild_started := false
+
+static var _static_bgm_tracks: Dictionary = {}
 
 
 func start_new_game() -> void:
@@ -143,25 +144,49 @@ func _init_sfx() -> void:
 
 
 func _exit_tree() -> void:
-	if _bgm_thread != null and _bgm_thread.is_started():
-		_bgm_thread.wait_to_finish()
+	pass
 
 
-func _prebuild_other_tracks_async() -> void:
-	if _bgm_thread != null:
+func _prebuild_tracks_async() -> void:
+	if _prebuild_started or sfx == null:
 		return
-	_bgm_thread = Thread.new()
-	_bgm_thread.start(func() -> void:
-		# Pre-build panic version of Track 1 first, then normal + panic for Tracks 2 & 3!
-		for spec in [[0, true], [1, false], [1, true], [2, false], [2, true]]:
-			var idx: int = int(spec[0])
-			var fast: bool = bool(spec[1])
-			var key := idx + (10 if fast else 0)
-			var wav := _build_bgm_track(idx, fast)
-			_bgm_mutex.lock()
-			_bgm_tracks[key] = wav
-			_bgm_mutex.unlock()
+	_prebuild_started = true
+	var specs := [[0, false], [0, true], [1, false], [1, true], [2, false], [2, true]]
+	_build_next_track_in_queue(specs, 0)
+
+
+func _build_next_track_in_queue(specs: Array, pos: int) -> void:
+	if pos >= specs.size() or not is_inside_tree() or sfx == null:
+		return
+	var idx: int = int(specs[pos][0])
+	var fast: bool = bool(specs[pos][1])
+	var key := idx + (10 if fast else 0)
+	if _static_bgm_tracks.has(key):
+		_build_next_track_in_queue(specs, pos + 1)
+		return
+	var sp := _get_bgm_spec(idx, fast)
+	sfx.make_music_loop_async(sp["lead"], sp["bass"], float(sp["step"]), float(sp["amp"]), sp["harm"], func(wav: AudioStreamWAV) -> void:
+		_static_bgm_tracks[key] = wav
+		if is_inside_tree() and _want_track == key and not _game_over:
+			_apply_bgm_stream(key, wav)
+		_build_next_track_in_queue(specs, pos + 1)
 	)
+
+
+func _apply_bgm_stream(key: int, next_stream: AudioStreamWAV) -> void:
+	if _bgm_player == null:
+		return
+	var track_idx := key % 10
+	if _current_track != key or not _bgm_player.playing:
+		var seek_frac := 0.0
+		if _bgm_player.playing and _current_track >= 0 and (_current_track % 10) == track_idx and _bgm_player.stream != null:
+			var old_len := _bgm_player.stream.get_length()
+			if old_len > 0.01:
+				seek_frac = clampf(_bgm_player.get_playback_position() / old_len, 0.0, 0.99)
+		_current_track = key
+		_bgm_player.stream = next_stream
+		_bgm_player.pitch_scale = 1.0
+		_bgm_player.play(seek_frac * next_stream.get_length())
 
 
 func _play_level_bgm(level_num: int) -> void:
@@ -169,33 +194,13 @@ func _play_level_bgm(level_num: int) -> void:
 		return
 	var track_idx := (level_num - 1) % 3
 	var key := track_idx + (10 if _panic_bgm else 0)
-	_bgm_mutex.lock()
-	var has_track := _bgm_tracks.has(key)
-	_bgm_mutex.unlock()
-	if not has_track:
-		var wav := _build_bgm_track(track_idx, _panic_bgm)
-		_bgm_mutex.lock()
-		_bgm_tracks[key] = wav
-		_bgm_mutex.unlock()
-	if track_idx == 0:
-		_prebuild_other_tracks_async()
-	if _current_track != key or not _bgm_player.playing:
-		var seek_frac := 0.0
-		# Preserve musical beat when toggling normal <-> panic on the SAME track!
-		if _bgm_player.playing and _current_track >= 0 and (_current_track % 10) == track_idx and _bgm_player.stream != null:
-			var old_len := _bgm_player.stream.get_length()
-			if old_len > 0.01:
-				seek_frac = clampf(_bgm_player.get_playback_position() / old_len, 0.0, 0.99)
-		_current_track = key
-		_bgm_mutex.lock()
-		var next_stream: AudioStreamWAV = _bgm_tracks[key]
-		_bgm_mutex.unlock()
-		_bgm_player.stream = next_stream
-		_bgm_player.pitch_scale = 1.0
-		_bgm_player.play(seek_frac * next_stream.get_length())
+	_want_track = key
+	_prebuild_tracks_async()
+	if _static_bgm_tracks.has(key):
+		_apply_bgm_stream(key, _static_bgm_tracks[key])
 
 
-func _build_bgm_track(track_idx: int, fast: bool = false) -> AudioStreamWAV:
+func _get_bgm_spec(track_idx: int, fast: bool = false) -> Dictionary:
 	# All 3 full-length multi-section BGM tracks stay dead-locked to A=440Hz Harmonic Minor!
 	var e2 := 82.41; var g2 := 98.00; var gs2 := 103.83; var a2 := 110.00; var b2 := 123.47
 	var c3 := 130.81; var d3 := 146.83; var e3 := 164.81; var f3 := 174.61; var a3 := 220.00
@@ -256,7 +261,7 @@ func _build_bgm_track(track_idx: int, fast: bool = false) -> AudioStreamWAV:
 			c5, 0.0, e4, 0.0, c5, 0.0, b4, 0.0, a4, 0.0, f4, 0.0, c5, 0.0, e4, T,
 			gs4, 0.0, b4, 0.0, e4, 0.0, c5, 0.0, b4, 0.0, e4, 0.0, c4, T, T, 0.0,
 		]
-		return sfx.make_music_loop(lead, bass, eighth_sec, 0.22, harm)
+		return {"lead": lead, "bass": bass, "step": eighth_sec, "amp": 0.22, "harm": harm}
 
 	elif track_idx == 1:
 		# Track 2: J.S. Bach — French Suite No. 3 Menuet (BWV 814, 1722, public domain!)
@@ -314,7 +319,7 @@ func _build_bgm_track(track_idx: int, fast: bool = false) -> AudioStreamWAV:
 		harm.append_array(a_harm)
 		harm.append_array(b_harm)
 		harm.append_array(b_harm)
-		return sfx.make_music_loop(lead, bass, eighth_sec, 0.23, harm)
+		return {"lead": lead, "bass": bass, "step": eighth_sec, "amp": 0.23, "harm": harm}
 
 	else:
 		# Track 3: "KALINKA SPRINT" — 128 steps (~16s) high-energy staccato Russian sprint!
@@ -348,7 +353,7 @@ func _build_bgm_track(track_idx: int, fast: bool = false) -> AudioStreamWAV:
 			c5, a4, e4, a4,  c5, a4, e4, c4,   a4, f4, d4, f4,  a4, f4, gs4, e4,
 			e4, a4, c5, e5,  e5, gs5, b4, e5,  c5, 0.0, c5, 0.0, e4, T, T, 0.0,
 		]
-		return sfx.make_music_loop(lead, bass, eighth_sec, 0.22, harm)
+		return {"lead": lead, "bass": bass, "step": eighth_sec, "amp": 0.22, "harm": harm}
 
 
 func _init_board() -> void:
@@ -602,10 +607,7 @@ func _check_panic_bgm() -> void:
 	if want_panic != _panic_bgm:
 		var track_idx := (_stage - 1) % 3
 		var target_key := track_idx + (10 if want_panic else 0)
-		_bgm_mutex.lock()
-		var is_ready := _bgm_tracks.has(target_key)
-		_bgm_mutex.unlock()
-		if is_ready:
+		if _static_bgm_tracks.has(target_key):
 			_panic_bgm = want_panic
 			_play_level_bgm(_stage)
 

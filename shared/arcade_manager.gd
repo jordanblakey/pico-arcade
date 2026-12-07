@@ -141,7 +141,7 @@ func _register_arcade_inputs() -> void:
 	_bind_action("arcade_right", [KEY_RIGHT, KEY_D], [JOY_BUTTON_DPAD_RIGHT])
 	_bind_action("arcade_a", [KEY_Z, KEY_SPACE, KEY_ENTER], [JOY_BUTTON_A])
 	_bind_action("arcade_b", [KEY_X, KEY_SHIFT], [JOY_BUTTON_B])
-	_bind_action("arcade_start", [KEY_ESCAPE], [JOY_BUTTON_START, JOY_BUTTON_BACK])
+	_bind_action("arcade_start", [KEY_ESCAPE, KEY_P, KEY_TAB], [JOY_BUTTON_START, JOY_BUTTON_BACK])
 
 
 func _bind_action(action_name: String, keys: Array[Key], joy_buttons: Array[JoyButton]) -> void:
@@ -590,9 +590,18 @@ func _input(event: InputEvent) -> void:
 			_open_pad_tester()
 		return
 
+	# Toggle Fullscreen on F11 (works on Desktop & WebGL inside user gesture)
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
+		get_viewport().set_input_as_handled()
+		var cur_mode := DisplayServer.window_get_mode()
+		DisplayServer.window_set_mode(
+			DisplayServer.WINDOW_MODE_WINDOWED if cur_mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN
+		)
+		return
+
 	# Live Gamepad Tester captures all inputs to display raw device/button/axis diagnostics
 	if _pad_test_layer != null and _pad_test_layer.visible:
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_ESCAPE, KEY_P, KEY_TAB]:
 			get_viewport().set_input_as_handled()
 			_close_pad_tester()
 			return

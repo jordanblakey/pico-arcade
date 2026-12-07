@@ -204,22 +204,17 @@ func _init_sfx() -> void:
 			_bgm_normal_stream = _cached_bgm_normal
 			_bgm_fast_stream = _cached_bgm_fast
 			_bgm_player.stream = _bgm_normal_stream
-		elif not OS.has_feature("web"):
-			var sfx_ref: RetroSFX = sfx
-			_bgm_thread = Thread.new()
-			_bgm_thread.start(func() -> void:
-				var norm: AudioStream = sfx_ref.make_music_loop(lead, bass, eighth, 0.22, harm)
-				_cached_bgm_normal = norm
-				call_deferred("_on_bgm_normal_ready", norm)
-				var fast_eighth := 60.0 / (192.0 * 2.0)
-				var fast: AudioStream = sfx_ref.make_music_loop(lead, bass, fast_eighth, 0.22, harm)
-				_cached_bgm_fast = fast
-				call_deferred("_on_bgm_fast_ready", fast)
-			)
 		else:
-			_bgm_normal_stream = sfx.make_music_loop(lead, bass, eighth, 0.22, harm)
-			_cached_bgm_normal = _bgm_normal_stream
-			_bgm_player.stream = _bgm_normal_stream
+			var fast_eighth := 60.0 / (192.0 * 2.0)
+			sfx.make_music_loop_async(lead, bass, eighth, 0.22, harm, func(norm: AudioStreamWAV) -> void:
+				_cached_bgm_normal = norm
+				_on_bgm_normal_ready(norm)
+				if _cached_bgm_fast == null and is_inside_tree() and sfx != null:
+					sfx.make_music_loop_async(lead, bass, fast_eighth, 0.22, harm, func(fast: AudioStreamWAV) -> void:
+						_cached_bgm_fast = fast
+						_on_bgm_fast_ready(fast)
+					)
+			)
 
 	if _ff_player == null:
 		_ff_player = AudioStreamPlayer.new()
@@ -422,10 +417,6 @@ func _process(delta: float) -> void:
 		return
 
 	_stage_time = maxf(0.0, _stage_time - sim_delta)
-	if _stage_time <= 30.0 and _bgm_fast_stream == null and _cached_bgm_fast == null and OS.has_feature("web") and sfx != null and not _bgm_lead.is_empty():
-		var fast_eighth := 60.0 / (192.0 * 2.0)
-		_bgm_fast_stream = sfx.make_music_loop(_bgm_lead, _bgm_bass, fast_eighth, 0.22, _bgm_harm)
-		_cached_bgm_fast = _bgm_fast_stream
 	if _bgm_player != null and _bgm_normal_stream != null and _bgm_fast_stream != null:
 		var want_stream: AudioStream = _bgm_fast_stream if _stage_time <= 30.0 else _bgm_normal_stream
 		if _bgm_player.stream != want_stream:
