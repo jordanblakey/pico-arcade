@@ -16,7 +16,7 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 | **Pakku** | **Sky Shield** |
 | ![Pakku](marketing/screenshots/15_pakku.png) | ![Sky Shield](marketing/screenshots/21_skyshield.png) |
 
-## Playable Cartridges (14 / 18)
+## Playable Cartridges (15 / 18)
 
 - **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
@@ -31,7 +31,8 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 - **Moon Drop** *(D Dorian)* (`games/moondrop/moondrop.tscn`) — Vector-inspired lunar lander with scarce fuel-as-life, 2X/3X/5X pads, live flight telemetry, Stage 2+ solar wind & floating fuel pods, and Stage 3+ micrometeorites.
 - **Vortex** *(E Whole-Tone)* (`games/vortex/vortex.tscn`) — 3D perspective color-vector tube shooter with 6 web shapes, Flippers, Tankers, Spikers, Fuseballs, Superzapper, and high-speed Warp Tunnels.
 - **Star Guard** *(F Minor)* (`games/starguard/starguard.tscn`) — Horizontal wrap-around planet defense with live top Scanner Radar, Lander abduction & mid-air Humanoid rescues, Mutants, Smart Bombs, and Wave 2+ Bombers & Pods.
-- **Tetromino** *(A Harmonic Minor)* (`games/tetromino/tetromino.tscn`) — Classic 10×20 falling-block puzzle with 7-bag randomizer, wall kicks, Ghost Piece, DAS/ARR, Hard/Soft Drop, Next preview, and 4-line Quad celebrations.
+- **Tetromino** *(A Harmonic Minor)* (`games/tetromino/tetromino.tscn`) — Classic 10×20 falling-block puzzle with 7-bag randomizer, wall kicks, Ghost Piece, DAS/ARR, Hard/Soft Drop, Next preview, 3 full-length BGM tracks (including Bach's BWV 814 Menuet), and pitch-locked panic tempo.
+- **Tank Duel** *(G Mixolydian)* (`games/tankduel/tankduel.tscn`) — 1P vs CPU Arcade & 2P Local Versus ricochet tank battles across 3 symmetric arenas with billiard bank-shot bonuses, spin-out hits, and Stage 2+ armored gold tanks.
 
 ## Universal Controls
 

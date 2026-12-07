@@ -46,11 +46,17 @@ const ENTRIES := [
 		"scale_intervals": RetroSFX.SCALE_LYDIAN,
 	},
 	{
+		"id": "tankduel",
 		"title": "TANK DUEL",
 		"year": "1977",
 		"origin": "ARCADE ERA",
+		"subtitle": "Twin-stick ricochet tank arena.",
 		"history": "Inspired by Joe Decuir and Larry Wagner's 1977 Atari 2600 pack-in (evolving Steve Bristow's 1974 arcade hit) that proved how much tension two-player ricochet battles pack into one screen.",
+		"scene": "res://games/tankduel/tankduel.tscn",
+		"icon": "tankduel",
 		"color": P8.YELLOW,
+		"scale_root": 392.00,
+		"scale_intervals": [0, 2, 4, 5, 7, 9, 10, 12],
 	},
 	{
 		"id": "invaders",

@@ -324,6 +324,33 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 				draw_rect(Rect2(center.x + p.x * s - 3, center.y + p.y * s + 1, s - 1, s - 1), P8.YELLOW, true)
 			draw_rect(Rect2(center.x - 2 * s - 3, center.y + 1, s - 1, s - 1), P8.ORANGE, true)
 
+		"tankduel":
+			# Left Blue Tank (with black treads, turret & barrel) facing Right Red Tank + shells in flight!
+			var bx := center.x - 14.0
+			var by := center.y + 3.0
+			draw_rect(Rect2(bx - 6, by - 5, 12, 2), P8.BLACK, true)
+			draw_rect(Rect2(bx - 6, by + 3, 12, 2), P8.BLACK, true)
+			draw_rect(Rect2(bx - 5, by - 3, 10, 6), P8.BLUE, true)
+			draw_rect(Rect2(bx - 2, by - 2, 4, 4), P8.WHITE, true)
+			draw_rect(Rect2(bx - 1, by - 1, 2, 2), P8.BLUE, true)
+			draw_rect(Rect2(bx + 4, by - 1, 6, 2), P8.BLUE, true)
+			draw_rect(Rect2(bx + 9, by - 1, 1, 2), P8.WHITE, true)
+			# Right Red Tank (with black treads, turret & barrel)
+			var rx := center.x + 14.0
+			var ry := center.y - 4.0
+			draw_rect(Rect2(rx - 6, ry - 5, 12, 2), P8.BLACK, true)
+			draw_rect(Rect2(rx - 6, ry + 3, 12, 2), P8.BLACK, true)
+			draw_rect(Rect2(rx - 5, ry - 3, 10, 6), P8.RED, true)
+			draw_rect(Rect2(rx - 2, ry - 2, 4, 4), P8.WHITE, true)
+			draw_rect(Rect2(rx - 1, ry - 1, 2, 2), P8.RED, true)
+			draw_rect(Rect2(rx - 10, ry - 1, 6, 2), P8.RED, true)
+			draw_rect(Rect2(rx - 10, ry - 1, 1, 2), P8.WHITE, true)
+			# Blue & Red shells crossing in mid-air
+			draw_rect(Rect2(center.x + 1, by - 1, 3, 3), P8.BLUE, true)
+			draw_rect(Rect2(center.x + 2, by, 1, 1), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 4, ry - 1, 3, 3), P8.RED, true)
+			draw_rect(Rect2(center.x - 3, ry, 1, 1), P8.WHITE, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

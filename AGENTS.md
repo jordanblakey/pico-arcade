@@ -32,6 +32,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - `Vortex` — E Whole-Tone
   - `Star Guard` — F Minor
   - `Tetromino` — A Harmonic Minor
+  - `Tank Duel` — G Mixolydian
   - Planned: `Line Cut` (Octatonic/Chromatic).
 
 ## 3. Shared Wrapper, HUD & Controls
@@ -39,13 +40,13 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
 - **Unified Score Formatting:** Every HUD, shared Game Over modal, and Hub Top-3 leaderboard uses **`SCORE %06d`** and **`HI %06d`** (6 digits everywhere; never `BEST` or `SC`).
 - **Shared Modals & Debug Submenu:** All games emit `game_over_triggered(score, best, rank)` and delegate to `ArcadeManager.show_game_over(...)` (inline Gold/Silver/Bronze medals + `#1 Gold` celebration + scale-matched jingles) and the shared Pause Menu (SFX Volume/Mute + debug-only scrollable 2-column `DEBUG MENU >`). Implement `debug_jump_stage(delta: int)` on every multi-stage cartridge world so `STAGE +1` / `STAGE -1` work automatically.
 - **Title Screen & 60 FPS Attract Mode Demos:** Cold boot opens `hub/title_overlay.gd` (`PRESS START → Select Profile → Hub`). Idle menus return to the Title Screen after 15s (never while in-game or paused), then rotate recorded 8s 60 FPS demos (`demos/<id>_0..2.png` + `.ogg`) sequentially from a random start index. Record new demos via `DEBUG MENU > RECORD 8s DEMO` (saves 3 WebGL2-safe `3200×3840` PNGs + auto-encoded 22kHz mono `.ogg` via `ffmpeg` on a background thread).
-- **Universal Controls & SubViewport Input:** Use `arcade_up/down/left/right`, `arcade_a`, `arcade_b`, `arcade_start`. Nodes inside a `SubViewport` do **not** receive `_unhandled_input()` from the root window — always poll `Input.is_action_just_pressed()` in `_process()`. Trackball/aiming games (`Crawler`, `Sky Shield`) must support **both** 1:1 swept Mouse input (via `ArcadeCabinet.handle_mouse_input`) and snappy Gamepad/Keyboard movement.
+- **Universal Controls & SubViewport Input:** Use `arcade_up/down/left/right`, `arcade_a`, `arcade_b`, `arcade_start` (and always use `physical_keycode` / `Input.is_physical_key_pressed()` — never logical `.keycode` or `is_key_pressed()` — so `WASD` works on every keyboard layout). Nodes inside a `SubViewport` do **not** receive `_unhandled_input()` from the root window — always poll `Input.is_action_just_pressed()` in `_process()`. Trackball/aiming games (`Crawler`, `Sky Shield`) must support **both** 1:1 swept Mouse input (via `ArcadeCabinet.handle_mouse_input`) and snappy Gamepad/Keyboard movement.
 - **Gameplay Authenticity & Evolution ("Stage 1 Classic, Stage 2+ Pico Evolution"):** Stage 1 of every cartridge should play with pure, immediately recognizable classic arcade parity (avoid unauthentic abilities like a Space Invaders speed dash that break original tension). Introduce novel Pico Arcade enemies, power-ups, and twists starting on **Stage / Wave 2+**.
 - **Tasteful UX & Readability Upgrades:** Always feel free to improve clarity and feel over the 1970s/80s originals where it makes the game objectively fairer and sharper — e.g., high-contrast color/shape coding between player and enemy projectiles (like Space Rocks' bright green UFO plasma bolts vs. pink player lasers), input buffering, pre-turn cornering, and clear visual telegraphs (like Toady's 4-stage diving turtle bubbles).
 
 ## 4. Branding, Saves & Verification
 - **Original Cartridge Names:** All 18 cartridge titles must remain original & trademark-safe; keep real arcade history inside each cartridge's Info Modal `"history"` field.
-- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`, `xalaga`, `moondrop`, `vortex`, `starguard`, `tetromino`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
+- **Preserve Save IDs & User-Owned Pong:** Never rename existing `GAME_ID` keys (`pong`, `asteroids`, `breakout`, `snake`, `invaders`, `pakku`, `crawler`, `toady`, `skyshield`, `xalaga`, `moondrop`, `vortex`, `starguard`, `tetromino`, `tankduel`) in `user://arcade_save.json` so player profiles and high scores never break. Keep `games/pong/` in **coach mode only** (the user is hand-coding Ping to learn GDScript — do not rewrite it unless asked).
 - **GDScript & WebGL Hygiene:**
   - Never use untyped array ternaries (`[a] if cond else [b]`) when assigning to typed arrays (`Array[Color]`).
   - Avoid integer division warnings (`COLS / 2`) and shadowed built-ins (`ord`).

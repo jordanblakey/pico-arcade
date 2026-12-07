@@ -4,7 +4,7 @@
 
 ## Up Next
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for `Zalaxa`, `Tetromino`, and upcoming cartridges #15–#18 (plus `Ping` once retrofitted)
-- [ ] Build remaining cartridges #15–#18 (`Tank Duel`, `Blastman`, `Barrel Run`, `Line Cut`)
+- [ ] Build remaining cartridges #16–#18 (`Blastman`, `Barrel Run`, `Line Cut`)
 
 ---
 
