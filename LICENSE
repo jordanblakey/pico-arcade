@@ -1,0 +1,22 @@
+Copyright (c) 2026 Jordan Blakey. All Rights Reserved.
+
+PICO ARCADE — PROPRIETARY SOFTWARE LICENSE
+
+All source code, game designs, visual assets, shaders, procedural audio
+synthesizers, musical arrangements, and documentation in this repository
+("Pico Arcade") are the proprietary, copyrighted property of Jordan Blakey,
+except where explicitly noted in THIRD_PARTY_LICENSES.md.
+
+No license or right is granted to copy, modify, redistribute, sell,
+sublicense, or create derivative works from this software or its assets
+without prior written permission from the copyright holder.
+
+THIRD-PARTY COMPONENTS
+This software incorporates third-party open-source components (including
+Godot Engine and the Silkscreen typeface). See THIRD_PARTY_LICENSES.md for
+their respective copyright notices and license texts.
+
+DISCLAIMER
+THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.

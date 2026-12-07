@@ -109,6 +109,7 @@ var _playable_count := 9
 var _title_map: Dictionary = {}
 var _press_label: Label
 var _sub_row: HBoxContainer
+var _copyright_label: Label
 var _sub_label: Label
 var _stars: Array[Dictionary] = []
 
@@ -219,6 +220,8 @@ func _try_start_random_demo() -> bool:
 		_press_label.visible = false
 	if _sub_row != null:
 		_sub_row.visible = false
+	if _copyright_label != null:
+		_copyright_label.visible = false
 	queue_redraw()
 	return true
 
@@ -233,6 +236,8 @@ func _stop_demo() -> void:
 		_press_label.visible = true
 	if _sub_row != null:
 		_sub_row.visible = true
+	if _copyright_label != null:
+		_copyright_label.visible = true
 
 
 func _init_stars() -> void:
@@ -253,7 +258,7 @@ func _build_labels() -> void:
 	_press_label = Label.new()
 	_press_label.text = "PRESS START"
 	_press_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_press_label.position = Vector2(0, 194)
+	_press_label.position = Vector2(0, 188)
 	_press_label.size = Vector2(320, 20)
 	_press_label.add_theme_font_size_override("font_size", 16)
 	_press_label.add_theme_color_override("font_color", P8.WHITE)
@@ -262,7 +267,7 @@ func _build_labels() -> void:
 
 	_sub_row = HBoxContainer.new()
 	_sub_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_sub_row.position = Vector2(0, 218)
+	_sub_row.position = Vector2(0, 211)
 	_sub_row.size = Vector2(320, 12)
 	_sub_row.add_theme_constant_override("separation", 5)
 	_sub_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -285,6 +290,16 @@ func _build_labels() -> void:
 	_sub_row.add_child(InputIcon.make("start"))
 	_sub_row.add_child(InputIcon.make("a"))
 	_sub_row.add_child(InputIcon.make("mouse"))
+
+	_copyright_label = Label.new()
+	_copyright_label.text = "(C) 2026 JORDAN BLAKEY - ALL RIGHTS RESERVED"
+	_copyright_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_copyright_label.position = Vector2(0, 227)
+	_copyright_label.size = Vector2(320, 10)
+	_copyright_label.add_theme_font_size_override("font_size", 8)
+	_copyright_label.add_theme_color_override("font_color", P8.DARK_GRAY)
+	_copyright_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_copyright_label)
 
 
 func _draw() -> void:

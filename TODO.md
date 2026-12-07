@@ -11,7 +11,7 @@
 
 ## Up Next (Release & Polish)
 - [x] Refresh marketing screenshots (`.\marketing\capture.ps1`) for all 18/18 cartridges
-- [ ] Sync live itch.io listing (`https://jordanblakey.itch.io/pico-arcade`) with 18/18 roster & fresh screenshots
+- [x] Sync live itch.io listing (`https://jordanblakey.itch.io/pico-arcade`) with 18/18 roster & fresh screenshots *(copy/tagline live; upload new screenshots in open Edit tab)*
 
 ---
 
@@ -38,6 +38,7 @@ Goal: Every cartridge plays with immediate classic parity on Stage 1, then evolv
 ---
 
 ## Plan #3 — Steam Release Prep
+- [x] Proprietary `LICENSE` (All Rights Reserved), `THIRD_PARTY_LICENSES.md` (Godot MIT + Silkscreen OFL), and in-game title screen copyright notice
 - [ ] Achievements / Trophy cabinet per cartridge (e.g., Bronze / Silver / Gold score milestones & challenge feats)
 - [ ] Steam Deck controller verification & native Steam build/packaging
 - [ ] Store page capsule art, trailer (from Attract Mode footage), and playtest pass across all 18 cartridges

@@ -61,3 +61,7 @@ Pushes to `main` automatically build and deploy both Web (`:html5`) and Windows 
 ```
 
 Options: `-WebOnly`, `-WindowsOnly`, `-SkipExport`, `-DryRun`.
+
+## License & Attributions
+
+Copyright © 2026 Jordan Blakey. All Rights Reserved. See [LICENSE](LICENSE) for full terms and [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for third-party open-source attributions (Godot Engine & Silkscreen typeface).
