@@ -28,11 +28,12 @@ Goal: Every cabinet plays with immediate classic parity on Stage 1, then evolves
   - `CRAWLER`: Explosive DDT toadstools & novel Stage 2+ critters
   - `BLASTMAN`: Bomb Kick, chain-blast multipliers, or sudden-death hurry-up pressure
   - `BARREL RUN`: Rotating classic stage gimmicks (conveyors, elevators, rivets)
+- improve spritework in sky shield
 
 ---
 
 ## Plan #2 — Additional 2-Player / Shared Cross-Cabinet Language
-- [x] **Tank Duel — 2P Local Versus**: Already implemented in `games/tankduel/tankduel_world.gd` (WASD+Space / Arrows+Enter / 2 Gamepads; currently bypassed on launch by `_in_mode_select = false` for instant 1P — can re-enable mode selector anytime).
+- [x] **Tank Duel — 2P Local Versus**: Enabled via pre-match mode selector in `games/tankduel/tankduel_world.gd` (`1P ARCADE` vs `2P LOCAL VERSUS`: shared keyboard `WASD+Space` / `Arrows+Enter` OR 2 Gamepads).
 - [x] **Shared Fast-Forward / Turbo Language**: Unified 2px rainbow screen border + scale-locked tape-deck whir SFX across `Blastman` and `Slither` (and reusable via `ArcadeWorld`).
 - [ ] **Slither — Blockade Mode (1976 Roots):** Pure territorial wall-boxing (no pickups, ever-growing trails like *Blockade* / Light Cycles), playable 1P vs CPU or 2P Local.
 - [ ] **More Shared Cross-Cabinet Intuition**: Audit other cabinets for shared visual/audio cues (e.g., invulnerability flash cadence, low-time/panic tempo cues, power-up pickup chimes, smart-bomb/screen-clear flash).

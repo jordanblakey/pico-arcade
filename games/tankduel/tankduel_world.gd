@@ -52,7 +52,8 @@ var _p1_vel := Vector2.ZERO
 func start_new_game() -> void:
 	begin_session(GAME_ID, 3)
 	_init_sfx()
-	_in_mode_select = false
+	_in_mode_select = true
+	_mode_cursor = 0
 	_two_player = false
 	_vs_winner = ""
 	_p1_wins = 0
@@ -63,7 +64,8 @@ func start_new_game() -> void:
 	_shells.clear()
 	_sparks.clear()
 	_popups.clear()
-	_start_stage(1)
+	_build_arena(0)
+	queue_redraw()
 
 
 func debug_jump_stage(delta: int = 1) -> void:
