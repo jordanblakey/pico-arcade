@@ -3,7 +3,7 @@
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
 ## Up Next
-- [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for `Zalaxa`, `Tetromino`, and upcoming cartridges #15–#18 (plus `Ping` once retrofitted)
+- [x] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for all 18/18 cartridges
 - [x] Build remaining cartridges #16–#18 (`Blastman`, `Barrel Run`, `Line Cut`)
 
 Barrel run:
