@@ -1,36 +1,7 @@
-[gd_scene format=3 uid="uid://capmjlkwkfsce"]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="PackedScene" uid="uid://ci6c0214a145c" path="res://games/pong/paddle.tscn" id="1_edley"]
-[ext_resource type="PackedScene" uid="uid://eii48lcw7sy4" path="res://games/pong/ball.tscn" id="2_g513r"]
+[ext_resource type="PackedScene" path="res://shared/arcade_cabinet.tscn" id="1_cab"]
+[ext_resource type="Script" path="res://games/pong/pong.gd" id="2_pg"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mi230"]
-size = Vector2(1152, 20)
-
-[node name="Ping" type="Node2D" unique_id=726318618]
-
-[node name="Background" type="ColorRect" parent="." unique_id=1101004120]
-offset_right = 1152.0
-offset_bottom = 648.0
-color = Color(0.06666667, 0.06666667, 0.105882354, 1)
-
-[node name="LeftPaddle" parent="." unique_id=501174951 instance=ExtResource("1_edley")]
-position = Vector2(40, 324)
-
-[node name="RightPaddle" parent="." unique_id=2137111384 instance=ExtResource("1_edley")]
-position = Vector2(1112, 324)
-up_action = "p2_up"
-down_action = "p2_down"
-
-[node name="TopWall" type="StaticBody2D" parent="." unique_id=1705793535]
-position = Vector2(576, -10)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="TopWall" unique_id=862340938]
-shape = SubResource("RectangleShape2D_mi230")
-
-[node name="BottomWall" type="StaticBody2D" parent="." unique_id=247157460]
-position = Vector2(576, 658)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomWall" unique_id=1730830481]
-shape = SubResource("RectangleShape2D_mi230")
-
-[node name="Ball" parent="." unique_id=1850062562 instance=ExtResource("2_g513r")]
+[node name="Pong" instance=ExtResource("1_cab")]
+script = ExtResource("2_pg")

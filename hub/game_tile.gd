@@ -351,6 +351,55 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 4, ry - 1, 3, 3), P8.RED, true)
 			draw_rect(Rect2(center.x - 3, ry, 1, 1), P8.WHITE, true)
 
+		"blastman":
+			# Mini Blastman left + sparking black bomb center + terracotta brick block right
+			draw_rect(Rect2(center.x - 14, center.y - 9, 2, 2), P8.PINK, true)
+			draw_rect(Rect2(center.x - 17, center.y - 7, 8, 6), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 16, center.y - 5, 6, 3), P8.PEACH, true)
+			draw_rect(Rect2(center.x - 15, center.y - 4, 1, 2), P8.BLACK, true)
+			draw_rect(Rect2(center.x - 12, center.y - 4, 1, 2), P8.BLACK, true)
+			draw_rect(Rect2(center.x - 16, center.y - 1, 6, 5), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 17, center.y + 4, 3, 2), P8.PINK, true)
+			draw_rect(Rect2(center.x - 12, center.y + 4, 3, 2), P8.PINK, true)
+			# Sparking bomb in center
+			draw_circle(center + Vector2(1, 2), 5.0, P8.BLACK)
+			draw_rect(Rect2(center.x - 2, center.y - 1, 2, 2), P8.LIGHT_GRAY, true)
+			draw_rect(Rect2(center.x + 1, center.y - 5, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 3, center.y - 7, 2, 2), P8.RED, true)
+			# Soft brick on right
+			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 10), P8.BROWN, true)
+			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x + 10, center.y + 1, 10, 1), P8.BLACK, true)
+
+		"barrelrun":
+			# Sloped red girder + blue ladder + rolling brown barrel + mini jumper
+			draw_rect(Rect2(center.x - 18, center.y + 5, 36, 4), P8.RED, true)
+			draw_rect(Rect2(center.x - 18, center.y + 5, 36, 1), P8.PINK, true)
+			draw_rect(Rect2(center.x + 8, center.y - 10, 1, 15), P8.BLUE, true)
+			draw_rect(Rect2(center.x + 14, center.y - 10, 1, 15), P8.BLUE, true)
+			for ry in [-7, -3, 1]:
+				draw_rect(Rect2(center.x + 9, center.y + ry, 5, 1), P8.BLUE, true)
+			# Rolling barrel center-left
+			draw_rect(Rect2(center.x - 12, center.y - 4, 8, 8), P8.BROWN, true)
+			draw_rect(Rect2(center.x - 11, center.y - 5, 6, 10), P8.BROWN, true)
+			draw_rect(Rect2(center.x - 11, center.y - 1, 6, 2), P8.ORANGE, true)
+			# Mini red-cap jumper leaping over barrel
+			draw_rect(Rect2(center.x - 2, center.y - 11, 5, 2), P8.RED, true)
+			draw_rect(Rect2(center.x - 2, center.y - 9, 5, 3), P8.PEACH, true)
+			draw_rect(Rect2(center.x - 2, center.y - 6, 5, 4), P8.BLUE, true)
+
+		"linecut":
+			# Territory frame + claimed blue/red blocks + neon Qix lines + pink laser cut
+			draw_rect(Rect2(center.x - 16, center.y - 10, 32, 20), P8.WHITE, false, 1.0)
+			draw_rect(Rect2(center.x - 15, center.y - 9, 12, 18), P8.DARK_BLUE, true)
+			draw_rect(Rect2(center.x - 3, center.y + 1, 18, 8), P8.RED, true)
+			draw_line(center + Vector2(2, -7), center + Vector2(12, -2), P8.PINK, 1.0, false)
+			draw_line(center + Vector2(4, -3), center + Vector2(13, -7), P8.YELLOW, 1.0, false)
+			draw_line(center + Vector2(1, -5), center + Vector2(10, -1), P8.BLUE, 1.0, false)
+			# Active player marker on border
+			draw_rect(Rect2(center.x - 5, center.y - 12, 4, 4), P8.PINK, true)
+			draw_rect(Rect2(center.x - 4, center.y - 11, 2, 2), P8.YELLOW, true)
+
 		_:
 			# Minimalist PICO-8 cartridge icon
 			draw_rect(Rect2(center.x - 10, center.y - 10, 20, 20), col, false, 1.0)

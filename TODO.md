@@ -4,7 +4,15 @@
 
 ## Up Next
 - [ ] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for `Zalaxa`, `Tetromino`, and upcoming cartridges #15–#18 (plus `Ping` once retrofitted)
-- [ ] Build remaining cartridges #16–#18 (`Blastman`, `Barrel Run`, `Line Cut`)
+- [x] Build remaining cartridges #16–#18 (`Blastman`, `Barrel Run`, `Line Cut`)
+
+Barrel run:
+- blue barrels vs brown not obvious difference?
+- w/ hammer cannot jump
+- no reason to grab the hammer currently, easier just to avoid barrels
+- barrel paths do not seem randomized as they will repeatedly take the same ladder  instead of barreling lol over the edge of the top platform
+- Hammer should rotate so mallet face hits ground, not the handle
+- Improve sprites
 
 ---
 

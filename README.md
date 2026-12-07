@@ -16,9 +16,9 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 | **Pakku** | **Sky Shield** |
 | ![Pakku](marketing/screenshots/15_pakku.png) | ![Sky Shield](marketing/screenshots/21_skyshield.png) |
 
-## Playable Cartridges (15 / 18)
+## Playable Cartridges (18 / 18)
 
-- **Ping** (`games/pong/pong.tscn`) — Local 2-player paddle rally (`W`/`S` and `↑`/`↓`).
+- **Ping** *(C Major)* (`games/pong/pong.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard) & 2P Local paddle rally (`W`/`S` vs `↑`/`↓`) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
 - **Brickout** *(C Major)* (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
 - **Slither** *(F Lydian)* (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.
@@ -32,7 +32,10 @@ A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 cl
 - **Vortex** *(E Whole-Tone)* (`games/vortex/vortex.tscn`) — 3D perspective color-vector tube shooter with 6 web shapes, Flippers, Tankers, Spikers, Fuseballs, Superzapper, and high-speed Warp Tunnels.
 - **Star Guard** *(F Minor)* (`games/starguard/starguard.tscn`) — Horizontal wrap-around planet defense with live top Scanner Radar, Lander abduction & mid-air Humanoid rescues, Mutants, Smart Bombs, and Wave 2+ Bombers & Pods.
 - **Tetromino** *(A Harmonic Minor)* (`games/tetromino/tetromino.tscn`) — Classic 10×20 falling-block puzzle with 7-bag randomizer, wall kicks, Ghost Piece, DAS/ARR, Hard/Soft Drop, Next preview, 3 full-length BGM tracks (including Bach's BWV 814 Menuet), and pitch-locked panic tempo.
-- **Tank Duel** *(G Mixolydian)* (`games/tankduel/tankduel.tscn`) — 1P vs CPU Arcade & 2P Local Versus ricochet tank battles across 3 symmetric arenas with billiard bank-shot bonuses, spin-out hits, and Stage 2+ armored gold tanks.
+- **Tank Duel** *(G Mixolydian)* (`games/tankduel/tankduel.tscn`) — Twin-stick / WASD+Mouse ricochet tank battles across 3 arenas with BFS 4-class tactical AI, predictive bank shots, shell clashing, and 3-HP shields.
+- **Blastman** *(B♭ Major)* (`games/blastman/blastman.tscn`) — 19×13 soft-block maze brawler with corner-sliding movement, chain-reaction cross blasts, hidden Exit Portal & `+BOMB`/`+FIRE`/`+SPEED` power-ups, 3 enemy tiers, hold-B 2× fast-forward, and 40-bar 3-voice BGM.
+- **Barrel Run** *(C Blues)* (`games/barrelrun/barrelrun.tscn`) — Classic single-screen girder platformer with ladders, jump-over-barrel bonuses, oil-drum fireballs, smashing Hammer frenzy, Stage 2+ wild bouncing barrels, and 4 cycling stage color themes.
+- **Line Cut** *(C Octatonic)* (`games/linecut/linecut.tscn`) — Territory-claiming laser-line arcade with Fast (1×) & Slow (2×) cuts, stalling Fuse burn, Sparx perimeter chasers, bouncing neon Qix ribbons, and Stage 3+ Split-Qix bonuses.
 
 ## Universal Controls
 
