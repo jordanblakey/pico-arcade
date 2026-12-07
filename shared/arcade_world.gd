@@ -106,3 +106,38 @@ func debug_jump_stage(delta: int = 1) -> void:
 	_stage = maxi(1, _stage + delta)
 	show_banner("STAGE %d" % _stage, 1.4)
 	queue_redraw()
+
+
+## Shared Fast-Forward / Turbo visual & audio feedback (consistent across Blastman, Slither, etc.)
+var _shared_ff_player: AudioStreamPlayer = null
+
+func setup_fast_forward_sfx(root_hz: float) -> void:
+	if _shared_ff_player != null or sfx == null:
+		return
+	_shared_ff_player = AudioStreamPlayer.new()
+	_shared_ff_player.volume_db = -17.0
+	add_child(_shared_ff_player)
+	var hi_root := root_hz * 2.0
+	var fifth := root_hz * 1.4983
+	var tenth := hi_root * 1.2599
+	_shared_ff_player.stream = sfx.make_music_loop([hi_root, fifth, tenth, fifth], [], 0.032, 0.14)
+
+
+func set_fast_forward_active(active: bool) -> void:
+	if _shared_ff_player == null:
+		return
+	if active and not _shared_ff_player.playing:
+		_shared_ff_player.play()
+	elif not active and _shared_ff_player.playing:
+		_shared_ff_player.stop()
+
+
+func draw_fast_forward_frame(active: bool) -> void:
+	if not active:
+		return
+	var rainbow: Array[Color] = [P8.RED, P8.ORANGE, P8.YELLOW, P8.GREEN, P8.BLUE, P8.PINK]
+	var fcol: Color = rainbow[int(_anim_time * 18.0) % rainbow.size()]
+	draw_rect(Rect2(0, 0, 320, 2), fcol, true)
+	draw_rect(Rect2(0, 238, 320, 2), fcol, true)
+	draw_rect(Rect2(0, 0, 2, 240), fcol, true)
+	draw_rect(Rect2(318, 0, 2, 240), fcol, true)

@@ -216,11 +216,7 @@ func _init_sfx() -> void:
 					)
 			)
 
-	if _ff_player == null:
-		_ff_player = AudioStreamPlayer.new()
-		_ff_player.volume_db = -17.0
-		add_child(_ff_player)
-		_ff_player.stream = sfx.make_music_loop([bb5, f5, d5 * 2.0, f5], [], 0.032, 0.14)
+	setup_fast_forward_sfx(bb4)
 
 
 func _on_bgm_normal_ready(stream: AudioStream) -> void:
@@ -280,8 +276,7 @@ func _start_stage(stage_num: int) -> void:
 			_bgm_player.stream = _bgm_normal_stream
 		if not _bgm_player.playing:
 			_bgm_player.play()
-	if _ff_player != null and _ff_player.playing:
-		_ff_player.stop()
+	set_fast_forward_active(false)
 	queue_redraw()
 
 
@@ -379,11 +374,7 @@ func _is_cell_solid(c: Vector2i, ignore_pass_bombs: bool = false) -> bool:
 func _process(delta: float) -> void:
 	step_common_timers(delta)
 	_fast_forward = _alive and _clear_timer <= 0.0 and Input.is_action_pressed("arcade_b")
-	if _ff_player != null:
-		if _fast_forward and not _ff_player.playing:
-			_ff_player.play()
-		elif not _fast_forward and _ff_player.playing:
-			_ff_player.stop()
+	set_fast_forward_active(_fast_forward)
 	var sim_delta := delta * (2.0 if _fast_forward else 1.0)
 	_step_particles(sim_delta)
 	if _invuln_timer > 0.0:
@@ -901,13 +892,7 @@ func _draw() -> void:
 
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_hud()
-	if _fast_forward:
-		var rainbow: Array[Color] = [P8.RED, P8.ORANGE, P8.YELLOW, P8.GREEN, P8.BLUE, P8.PINK]
-		var fcol: Color = rainbow[int(_anim_time * 18.0) % rainbow.size()]
-		draw_rect(Rect2(0, 0, 320, 2), fcol, true)
-		draw_rect(Rect2(0, 238, 320, 2), fcol, true)
-		draw_rect(Rect2(0, 0, 2, 240), fcol, true)
-		draw_rect(Rect2(318, 0, 2, 240), fcol, true)
+	draw_fast_forward_frame(_fast_forward)
 	draw_boxed_banner(108.0, P8.ORANGE, P8.WHITE)
 
 

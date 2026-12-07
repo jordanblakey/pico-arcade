@@ -21,6 +21,7 @@ const P8_ORANGE := Color("#ffa300")
 const P8_YELLOW := Color("#ffec27")
 const P8_GREEN := Color("#00e436")
 const P8_BLUE := Color("#29adff")
+const P8_PINK := Color("#ff77a8")
 
 const CELL := 8
 const COLS := 36       # 36 * 8 = 288 px wide
@@ -43,6 +44,8 @@ var _tick_accum := 0.0
 var _frame_timer := 0.0
 var _score := 0
 var _best := 0
+var _boosting := false
+var _ff_player: AudioStreamPlayer = null
 var _alive := true
 var _acted := false
 var _stick_dir := Vector2i.ZERO
@@ -135,6 +138,9 @@ func _process(delta: float) -> void:
 	_update_sparks(delta)
 
 	if not _alive:
+		_boosting = false
+		if _ff_player != null and _ff_player.playing:
+			_ff_player.stop()
 		queue_redraw()
 		return
 
@@ -144,6 +150,18 @@ func _process(delta: float) -> void:
 			_gold_apple = Vector2i(-1, -1)
 
 	var boosting := Input.is_action_pressed("arcade_a") or Input.is_action_pressed("arcade_b")
+	_boosting = boosting
+	if _ff_player == null and sfx != null:
+		_ff_player = AudioStreamPlayer.new()
+		_ff_player.volume_db = -17.0
+		add_child(_ff_player)
+		# F Lydian tape-deck fast-forward whir (matches Blastman's shared FF feel!)
+		_ff_player.stream = sfx.make_music_loop([698.46, 523.25, 880.00, 523.25], [], 0.032, 0.14)
+	if _ff_player != null:
+		if boosting and not _ff_player.playing:
+			_ff_player.play()
+		elif not boosting and _ff_player.playing:
+			_ff_player.stop()
 	var base := maxf(MIN_TICK, BASE_TICK - float(_snake.size() - 4) * 0.0022)
 	var step_time := base * (BOOST_MULT if boosting else 1.0)
 
@@ -348,3 +366,12 @@ func _draw() -> void:
 	draw_string(SILKSCREEN_FONT, Vector2(16, 22), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_WHITE)
 	draw_string(SILKSCREEN_FONT, Vector2(130, 22), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_BLUE)
 	draw_string(SILKSCREEN_FONT, Vector2(252, 22), "LEN %02d" % _snake.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_GREEN)
+
+	# Shared 2px rainbow Fast-Forward / Turbo screen frame (consistent with Blastman!)
+	if _boosting:
+		var rainbow: Array[Color] = [P8_RED, P8_ORANGE, P8_YELLOW, P8_GREEN, P8_BLUE, P8_PINK]
+		var fcol: Color = rainbow[int(_frame_timer * 18.0) % rainbow.size()]
+		draw_rect(Rect2(0, 0, 320, 2), fcol, true)
+		draw_rect(Rect2(0, 238, 320, 2), fcol, true)
+		draw_rect(Rect2(0, 0, 2, 240), fcol, true)
+		draw_rect(Rect2(318, 0, 2, 240), fcol, true)
