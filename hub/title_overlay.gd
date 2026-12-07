@@ -135,7 +135,7 @@ func open(playable_count: int, title_map: Dictionary = {}) -> void:
 	_t = 0.0
 	_stop_demo()
 	if _sub_label != null:
-		_sub_label.text = "%d CARTRIDGES" % _playable_count
+		_sub_label.text = "%d CABINETS" % _playable_count
 	visible = true
 	queue_redraw()
 
@@ -274,7 +274,7 @@ func _build_labels() -> void:
 	add_child(_sub_row)
 
 	_sub_label = Label.new()
-	_sub_label.text = "9 CARTRIDGES"
+	_sub_label.text = "18 CABINETS"
 	_sub_label.add_theme_font_size_override("font_size", 8)
 	_sub_label.add_theme_color_override("font_color", P8.LIGHT_GRAY)
 	_sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
