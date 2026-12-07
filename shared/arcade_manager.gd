@@ -792,17 +792,27 @@ func _open_pause_menu(current_scene: Node) -> void:
 	play_ui("pause")
 
 
+func _clear_modal_actions() -> void:
+	Input.action_release("arcade_a")
+	Input.action_release("arcade_b")
+	Input.action_release("arcade_start")
+
+
 func _resume_game() -> void:
 	play_ui("back")
+	_clear_modal_actions()
 	_pause_panel.visible = false
 	if _debug_panel != null:
 		_debug_panel.visible = false
 	_pause_layer.visible = false
+	await get_tree().process_frame
+	_clear_modal_actions()
 	get_tree().paused = false
 
 
 func _return_to_hub() -> void:
 	play_ui("back")
+	_clear_modal_actions()
 	_go_pending = false
 	_go_pending_data.clear()
 	_pause_panel.visible = false
@@ -817,9 +827,12 @@ func _return_to_hub() -> void:
 
 func _retry_from_gameover() -> void:
 	play_ui("confirm")
+	_clear_modal_actions()
 	_gameover_panel.visible = false
 	_clear_gameover_fx()
 	_pause_layer.visible = false
+	await get_tree().process_frame
+	_clear_modal_actions()
 	if _go_retry_cb.is_valid():
 		_go_retry_cb.call()
 
