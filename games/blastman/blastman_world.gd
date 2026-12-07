@@ -230,6 +230,8 @@ func _init_sfx() -> void:
 
 func _on_bgm_normal_ready(stream: AudioStream) -> void:
 	_bgm_normal_stream = stream
+	if not is_inside_tree():
+		return
 	if _bgm_player != null and _bgm_player.stream == null:
 		_bgm_player.stream = _bgm_normal_stream
 		if _alive and _clear_timer <= 0.0 and not _bgm_player.playing:

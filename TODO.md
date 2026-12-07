@@ -2,49 +2,42 @@
 
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
-## Up Next
-- [x] Record 8-second Attract Mode demos (`DEBUG MENU > RECORD 8s DEMO`) for all 18/18 cartridges
-- [x] Build remaining cartridges #16–#18 (`Blastman`, `Barrel Run`, `Line Cut`)
-
-Barrel run:
-- blue barrels vs brown not obvious difference?
-- w/ hammer cannot jump
-- no reason to grab the hammer currently, easier just to avoid barrels
-- barrel paths do not seem randomized as they will repeatedly take the same ladder  instead of barreling lol over the edge of the top platform
-- Hammer should rotate so mallet face hits ground, not the handle
-- Improve sprites
+## Completed Milestones
+- [x] **All 18 / 18 Playable Cartridges** built on the unified `320×240` PICO-8 `ArcadeCabinet` + `ArcadeWorld` stack (`Ping`, `Brickout`, `Slither`, `Tank Duel`, `Astro Intruders`, `Space Rocks`, `Moon Drop`, `Pakku`, `Sky Shield`, `Crawler`, `Toady`, `Zalaxa`, `Vortex`, `Star Guard`, `Barrel Run`, `Line Cut`, `Blastman`, `Tetromino`)
+- [x] **18 / 18 Attract Mode Demos** recorded (`demos/<id>_0..2.png` + `.ogg`)
+- [x] **Ping 1P/2P Upgrade** — 1P vs CPU (Easy/Normal/Hard with smash & fake-out curveballs) + 2P Local (Keyboard & 2-Gamepad support)
 
 ---
 
-## Plan #1 — Visual Distinctiveness & Post-Parity "Pico Twists" (Steam Readiness)
-Goal: Every cartridge achieves authentic classic parity first, then gets unmistakable **Pico Arcade** visual character + a signature gameplay twist (either baked-in or as an unlockable **Remix Mode**).
+## Up Next (Release & Polish)
+- [x] Refresh marketing screenshots (`.\marketing\capture.ps1`) for all 18/18 cartridges
+- [ ] Sync live itch.io listing (`https://jordanblakey.itch.io/pico-arcade`) with 18/18 roster & fresh screenshots
 
-- **Sprite & Trade-Dress Pass (make sprites unmistakably ours):**
+---
+
+## Plan #1 — Visual Distinctiveness & "Stage 2+ Pico Evolution" (Steam Readiness)
+Goal: Every cartridge plays with immediate classic parity on Stage 1, then evolves with unmistakable **Pico Arcade** sprites and mechanics on Stage 2+.
+
+- **Sprite & Trade-Dress Pass:**
   - `PAKKU`: Give Pakku a signature cute pixel visor/eyes or ear-fin silhouette + distinct Pico-styled chaser sprites (instead of 1:1 Pac-Man pie-slice + ghosts).
   - `ASTRO INTRUDERS`: Custom PICO-8 alien silhouettes (keep the 3-tier 1-bit charm, distinct from Taito's exact 1978 bitmaps).
-  - `SPACE ROCKS` / `BRICKOUT` / `SLITHER` / `CRAWLER`: Already visually distinct in PICO-8!
-- **Post-Parity Pico Twists (Decided — "Stage 1 Classic, Stage 2+ Pico Evolution"):**
-  - **Stage 1** of every cartridge plays with pure, immediately recognizable classic arcade parity (instant muscle memory, zero tutorial friction).
-  - **Stage 2+** progressively introduces original **Pico Arcade** enemies, power-ups, and mechanics (e.g., Brickout's armored bricks on Stage 2+, Space Rocks' small aimed saucers on Wave 2+, Crawler's original critters & chain-reaction mushrooms on Wave 2+).
-  - Candidate Stage 2+ twists still to explore:
-    - `PING`: Curveball spin / power-up arena modifiers
-    - `SPACE ROCKS`: Gravity-well anomalies or mega-boulder boss waves
-    - `ASTRO INTRUDERS`: Shield-repair UFO drops or diving squadrons (Wave 2+)
-    - `PAKKU`: Warp-maze phase shift or bonus twist items (Stage 2+)
-    - `CRAWLER`: Novel original enemies, power-ups, and chain-reaction toxic mushrooms (Wave 2+)
+- **Stage 2+ Pico Evolution Ideas to Prototype:**
+  - `SPACE ROCKS`: Rechargeable energy shield or linked killer-satellite pods (Wave 2+)
+  - `ASTRO INTRUDERS`: Color-match combo chains, shield-repair UFO drops, or splitting invaders (Wave 2+)
+  - `PAKKU`: Rotating maze layouts or wandering bonus fruit (Stage 2+)
+  - `CRAWLER`: Explosive DDT toadstools & novel Stage 2+ critters
+  - `BLASTMAN`: Bomb Kick, chain-blast multipliers, or sudden-death hurry-up pressure
+  - `BARREL RUN`: Rotating classic stage gimmicks (conveyors, elevators, rivets)
 
 ---
 
-## Plan #5 — 2-Player Cartridges (`PING`, `TANK DUEL`, & `SLITHER: BLOCKADE`)
-Goal: Keep 2-player couch rivalries awesome while making every cartridge fun solo (and Steam Deck friendly).
+## Plan #2 — Additional 2-Player / Mode Expansions
+- **Slither — Blockade Mode (1976 Roots):** Pure territorial wall-boxing (no pickups, ever-growing trails like *Blockade* / Light Cycles), playable 1P vs CPU or 2P Local.
+- **Tank Duel — Optional 2P Local Arena:** Add 2P Local couch mode alongside the existing 1P twin-stick / 4-class BFS campaign.
 
-- **Shared 1P / 2P Pre-Match Selector:**
-  - Quick `320×240` PICO-8 overlay on launch: `1P VS CPU (EASY / NORMAL / HARD)` vs `2P LOCAL`.
-- **Slither — Blockade Mode (1976 Roots):**
-  - Second mode inside `Slither`: pure territorial wall-boxing (no pickups, ever-growing trails like 1976 Gremlin *Blockade* / Go / Light Cycles), playable 1P vs CPU or 2P Local.
-- **Ping (User hand-coded!):**
-  - Retrofit to `shared/arcade_cabinet.tscn` (`320×240` 4:3 PICO-8).
-  - Add center dashed net, 1st-to-11 (or 7) score tally, ball speed ramp, and reactive CPU paddle AI with slight prediction error so it feels beatable & fun.
-  - Decide leaderboard scoring for 1P mode (e.g., rally streak / Endless Survival mode vs match score).
-- **Tank Duel:**
-  - Single-screen ricochet arena with 3 map layouts, CPU tank AI (line-of-sight + bounce shots), and 2P local (`WASD`+`Space` / `Arrows`+`Enter` or 2 gamepads).
+---
+
+## Plan #3 — Steam Release Prep
+- [ ] Achievements / Trophy cabinet per cartridge (e.g., Bronze / Silver / Gold score milestones & challenge feats)
+- [ ] Steam Deck controller verification & native Steam build/packaging
+- [ ] Store page capsule art, trailer (from Attract Mode footage), and playtest pass across all 18 cartridges

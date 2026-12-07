@@ -4,21 +4,23 @@
 
 # Pico Arcade
 
-A 16-color retro 4:3 CRT fantasy console featuring a growing collection of 18 classic arcade games — built in **Godot 4** and **GDScript** at true `320×240` resolution with a PICO-8-inspired palette, 1-bit Silkscreen typography, a curved CRT shader, and a custom **Atari POKEY-inspired musical sound chip** where every cartridge has its own dedicated scale.
+A 16-color retro 4:3 CRT fantasy console featuring a complete collection of **18 classic arcade games** — built in **Godot 4** and **GDScript** at true `320×240` resolution with a PICO-8-inspired palette, 1-bit Silkscreen typography, a curved CRT shader, 18 recorded 60 FPS Attract Mode demos, and a custom **Atari POKEY-inspired musical sound chip** where every cartridge has its own dedicated scale.
 
 **Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
 
 ## Screenshots
 
-| Arcade Hub | Astro Intruders |
+| Arcade Hub | Tank Duel |
 | :---: | :---: |
-| ![Arcade Hub](marketing/screenshots/03_arcade_hub.png) | ![Astro Intruders](marketing/screenshots/13_invaders.png) |
-| **Pakku** | **Sky Shield** |
-| ![Pakku](marketing/screenshots/15_pakku.png) | ![Sky Shield](marketing/screenshots/21_skyshield.png) |
+| ![Arcade Hub](marketing/screenshots/03_arcade_hub.png) | ![Tank Duel](marketing/screenshots/11_tankduel.png) |
+| **Pakku** | **Barrel Run** |
+| ![Pakku](marketing/screenshots/19_pakku.png) | ![Barrel Run](marketing/screenshots/33_barrelrun.png) |
+| **Blastman** | **Line Cut** |
+| ![Blastman](marketing/screenshots/37_blastman.png) | ![Line Cut](marketing/screenshots/35_linecut.png) |
 
 ## Playable Cartridges (18 / 18)
 
-- **Ping** *(C Major)* (`games/pong/pong.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard) & 2P Local paddle rally (`W`/`S` vs `↑`/`↓`) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
+- **Ping** *(C Major)* (`games/pong/pong.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard with smash & fake-out curveballs) & 2P Local paddle rally (Keyboard & 2-Gamepad support) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
 - **Space Rocks** *(A Minor)* (`games/asteroids/asteroids.tscn`) — Vector ship, splitting rocks, shooting saucers, Hyperspace, and accelerating 2-note heartbeat.
 - **Brickout** *(C Major)* (`games/breakout/breakout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
 - **Slither** *(F Lydian)* (`games/snake/snake.tscn`) — Grid growth, 2-input turn buffer, Golden Apples, Turbo boost, and directional turn chimes.

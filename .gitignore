@@ -4,3 +4,6 @@
 /builds/
 .vscode/
 *.tmp
+
+# Large marketing video renders (keep local, do not push to GitHub)
+marketing/*.mp4
