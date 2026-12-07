@@ -239,6 +239,7 @@ func _step_paddles(delta: float) -> void:
 	_p2_smash_win = maxf(0.0, _p2_smash_win - delta)
 
 	# Player 1 Input
+	var pads := Input.get_connected_joypads()
 	var p1_in := 0.0
 	if _mode < 3:
 		p1_in = Input.get_axis("arcade_up", "arcade_down")
@@ -254,7 +255,19 @@ func _step_paddles(delta: float) -> void:
 			p1_in -= 1.0
 		if Input.is_physical_key_pressed(KEY_S):
 			p1_in += 1.0
-		if Input.is_physical_key_pressed(KEY_SPACE) and _p1_smash_cd <= 0.0:
+		var p1_smash := Input.is_physical_key_pressed(KEY_SPACE)
+		if pads.size() >= 1:
+			var j0 := pads[0]
+			var jy := Input.get_joy_axis(j0, JOY_AXIS_LEFT_Y)
+			if absf(jy) > 0.22:
+				p1_in = jy
+			if Input.is_joy_button_pressed(j0, JOY_BUTTON_DPAD_UP):
+				p1_in = -1.0
+			elif Input.is_joy_button_pressed(j0, JOY_BUTTON_DPAD_DOWN):
+				p1_in = 1.0
+			if Input.is_joy_button_pressed(j0, JOY_BUTTON_A):
+				p1_smash = true
+		if p1_smash and _p1_smash_cd <= 0.0:
 			_p1_smash_win = 0.16
 			_p1_smash_cd = 0.45
 
@@ -264,7 +277,7 @@ func _step_paddles(delta: float) -> void:
 	_p1_y = clampf(_p1_y + p1_in * PAD_SPEED * delta, min_y, max_y)
 	_p1_vy = (_p1_y - old_p1) / maxf(delta, 0.001)
 
-	# Player 2 (CPU or Local 2P)
+	# Player 2 (CPU or Local 2P — Keyboard UP/DOWN+Enter or Gamepad 2)
 	var old_p2 := _p2_y
 	if _mode == 3:
 		var p2_in := 0.0
@@ -272,7 +285,19 @@ func _step_paddles(delta: float) -> void:
 			p2_in -= 1.0
 		if Input.is_physical_key_pressed(KEY_DOWN):
 			p2_in += 1.0
-		if Input.is_physical_key_pressed(KEY_ENTER) and _p2_smash_cd <= 0.0:
+		var p2_smash := Input.is_physical_key_pressed(KEY_ENTER)
+		if pads.size() >= 2:
+			var j1 := pads[1]
+			var jy2 := Input.get_joy_axis(j1, JOY_AXIS_LEFT_Y)
+			if absf(jy2) > 0.22:
+				p2_in = jy2
+			if Input.is_joy_button_pressed(j1, JOY_BUTTON_DPAD_UP):
+				p2_in = -1.0
+			elif Input.is_joy_button_pressed(j1, JOY_BUTTON_DPAD_DOWN):
+				p2_in = 1.0
+			if Input.is_joy_button_pressed(j1, JOY_BUTTON_A):
+				p2_smash = true
+		if p2_smash and _p2_smash_cd <= 0.0:
 			_p2_smash_win = 0.16
 			_p2_smash_cd = 0.45
 		_p2_y = clampf(_p2_y + p2_in * PAD_SPEED * delta, min_y, max_y)
