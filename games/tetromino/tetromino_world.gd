@@ -182,11 +182,12 @@ func _apply_bgm_stream(key: int, next_stream: AudioStreamWAV) -> void:
 		if _bgm_player.playing and _current_track >= 0 and (_current_track % 10) == track_idx and _bgm_player.stream != null:
 			var old_len := _bgm_player.stream.get_length()
 			if old_len > 0.01:
-				seek_frac = clampf(_bgm_player.get_playback_position() / old_len, 0.0, 0.99)
+				seek_frac = clampf(fmod(_bgm_player.get_playback_position(), old_len) / old_len, 0.0, 0.98)
 		_current_track = key
+		_bgm_player.stop()
 		_bgm_player.stream = next_stream
 		_bgm_player.pitch_scale = 1.0
-		_bgm_player.play(seek_frac * next_stream.get_length())
+		_bgm_player.play(0.0 if OS.has_feature("web") else seek_frac * next_stream.get_length())
 
 
 func _play_level_bgm(level_num: int) -> void:

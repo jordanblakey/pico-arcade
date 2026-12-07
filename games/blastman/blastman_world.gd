@@ -420,13 +420,9 @@ func _process(delta: float) -> void:
 	if _bgm_player != null and _bgm_normal_stream != null and _bgm_fast_stream != null:
 		var want_stream: AudioStream = _bgm_fast_stream if _stage_time <= 30.0 else _bgm_normal_stream
 		if _bgm_player.stream != want_stream:
-			var seek_frac := 0.0
-			if _bgm_player.playing and _bgm_player.stream != null:
-				var old_len := _bgm_player.stream.get_length()
-				if old_len > 0.0:
-					seek_frac = clampf(_bgm_player.get_playback_position() / old_len, 0.0, 0.99)
+			_bgm_player.stop()
 			_bgm_player.stream = want_stream
-			_bgm_player.play(seek_frac * want_stream.get_length())
+			_bgm_player.play(0.0)
 	if _stage_time <= 0.0:
 		_kill_player()
 		queue_redraw()
