@@ -99,10 +99,12 @@ func _draw() -> void:
 
 	if playable and medal_rank >= 1 and medal_rank <= 3:
 		var text_w := SILKSCREEN.get_string_size(badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		var start_x := floorf((size.x - (7.0 + text_w)) * 0.5)
-		draw_rect(Rect2(start_x, 55, 4, 4), frame_col, true)
-		draw_rect(Rect2(start_x + 1, 56, 1, 1), P8.WHITE, true)
-		draw_string(SILKSCREEN, Vector2(start_x + 7, 61), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, badge_col)
+		var start_x := floorf((size.x - (8.0 + text_w)) * 0.5)
+		# Crisp 5x5 rounded pixel medal (y=56..60, matching Silkscreen 8px cap-height & baseline!)
+		draw_rect(Rect2(start_x + 1, 56, 3, 5), frame_col, true)
+		draw_rect(Rect2(start_x, 57, 5, 3), frame_col, true)
+		draw_rect(Rect2(start_x + 1, 57, 1, 1), P8.WHITE, true)
+		draw_string(SILKSCREEN, Vector2(start_x + 8, 61), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, badge_col)
 	else:
 		draw_string(SILKSCREEN, Vector2(2, 61), badge, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, 8, badge_col)
 
@@ -307,6 +309,20 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			# Green Lander on right
 			draw_rect(Rect2(center.x + 10, center.y - 6, 6, 4), P8.GREEN, true)
 			draw_rect(Rect2(center.x + 12, center.y - 5, 2, 2), P8.YELLOW, true)
+
+		"tetromino":
+			# Interlocking falling T-piece (pink) above stacked L/I/O blocks
+			var s := 6.0
+			# Falling pink T-piece
+			for p in [Vector2(-1, -2), Vector2(0, -2), Vector2(1, -2), Vector2(0, -1)]:
+				draw_rect(Rect2(center.x + p.x * s - 3, center.y + p.y * s + 1, s - 1, s - 1), P8.PINK, true)
+				draw_rect(Rect2(center.x + p.x * s - 3, center.y + p.y * s + 1, s - 1, 1), P8.WHITE, true)
+			# Stacked bottom blocks (blue I, yellow O, orange L)
+			for p in [Vector2(-2, 1), Vector2(-1, 1), Vector2(0, 1)]:
+				draw_rect(Rect2(center.x + p.x * s - 3, center.y + p.y * s + 1, s - 1, s - 1), P8.BLUE, true)
+			for p in [Vector2(1, 0), Vector2(2, 0), Vector2(1, 1), Vector2(2, 1)]:
+				draw_rect(Rect2(center.x + p.x * s - 3, center.y + p.y * s + 1, s - 1, s - 1), P8.YELLOW, true)
+			draw_rect(Rect2(center.x - 2 * s - 3, center.y + 1, s - 1, s - 1), P8.ORANGE, true)
 
 		_:
 			# Minimalist PICO-8 cartridge icon

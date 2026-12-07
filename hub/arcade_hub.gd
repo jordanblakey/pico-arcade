@@ -8,6 +8,13 @@ const TITLE_OVERLAY_SCRIPT := preload("res://hub/title_overlay.gd")
 const COLUMNS := 3
 const IDLE_TO_TITLE_SEC := 15.0
 const CATALOG := ArcadeCatalog.ENTRIES
+const SORT_MODES := ["year", "playtime", "status", "alpha"]
+const SORT_LABELS := {
+	"year": "YEAR",
+	"playtime": "PLAYTIME",
+	"status": "STATUS",
+	"alpha": "A-Z",
+}
 
 @onready var low_res_vp: SubViewport = $LowResViewport
 @onready var hub_ui: Control = $LowResViewport/HubUI
@@ -26,6 +33,8 @@ var _playable_count := 0
 var _profile_overlay: Control
 var _title_overlay: Control
 var _footer_bar: HBoxContainer
+var _sort_btn: Button
+var _sort_mode := "year"
 var _idle_timer := 0.0
 
 var _info_panel: Control
@@ -55,6 +64,10 @@ func _ready() -> void:
 		_tile_data[tile] = data
 
 	footer_label.visible = false
+	_sort_mode = ArcadeManager.get_hub_sort()
+	if not SORT_MODES.has(_sort_mode):
+		_sort_mode = "year"
+	_build_sort_button()
 	_build_footer_bar()
 	ArcadeManager.input_mode_changed.connect(_on_input_mode_changed)
 	_build_info_modal()
@@ -68,6 +81,7 @@ func _ready() -> void:
 	_title_overlay.start_pressed.connect(_on_title_dismissed)
 
 	screen_display.gui_input.connect(_on_screen_gui_input)
+	_apply_sort(false)
 	_update_header()
 
 	if _tiles.size() > 0:
@@ -83,6 +97,105 @@ func _ready() -> void:
 
 func _catalog_title_map() -> Dictionary:
 	return ArcadeCatalog.get_title_map()
+
+
+func _build_sort_button() -> void:
+	# Replace subtitle row with an HBox holding PLAYER status + clickable SORT pill
+	var parent := subtitle_label.get_parent()
+	var idx := subtitle_label.get_index()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	parent.remove_child(subtitle_label)
+	var sub_pad := StyleBoxEmpty.new()
+	sub_pad.content_margin_bottom = 2
+	subtitle_label.add_theme_stylebox_override("normal", sub_pad)
+	row.add_child(subtitle_label)
+
+	_sort_btn = Button.new()
+	_sort_btn.focus_mode = Control.FOCUS_NONE
+	_sort_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_sort_btn.add_theme_font_size_override("font_size", 8)
+	_sort_btn.add_theme_color_override("font_color", P8.YELLOW)
+	_sort_btn.add_theme_color_override("font_hover_color", P8.WHITE)
+	var st_n := StyleBoxFlat.new()
+	st_n.bg_color = P8.DARK_BLUE
+	st_n.border_color = P8.BLUE
+	st_n.set_border_width_all(1)
+	st_n.content_margin_left = 4
+	st_n.content_margin_right = 4
+	st_n.content_margin_top = 0
+	st_n.content_margin_bottom = 2
+	var st_h := st_n.duplicate() as StyleBoxFlat
+	st_h.border_color = P8.WHITE
+	_sort_btn.add_theme_stylebox_override("normal", st_n)
+	_sort_btn.add_theme_stylebox_override("hover", st_h)
+	_sort_btn.add_theme_stylebox_override("pressed", st_h)
+	_sort_btn.pressed.connect(_cycle_sort_mode)
+	row.add_child(_sort_btn)
+
+	parent.add_child(row)
+	parent.move_child(row, idx)
+
+
+func _cycle_sort_mode() -> void:
+	var cur_i := SORT_MODES.find(_sort_mode)
+	_sort_mode = SORT_MODES[(cur_i + 1) % SORT_MODES.size()]
+	ArcadeManager.set_hub_sort(_sort_mode)
+	ArcadeManager.play_ui("move")
+	_apply_sort(true)
+	_update_header()
+
+
+func _apply_sort(keep_focus: bool) -> void:
+	var prev_tile := _selected_tile
+	_tiles.sort_custom(func(a: Button, b: Button) -> bool:
+		var da: Dictionary = _tile_data[a]
+		var db: Dictionary = _tile_data[b]
+		var ya := int(str(da.get("year", "9999")))
+		var yb := int(str(db.get("year", "9999")))
+		var ta := str(da.get("title", ""))
+		var tb := str(db.get("title", ""))
+		match _sort_mode:
+			"playtime":
+				var pa := ArcadeManager.get_playtime(a.game_id) if a.playable else -1.0
+				var pb := ArcadeManager.get_playtime(b.game_id) if b.playable else -1.0
+				if not is_equal_approx(pa, pb):
+					return pa > pb
+				if a.playable != b.playable:
+					return a.playable
+				return ya < yb if ya != yb else ta < tb
+			"status":
+				var sa := _tile_status_rank(a)
+				var sb := _tile_status_rank(b)
+				if sa != sb:
+					return sa < sb
+				return ya < yb if ya != yb else ta < tb
+			"alpha":
+				return ta < tb
+			_:  # "year" — authentic 1972 -> 1984 museum timeline
+				if ya != yb:
+					return ya < yb
+				if a.playable != b.playable:
+					return a.playable
+				return ta < tb
+	)
+	for i in _tiles.size():
+		game_grid.move_child(_tiles[i], i)
+	if keep_focus and prev_tile != null and _tiles.has(prev_tile):
+		prev_tile.grab_focus()
+		scroll_container.ensure_control_visible(prev_tile)
+
+
+func _tile_status_rank(tile: Button) -> int:
+	if not tile.playable:
+		return 50
+	var r := ArcadeManager.get_player_rank(tile.game_id)
+	if r >= 1 and r <= 3:
+		return r          # 1 = Gold, 2 = Silver, 3 = Bronze
+	if ArcadeManager.has_played_game(tile.game_id):
+		return 10         # Played (no podium yet)
+	return 20             # New / Unplayed
 
 
 func _build_footer_bar() -> void:
@@ -159,7 +272,9 @@ func _on_screen_gui_input(event: InputEvent) -> void:
 
 func _update_header() -> void:
 	var player_tag := ArcadeManager.active_initials if ArcadeManager.has_active_profile() else "---"
-	subtitle_label.text = "PLAYER:%s   %d/%d PLAYABLE" % [player_tag, _playable_count, CATALOG.size()]
+	subtitle_label.text = "PLAYER:%s  %d/%d" % [player_tag, _playable_count, CATALOG.size()]
+	if _sort_btn != null:
+		_sort_btn.text = "SORT:%s" % str(SORT_LABELS.get(_sort_mode, "YEAR"))
 	_refresh_tile_badges()
 
 
@@ -180,6 +295,7 @@ func _on_title_dismissed() -> void:
 
 
 func _on_profile_chosen(_initials: String) -> void:
+	_apply_sort(false)
 	_update_header()
 	if _selected_tile != null:
 		_selected_tile.grab_focus()
@@ -253,6 +369,11 @@ func _input(event: InputEvent) -> void:
 			_open_info_modal(hovered)
 		else:
 			_open_info_for_current()
+		return
+
+	if (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_TAB or event.physical_keycode == KEY_F)) or (event is InputEventJoypadButton and event.pressed and (event.button_index == JOY_BUTTON_Y or event.button_index == JOY_BUTTON_RIGHT_SHOULDER)):
+		get_viewport().set_input_as_handled()
+		_cycle_sort_mode()
 		return
 
 	if event.is_action_pressed("arcade_start"):
@@ -349,12 +470,16 @@ func _open_info_modal(tile: Button) -> void:
 
 	_info_title.text = data.get("title", "UNTITLED")
 	_info_title.add_theme_color_override("font_color", accent)
-	_info_meta.text = "%s  -  %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
+	var game_id: String = data.get("id", "")
+	var pt := ArcadeManager.get_playtime(game_id)
+	if pt >= 1.0:
+		_info_meta.text = "%s  -  PLAYED %s" % [data.get("year", "198X"), ArcadeManager.format_playtime(pt)]
+	else:
+		_info_meta.text = "%s  -  %s" % [data.get("year", "198X"), data.get("origin", "ARCADE")]
 	_info_body.text = data.get("history", data.get("subtitle", ""))
 
 	for child in _info_scores_box.get_children():
 		child.queue_free()
-	var game_id: String = data.get("id", "")
 	if game_id != "":
 		_info_scores_section.visible = true
 		var top := ArcadeManager.get_top_scores(game_id)

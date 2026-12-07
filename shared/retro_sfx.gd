@@ -155,6 +155,14 @@ func add_jingle(sfx_name: String, lead: Array, bass: Array, step_len: float = 0.
 	_streams[sfx_name] = _pokey_jingle(lead, bass, step_len, amp, harmony)
 
 
+func make_music_loop(lead: Array, bass: Array, step_len: float = 0.125, amp: float = 0.22, harmony: Array = [], harm_wave: String = "triangle") -> AudioStreamWAV:
+	var wav := _pokey_jingle(lead, bass, step_len, amp, harmony, harm_wave)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = int(wav.data.size() / 2.0)
+	return wav
+
+
 # --- Pico-POKEY Hardware Synthesis Primitives ---
 
 func _q4(v: float) -> float:
@@ -162,6 +170,10 @@ func _q4(v: float) -> float:
 
 
 func _osc_wave(phase01: float, wave: String) -> float:
+	if wave == "triangle":
+		# 4-bit quantized retro NES/Game Boy triangle (warm, flute/bell-like midtones!)
+		var tri := 4.0 * absf(phase01 - 0.5) - 1.0
+		return roundf(tri * 7.0) / 7.0
 	if wave == "pulse25":
 		return 1.0 if phase01 < 0.25 else -1.0
 	return 1.0 if phase01 < 0.5 else -1.0
@@ -293,16 +305,17 @@ func _pokey_arpeggio(notes: Array, note_len: float, amp: float, wave: String) ->
 	return _pack_wav(samples)
 
 
-func _pokey_jingle(lead: Array, bass: Array, step_len: float, amp: float, harmony: Array = []) -> AudioStreamWAV:
+func _pokey_jingle(lead: Array, bass: Array, step_len: float, amp: float, harmony: Array = [], harm_wave: String = "pulse25") -> AudioStreamWAV:
 	var per_step := int(SAMPLE_RATE * step_len)
 	var steps := maxi(maxi(lead.size(), bass.size()), harmony.size())
 	var samples := PackedFloat32Array()
 	samples.resize(per_step * steps)
 	var has_harm := not harmony.is_empty()
-	_render_jingle_voice(samples, lead, steps, per_step, step_len, "pulse25", (0.50 if has_harm else 0.58) * amp)
+	_render_jingle_voice(samples, lead, steps, per_step, step_len, "pulse25", (0.48 if has_harm else 0.58) * amp)
 	if has_harm:
-		_render_jingle_voice(samples, harmony, steps, per_step, step_len, "pulse25", 0.34 * amp)
-	_render_jingle_voice(samples, bass, steps, per_step, step_len, "square", (0.30 if has_harm else 0.36) * amp)
+		var h_gain := 0.50 if harm_wave == "triangle" else 0.34
+		_render_jingle_voice(samples, harmony, steps, per_step, step_len, harm_wave, h_gain * amp)
+	_render_jingle_voice(samples, bass, steps, per_step, step_len, "square", (0.28 if has_harm else 0.36) * amp)
 	return _pack_wav(samples)
 
 

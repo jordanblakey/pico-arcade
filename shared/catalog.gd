@@ -1,6 +1,7 @@
 class_name ArcadeCatalog
 extends RefCounted
 ## Single source of truth for all Pico Arcade cartridges (Hub, Audio Scales, Attract Demos, Screenshots).
+## Ordered chronologically by historical inspiration year (1972 -> 1984).
 
 const P8 := preload("res://shared/pico8.gd")
 
@@ -17,19 +18,6 @@ const ENTRIES := [
 		"color": P8.BLUE,
 		"scale_root": 523.25,
 		"scale_intervals": RetroSFX.SCALE_MAJOR,
-	},
-	{
-		"id": "asteroids",
-		"title": "SPACE ROCKS",
-		"year": "1979",
-		"origin": "ARCADE ERA",
-		"subtitle": "Vector ship & splitting rocks.",
-		"history": "Inspired by Lyle Rains and Ed Logg's 1979 vector classic, which popularized Newtonian drift, wrap-around space, shooting saucers, and the risky Hyperspace button.",
-		"scene": "res://games/asteroids/asteroids.tscn",
-		"icon": "asteroids",
-		"color": P8.PINK,
-		"scale_root": 440.00,
-		"scale_intervals": RetroSFX.SCALE_MINOR,
 	},
 	{
 		"id": "breakout",
@@ -58,6 +46,13 @@ const ENTRIES := [
 		"scale_intervals": RetroSFX.SCALE_LYDIAN,
 	},
 	{
+		"title": "TANK DUEL",
+		"year": "1977",
+		"origin": "ARCADE ERA",
+		"history": "Inspired by Joe Decuir and Larry Wagner's 1977 Atari 2600 pack-in (evolving Steve Bristow's 1974 arcade hit) that proved how much tension two-player ricochet battles pack into one screen.",
+		"color": P8.YELLOW,
+	},
+	{
 		"id": "invaders",
 		"title": "ASTRO INTRUDERS",
 		"year": "1978",
@@ -71,6 +66,32 @@ const ENTRIES := [
 		"scale_intervals": RetroSFX.SCALE_PHRYGIAN,
 	},
 	{
+		"id": "asteroids",
+		"title": "SPACE ROCKS",
+		"year": "1979",
+		"origin": "ARCADE ERA",
+		"subtitle": "Vector ship & splitting rocks.",
+		"history": "Inspired by Lyle Rains and Ed Logg's 1979 vector classic, which popularized Newtonian drift, wrap-around space, shooting saucers, and the risky Hyperspace button.",
+		"scene": "res://games/asteroids/asteroids.tscn",
+		"icon": "asteroids",
+		"color": P8.PINK,
+		"scale_root": 440.00,
+		"scale_intervals": RetroSFX.SCALE_MINOR,
+	},
+	{
+		"id": "moondrop",
+		"title": "MOON DROP",
+		"year": "1979",
+		"origin": "ARCADE ERA",
+		"subtitle": "Thruster landings & lunar ridges.",
+		"history": "Inspired by Rich Moore and Howard Delman's 1979 Atari cabinet — Atari's first vector-monitor game, featuring a weighted thruster lever, scarce fuel, and a panic Abort button.",
+		"scene": "res://games/moondrop/moondrop.tscn",
+		"icon": "moondrop",
+		"color": P8.LIGHT_GRAY,
+		"scale_root": 293.66,
+		"scale_intervals": RetroSFX.SCALE_DORIAN,
+	},
+	{
 		"id": "pakku",
 		"title": "PAKKU",
 		"year": "1980",
@@ -82,6 +103,19 @@ const ENTRIES := [
 		"color": P8.YELLOW,
 		"scale_root": 523.25,
 		"scale_intervals": RetroSFX.SCALE_MAJOR,
+	},
+	{
+		"id": "skyshield",
+		"title": "SKY SHIELD",
+		"year": "1980",
+		"origin": "ARCADE ERA",
+		"subtitle": "Lead warheads & defend cities.",
+		"history": "Inspired by Dave Theurer's 1980 cold-war arcade classic forcing players to lead incoming warheads with finite interceptor batteries.",
+		"scene": "res://games/skyshield/skyshield.tscn",
+		"icon": "skyshield",
+		"color": P8.ORANGE,
+		"scale_root": 369.99,
+		"scale_intervals": RetroSFX.SCALE_HARMONIC_MINOR,
 	},
 	{
 		"id": "crawler",
@@ -110,19 +144,6 @@ const ENTRIES := [
 		"scale_intervals": [0, 2, 4, 7, 9, 12],
 	},
 	{
-		"id": "skyshield",
-		"title": "SKY SHIELD",
-		"year": "1980",
-		"origin": "ARCADE ERA",
-		"subtitle": "Lead warheads & defend cities.",
-		"history": "Inspired by Dave Theurer's 1980 cold-war arcade classic forcing players to lead incoming warheads with finite interceptor batteries.",
-		"scene": "res://games/skyshield/skyshield.tscn",
-		"icon": "skyshield",
-		"color": P8.ORANGE,
-		"scale_root": 369.99,
-		"scale_intervals": RetroSFX.SCALE_HARMONIC_MINOR,
-	},
-	{
 		"id": "xalaga",
 		"title": "ZALAXA",
 		"year": "1981",
@@ -134,19 +155,6 @@ const ENTRIES := [
 		"color": P8.BLUE,
 		"scale_root": 466.16,
 		"scale_intervals": RetroSFX.SCALE_HIRAJOSHI,
-	},
-	{
-		"id": "moondrop",
-		"title": "MOON DROP",
-		"year": "1979",
-		"origin": "ARCADE ERA",
-		"subtitle": "Thruster landings & lunar ridges.",
-		"history": "Inspired by Rich Moore and Howard Delman's 1979 Atari cabinet — Atari's first vector-monitor game, featuring a weighted thruster lever, scarce fuel, and a panic Abort button.",
-		"scene": "res://games/moondrop/moondrop.tscn",
-		"icon": "moondrop",
-		"color": P8.LIGHT_GRAY,
-		"scale_root": 293.66,
-		"scale_intervals": RetroSFX.SCALE_DORIAN,
 	},
 	{
 		"id": "vortex",
@@ -174,11 +182,39 @@ const ENTRIES := [
 		"scale_root": 349.23,
 		"scale_intervals": RetroSFX.SCALE_MINOR,
 	},
-	{"title": "TETROMINO", "year": "1984", "origin": "ARCADE ERA", "history": "Inspired by Alexey Pajitnov's 1984 falling-block puzzle, first coded on an Electronika 60 in Moscow — one of the most timeless game designs ever created.", "color": P8.INDIGO},
-	{"title": "TANK DUEL", "year": "1977", "origin": "ARCADE ERA", "history": "Inspired by Joe Decuir and Larry Wagner's 1977 Atari 2600 pack-in (evolving Steve Bristow's 1974 arcade hit) that proved how much tension two-player ricochet battles pack into one screen.", "color": P8.YELLOW},
-	{"title": "BLASTMAN", "year": "1983", "origin": "ARCADE ERA", "history": "Inspired by Shinichi Nakamoto's 1983 Hudson Soft soft-block maze brawler of chain-reaction blasts and fire-range power-ups.", "color": P8.RED},
-	{"title": "BARREL RUN", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by Shigeru Miyamoto and Gunpei Yokoi's 1981 Nintendo arcade hit that pioneered single-screen jumping platformers and arcade storytelling.", "color": P8.ORANGE},
-	{"title": "LINE CUT", "year": "1981", "origin": "ARCADE ERA", "history": "Inspired by Randy and Sandy Pfeiffer's 1981 Taito abstract classic — drawing risky laser lines to fence off territory while dodging bouncing spark polygons.", "color": P8.PINK},
+	{
+		"title": "BARREL RUN",
+		"year": "1981",
+		"origin": "ARCADE ERA",
+		"history": "Inspired by Shigeru Miyamoto and Gunpei Yokoi's 1981 Nintendo arcade hit that pioneered single-screen jumping platformers and arcade storytelling.",
+		"color": P8.ORANGE,
+	},
+	{
+		"title": "LINE CUT",
+		"year": "1981",
+		"origin": "ARCADE ERA",
+		"history": "Inspired by Randy and Sandy Pfeiffer's 1981 Taito abstract classic — drawing risky laser lines to fence off territory while dodging bouncing spark polygons.",
+		"color": P8.PINK,
+	},
+	{
+		"title": "BLASTMAN",
+		"year": "1983",
+		"origin": "ARCADE ERA",
+		"history": "Inspired by Shinichi Nakamoto's 1983 Hudson Soft soft-block maze brawler of chain-reaction blasts and fire-range power-ups.",
+		"color": P8.RED,
+	},
+	{
+		"id": "tetromino",
+		"title": "TETROMINO",
+		"year": "1984",
+		"origin": "ARCADE ERA",
+		"history": "Inspired by Alexey Pajitnov's 1984 falling-block puzzle, first coded on an Electronika 60 in Moscow — one of the most timeless game designs ever created.",
+		"scene": "res://games/tetromino/tetromino.tscn",
+		"icon": "tetromino",
+		"color": P8.INDIGO,
+		"scale_root": 440.00,
+		"scale_intervals": RetroSFX.SCALE_HARMONIC_MINOR,
+	},
 ]
 
 
@@ -198,16 +234,17 @@ static func get_playable_ids() -> Array[String]:
 	return ids
 
 
-static func get_scale(game_id: String) -> Array:
-	var entry := get_entry(game_id)
-	if entry.has("scale_root") and entry.has("scale_intervals"):
-		return [float(entry["scale_root"]), entry["scale_intervals"]]
-	return [523.25, RetroSFX.SCALE_MAJOR]
-
-
 static func get_title_map() -> Dictionary:
 	var out := {}
 	for entry in ENTRIES:
-		if entry.has("id") and entry.has("title"):
-			out[str(entry["id"])] = str(entry["title"])
+		var gid := str(entry.get("id", ""))
+		if gid != "":
+			out[gid] = str(entry.get("title", gid.to_upper()))
 	return out
+
+
+static func get_scale(game_id: String) -> Array:
+	var entry := get_entry(game_id)
+	if not entry.is_empty() and entry.has("scale_root") and entry.has("scale_intervals"):
+		return [float(entry["scale_root"]), entry["scale_intervals"]]
+	return [523.25, RetroSFX.SCALE_MAJOR]

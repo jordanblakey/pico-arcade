@@ -63,6 +63,7 @@ var _platforms: Array[Dictionary] = []
 var _median_bug: Dictionary = {}   # Stage 2+ Pico Evolution: patrolling median beetle!
 var _sparks: Array[Dictionary] = []
 var _popups: Array[Dictionary] = []
+var _bgm_player: AudioStreamPlayer = null
 
 
 func _init_audio() -> void:
@@ -86,6 +87,53 @@ func _init_audio() -> void:
 	sfx.add_noise("td_splash", 0.32, 2400.0, 260.0, 146.83, 0.44)
 	sfx.add_arpeggio("td_splat", [s4[3], s4[2], s4[1], s4[0], 146.83], 0.065, 0.32, "square")
 	sfx.add_arpeggio("td_warn", [s5[3]], 0.04, 0.22, "square")
+
+	# Cheerful 32-bar (128-step) D Major Pentatonic arcade hop-along BGM (pulse25 + triangle + square!)
+	if _bgm_player == null:
+		_bgm_player = AudioStreamPlayer.new()
+		_bgm_player.volume_db = -13.0
+		add_child(_bgm_player)
+		var d2 := 73.42; var g2 := 98.00; var a2 := 110.00; var b2 := 123.47
+		var d3 := 146.83; var e3 := 164.81; var fs3 := 185.00
+		var e4 := 329.63; var fs4 := 369.99; var g4 := 392.00; var a4 := 440.00; var b4 := 493.88
+		var d5 := 587.33; var e5 := 659.25; var fs5 := 739.99; var a5 := 880.00; var b5 := 987.77; var d6 := 1174.66
+		var T := -1.0
+		var eighth := 60.0 / (154.0 * 2.0)
+		var lead := [
+			# Section A (32 — bouncy sunny road-hop melody)
+			d5, fs5, a5, b5,  a5, fs5, e5, d5,   e5, fs5, a5, fs5,  e5, T, a4, 0.0,
+			d5, fs5, a5, d6,  b5, a5, fs5, d5,   e5, fs5, e5, b4,   d5, T, T, 0.0,
+			# Section A' (32 — playful variation)
+			a5, fs5, d5, fs5, a5, b5, a5, fs5,   e5, d5, e5, fs5,   a5, T, e5, 0.0,
+			fs5, a5, b5, d6,  b5, a5, fs5, e5,   d5, e5, fs5, a5,   d5, T, T, 0.0,
+			# Section B (32 — cheerful G/Bm river-log bounce!)
+			b5, T, a5, fs5,   b5, a5, fs5, d5,   e5, fs5, a5, b5,   a5, T, fs5, 0.0,
+			b5, d6, b5, a5,   fs5, a5, fs5, e5,  d5, b4, d5, e5,    fs5, T, a5, 0.0,
+			# Section C (32 — jubilant Frogger home-stretch!)
+			d6, b5, a5, fs5,  a5, fs5, e5, d5,   e5, a5, fs5, a5,   b5, T, a5, 0.0,
+			fs5, e5, d5, fs5, a5, b5, a5, fs5,   e5, fs5, a5, e5,   d5, T, T, 0.0,
+		]
+		var bass := [
+			d3, a2, d3, a2,   d3, a2, d3, a2,    a2, e3, a2, e3,    a2, e3, a2, 0.0,
+			d3, a2, d3, a2,   g2, d3, d3, a2,    a2, e3, a2, e3,    d3, a2, d3, 0.0,
+			d3, a2, d3, a2,   d3, a2, d3, a2,    a2, e3, a2, e3,    a2, e3, a2, 0.0,
+			g2, d3, g2, d3,   d3, a2, d3, a2,    a2, e3, a2, e3,    d3, a2, d3, 0.0,
+			g2, d3, g2, d3,   b2, fs3, b2, fs3,  e3, b2, a2, e3,    d3, a2, d3, 0.0,
+			g2, d3, g2, d3,   d3, a2, d3, a2,    b2, fs3, e3, b2,   a2, e3, a2, 0.0,
+			d3, a2, d3, a2,   d3, a2, d3, a2,    a2, e3, d3, a2,    g2, d3, a2, 0.0,
+			d3, a2, d3, a2,   g2, d3, d3, a2,    a2, e3, a2, e3,    d3, a2, d2, 0.0,
+		]
+		var harm := [
+			fs4, 0.0, a4, 0.0, fs4, 0.0, a4, 0.0, a4, 0.0, e4, 0.0, a4, T, e4, 0.0,
+			fs4, 0.0, a4, 0.0, g4, 0.0, fs4, 0.0, a4, 0.0, a4, 0.0, fs4, T, T, 0.0,
+			fs4, 0.0, a4, 0.0, fs4, 0.0, d5, 0.0, a4, 0.0, a4, 0.0, e4, T, a4, 0.0,
+			g4, 0.0, b4, 0.0,  fs4, 0.0, a4, 0.0, a4, 0.0, e4, 0.0, fs4, T, T, 0.0,
+			g4, T, b4, 0.0,    fs4, 0.0, b4, 0.0, g4, 0.0, e4, 0.0, fs4, T, a4, 0.0,
+			g4, 0.0, b4, 0.0,  a4, 0.0, fs4, 0.0, fs4, 0.0, g4, 0.0, a4, T, e4, 0.0,
+			fs4, 0.0, a4, 0.0, fs4, 0.0, a4, 0.0, e4, 0.0, fs4, 0.0, g4, T, e4, 0.0,
+			a4, 0.0, fs4, 0.0, g4, 0.0, fs4, 0.0, a4, 0.0, e4, 0.0, fs4, T, T, 0.0,
+		]
+		_bgm_player.stream = sfx.make_music_loop(lead, bass, eighth, 0.22, harm)
 
 
 func start_new_game() -> void:
@@ -132,6 +180,8 @@ func _reset_toad() -> void:
 	_death_timer = 0.0
 	_round_time = MAX_TIME
 	_warn_timer = 0.0
+	if _bgm_player != null and not _bgm_player.playing and not _game_over:
+		_bgm_player.play()
 
 
 func _build_lanes() -> void:
@@ -501,6 +551,8 @@ func _kill_toad(kind: String) -> void:
 	_shake = 0.55
 	_spawn_sparks(_toad_pos, P8.BLUE if kind == "splash" else P8.RED, 14)
 	_rumble(0.55, 0.70, 0.25)
+	if _bgm_player != null:
+		_bgm_player.stop()
 	if sfx:
 		sfx.play("td_splash" if kind == "splash" else "td_splat", 0.0, 0.0)
 
@@ -518,6 +570,8 @@ func _add_score(pts: int) -> void:
 
 func _trigger_game_over() -> void:
 	_game_over = true
+	if _bgm_player != null:
+		_bgm_player.stop()
 	var rank := ArcadeManager.record_score(GAME_ID, _score)
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	game_over_triggered.emit(_score, _best, rank)

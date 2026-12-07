@@ -74,6 +74,8 @@ var _stick_dir := 0
 var _audio: ArcadeAudio
 var _demos: DemoManager
 var _last_game_id := ""
+var _playtime_gid := ""
+var _playtime_accum := 0.0
 
 # Demo preview and non-blocking toast / in-CRT bezel hint overlay
 var _toast_layer: CanvasLayer
@@ -233,6 +235,52 @@ func has_played_game(game_id: String) -> bool:
 	return played.has(game_id)
 
 
+func get_playtime(game_id: String) -> float:
+	if game_id == "" or not has_active_profile():
+		return 0.0
+	var profile: Dictionary = _save_data["profiles"][active_slot]
+	var pt: Variant = profile.get("playtime", {})
+	if pt is Dictionary:
+		return float(pt.get(game_id, 0.0))
+	return 0.0
+
+
+func format_playtime(sec: float) -> String:
+	var total := int(floorf(maxf(0.0, sec)))
+	if total < 60:
+		return "%dS" % total
+	var mins := int(floorf(float(total) / 60.0))
+	if mins < 60:
+		return "%dM" % mins
+	var hrs := int(floorf(float(mins) / 60.0))
+	return "%dH %02dM" % [hrs, mins % 60]
+
+
+func flush_playtime() -> void:
+	if _playtime_gid == "" or _playtime_accum < 1.0 or not has_active_profile():
+		_playtime_accum = 0.0
+		return
+	var profile: Dictionary = _save_data["profiles"][active_slot]
+	if not (profile.get("playtime", null) is Dictionary):
+		profile["playtime"] = {}
+	var pt: Dictionary = profile["playtime"]
+	pt[_playtime_gid] = float(pt.get(_playtime_gid, 0.0)) + _playtime_accum
+	_playtime_accum = 0.0
+	_write_save_data()
+
+
+func get_hub_sort() -> String:
+	var settings: Dictionary = _save_data.get("settings", {})
+	return str(settings.get("hub_sort", "year"))
+
+
+func set_hub_sort(mode: String) -> void:
+	if not (_save_data.get("settings", null) is Dictionary):
+		_save_data["settings"] = {"sfx_volume": 100}
+	_save_data["settings"]["hub_sort"] = mode
+	_write_save_data()
+
+
 func get_player_rank(game_id: String) -> int:
 	if game_id == "" or not has_active_profile():
 		return 0
@@ -368,7 +416,20 @@ func hide_game_over() -> void:
 
 
 func _process(delta: float) -> void:
-	# 0. Auto-upgrade active cartridge's bottom bezel ControlsLabel with subtle pixel InputIcons
+	# 0. Track active unpaused cartridge playtime (flushes every 15s or on scene exit/pause)
+	var active_gid := ""
+	var cur_sc := get_tree().current_scene
+	if cur_sc != null and cur_sc.scene_file_path != HUB_SCENE and not get_tree().paused and not _gameover_panel.visible:
+		active_gid = _active_game_id()
+	if active_gid != _playtime_gid:
+		flush_playtime()
+		_playtime_gid = active_gid
+	elif active_gid != "":
+		_playtime_accum += delta
+		if _playtime_accum >= 15.0:
+			flush_playtime()
+
+	# 0b. Auto-upgrade active cartridge's bottom bezel ControlsLabel with subtle pixel InputIcons
 	_sync_bezel_hint_bar()
 
 	# 1. Non-blocking 60 FPS demo recording capture
