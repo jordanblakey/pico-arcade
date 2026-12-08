@@ -66,11 +66,11 @@ func handle_pointer_event(event: InputEvent, source: Control = null) -> void:
 		_move_point(0, _event_to_local(event.position, source))
 		accept_event()
 
-func _event_to_local(position: Vector2, source: Control) -> Vector2:
-	var global_position := position
+func _event_to_local(screen_point: Vector2, source: Control) -> Vector2:
+	var overlay_point := screen_point
 	if source:
-		global_position = source.get_global_transform_with_canvas() * position
-	return get_global_transform_with_canvas().affine_inverse() * global_position
+		overlay_point = source.get_global_transform_with_canvas() * screen_point
+	return get_global_transform_with_canvas().affine_inverse() * overlay_point
 
 func _resolve_layout() -> void:
 	var viewport_size := get_viewport_rect().size
