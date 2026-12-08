@@ -158,8 +158,8 @@ func _apply_sort(keep_focus: bool) -> void:
 		var tb := str(db.get("title", ""))
 		match _sort_mode:
 			"playtime":
-				var pa := ArcadeManager.get_playtime(a.game_id) if a.playable else -1.0
-				var pb := ArcadeManager.get_playtime(b.game_id) if b.playable else -1.0
+				var pa: float = ArcadeManager.get_playtime(a.game_id) if a.playable else -1.0
+				var pb: float = ArcadeManager.get_playtime(b.game_id) if b.playable else -1.0
 				if not is_equal_approx(pa, pb):
 					return pa > pb
 				if a.playable != b.playable:
@@ -190,7 +190,7 @@ func _apply_sort(keep_focus: bool) -> void:
 func _tile_status_rank(tile: Button) -> int:
 	if not tile.playable:
 		return 50
-	var r := ArcadeManager.get_player_rank(tile.game_id)
+	var r: int = ArcadeManager.get_player_rank(tile.game_id)
 	if r >= 1 and r <= 3:
 		return r          # 1 = Gold, 2 = Silver, 3 = Bronze
 	if ArcadeManager.has_played_game(tile.game_id):
@@ -216,7 +216,7 @@ func _refresh_footer_bar() -> void:
 		return
 	for c in _footer_bar.get_children():
 		c.queue_free()
-	var pad := ArcadeManager.using_gamepad
+	var pad: bool = ArcadeManager.using_gamepad
 	if pad:
 		_add_footer_hint(InputIcon.make("a"), "PLAY")
 		_add_footer_spacer()
@@ -271,7 +271,7 @@ func _on_screen_gui_input(event: InputEvent) -> void:
 
 
 func _update_header() -> void:
-	var player_tag := ArcadeManager.active_initials if ArcadeManager.has_active_profile() else "---"
+	var player_tag: String = ArcadeManager.active_initials if ArcadeManager.has_active_profile() else "---"
 	subtitle_label.text = "PLAYER:%s  %d/%d" % [player_tag, _playable_count, CATALOG.size()]
 	if _sort_btn != null:
 		_sort_btn.text = "SORT:%s" % str(SORT_LABELS.get(_sort_mode, "YEAR"))
@@ -281,8 +281,8 @@ func _update_header() -> void:
 func _refresh_tile_badges() -> void:
 	for tile in _tiles:
 		if tile.playable and tile.game_id != "":
-			var played := ArcadeManager.has_played_game(tile.game_id)
-			var rank := ArcadeManager.get_player_rank(tile.game_id)
+			var played: bool = ArcadeManager.has_played_game(tile.game_id)
+			var rank: int = ArcadeManager.get_player_rank(tile.game_id)
 			tile.refresh_status(played, rank)
 
 
@@ -333,9 +333,9 @@ func _input(event: InputEvent) -> void:
 			_move_modal_focus(1)
 		elif event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_Y or event.axis == JOY_AXIS_LEFT_X):
 			get_viewport().set_input_as_handled()
-			var st := ArcadeManager.get_left_stick()
-			var sx := st.x
-			var sy := st.y
+			var st: Vector2 = ArcadeManager.get_left_stick()
+			var sx: float = st.x
+			var sy: float = st.y
 			var dir := Vector2i(
 				-1 if sx < -0.55 else (1 if sx > 0.55 else 0),
 				-1 if sy < -0.55 else (1 if sy > 0.55 else 0)
@@ -348,9 +348,9 @@ func _input(event: InputEvent) -> void:
 
 	if event is InputEventJoypadMotion and (event.axis == JOY_AXIS_LEFT_X or event.axis == JOY_AXIS_LEFT_Y):
 		get_viewport().set_input_as_handled()
-		var st := ArcadeManager.get_left_stick()
-		var sx := st.x
-		var sy := st.y
+		var st: Vector2 = ArcadeManager.get_left_stick()
+		var sx: float = st.x
+		var sy: float = st.y
 		var dir := Vector2i(
 			-1 if sx < -0.55 else (1 if sx > 0.55 else 0),
 			-1 if sy < -0.55 else (1 if sy > 0.55 else 0)
@@ -471,7 +471,7 @@ func _open_info_modal(tile: Button) -> void:
 	_info_title.text = data.get("title", "UNTITLED")
 	_info_title.add_theme_color_override("font_color", accent)
 	var game_id: String = data.get("id", "")
-	var pt := ArcadeManager.get_playtime(game_id)
+	var pt: float = ArcadeManager.get_playtime(game_id)
 	if pt >= 1.0:
 		_info_meta.text = "%s  -  PLAYED %s" % [data.get("year", "198X"), ArcadeManager.format_playtime(pt)]
 	else:
@@ -482,16 +482,16 @@ func _open_info_modal(tile: Button) -> void:
 		child.queue_free()
 	if game_id != "":
 		_info_scores_section.visible = true
-		var top := ArcadeManager.get_top_scores(game_id)
+		var top: Array = ArcadeManager.get_top_scores(game_id)
 		var rank_colors := [P8.YELLOW, P8.WHITE, P8.ORANGE]
-		for rank in 3:
-			var tag := "---"
+		for rank_index in 3:
+			var tag: String = "---"
 			var pts_str := "000000"
 			var col: Color = P8.DARK_GRAY
-			if rank < top.size():
-				tag = str(top[rank].get("initials", "---"))
-				pts_str = "%06d" % int(top[rank].get("score", 0))
-				col = rank_colors[rank]
+			if rank_index < top.size():
+				tag = str(top[rank_index].get("initials", "---"))
+				pts_str = "%06d" % int(top[rank_index].get("score", 0))
+				col = rank_colors[rank_index]
 			var lbl := Label.new()
 			lbl.text = "%d. %s %s" % [rank + 1, tag, pts_str]
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

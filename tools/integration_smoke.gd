@@ -31,6 +31,7 @@ func _watchdog_expired() -> void:
 
 
 func _test_cabinet(entry: Dictionary) -> void:
+	var manager: Node = get_node("/root/ArcadeManager")
 	var game_id := str(entry.get("id", ""))
 	var scene_path := str(entry.get("scene", ""))
 	print("Testing cabinet: %s" % game_id)
@@ -39,7 +40,7 @@ func _test_cabinet(entry: Dictionary) -> void:
 		_failures.append("%s: unable to load %s" % [game_id, scene_path])
 		return
 
-	get_tree().change_scene_to_packed(packed_scene)
+	change_scene_to_packed(packed_scene)
 	if not await _wait_for_scene(scene_path):
 		_failures.append("%s: scene did not become current" % game_id)
 		return
@@ -50,7 +51,7 @@ func _test_cabinet(entry: Dictionary) -> void:
 
 	_inject_action("arcade_start")
 	await process_frame
-	var pause_panel: Control = ArcadeManager.get("_pause_panel")
+	var pause_panel: Control = manager.get("_pause_panel")
 	if pause_panel == null or not pause_panel.visible:
 		_failures.append("%s: START did not open pause menu" % game_id)
 		return
@@ -67,7 +68,7 @@ func _test_cabinet(entry: Dictionary) -> void:
 		_failures.append("%s: START did not reopen pause menu" % game_id)
 		return
 
-	ArcadeManager.call("_return_to_hub")
+	manager.call("_return_to_hub")
 	if not await _wait_for_scene(HUB_SCENE):
 		_failures.append("%s: hub return did not load main menu" % game_id)
 
@@ -85,7 +86,7 @@ func _inject_action(action_name: String) -> void:
 
 func _wait_for_scene(scene_path: String) -> bool:
 	for _frame in 30:
-		if get_tree().current_scene != null and get_tree().current_scene.scene_file_path == scene_path:
+		if current_scene != null and current_scene.scene_file_path == scene_path:
 			return true
 		await process_frame
 	return false
