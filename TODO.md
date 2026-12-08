@@ -9,6 +9,8 @@
 - [x] **Tetromino fourth BGM:** Added a fourth Tchaikovsky-inspired Sugar Plum Fairy arrangement with normal and panic variants.
 - [x] **Fusefall trade-dress pass:** Rebranded the former Blastman presentation with an original charge-drone identity, enemy vocabulary, plasma charges, and cycling plasma blasts while preserving the `blastman` save ID.
 - [x] **Gameplay preview supercut:** Added a repeatable assembler that rebuilds the 2K merged gameplay-preview video from the current demo sprite sheets and audio files in catalog order.
+- [x] **Mobile/WebGL touch controls:** Added pillarbox-aware touch controls with D-pad, A/B, and Start actions, including browser pointer-event support for itch.io/WebGL.
+- [x] **Supercut naming:** Updated encoder progress and errors to use current cartridge names while preserving legacy IDs for demo assets and saves.
 
 ## Release Path — Steam
 
@@ -37,7 +39,7 @@
 - [ ] **Astro Intruders:** Prototype color-match combo chains, shield-repair UFO drops, or splitting invaders for Wave 2+.
 - [ ] **Pakku:** Prototype rotating maze layouts or wandering bonus fruit for Stage 2+.
 - [ ] **Crawler:** Prototype explosive DDT toadstools and original Stage 2+ critters.
-- [ ] **Blastman:** Prototype bomb kicking, chain-blast multipliers, or sudden-death hurry-up pressure.
+- [ ] **Fusefall:** Prototype bomb kicking, chain-blast multipliers, or sudden-death hurry-up pressure.
 - [ ] **Barrel Run:** Prototype rotating stage gimmicks such as conveyors, elevators, or gear-driven hazards.
 - [ ] **Sky Shield:** Refine the spritework while preserving the existing palette, pixel scale, and mouse/gamepad aiming readability.
 
@@ -45,6 +47,6 @@
 - [ ] **Slither — Blockade mode:** Add a pure territorial wall-boxing mode with no pickups and ever-growing trails, playable solo against CPU or as local two-player.
 
 ## Later Platform and Learning Tasks
-- [ ] **Web touch controls:** Show touch controls after touch input is detected; provide a D-pad, A/B, and Start with thumb-sized targets and layout checks on narrow mobile screens. Keep controls hidden for mouse/keyboard users.
+- [x] **Web touch controls:** Show touch controls after touch input is detected; provide a D-pad, A/B, and Start with thumb-sized targets and layout checks on narrow mobile screens. Keep controls hidden for mouse/keyboard users.
 - [ ] **Codebase tour:** Walk through project structure and core Godot patterns as a guided tour, with short questions to check understanding.
 
