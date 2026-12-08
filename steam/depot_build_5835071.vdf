@@ -1,7 +1,7 @@
 "DepotBuild"
 {
     "DepotID" "5835071"
-    "ContentRoot" "..\builds\windows\"
+    "ContentRoot" "."
 
     "FileMapping"
     {
@@ -10,6 +10,5 @@
         "Recursive" "1"
     }
 
-    "FileExclusion" "*.pdb"
     "FileExclusion" "*.log"
 }

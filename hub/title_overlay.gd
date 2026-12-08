@@ -292,7 +292,7 @@ func _build_labels() -> void:
 	_sub_row.add_child(InputIcon.make("mouse"))
 
 	_copyright_label = Label.new()
-	_copyright_label.text = "(C) 2026 JORDAN BLAKEY - ALL RIGHTS RESERVED"
+	_copyright_label.text = "(C) 2026 JORDAN BLAKEY - V" + str(ProjectSettings.get_setting("application/config/version", "DEV"))
 	_copyright_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_copyright_label.position = Vector2(0, 227)
 	_copyright_label.size = Vector2(320, 10)

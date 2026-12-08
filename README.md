@@ -8,6 +8,8 @@ A 16-color retro 4:3 CRT fantasy console featuring a complete collection of **18
 
 **Play in your browser or download on itch.io:** https://jordanblakey.itch.io/pico-arcade
 
+Steam Store Page Coming Soon, AppID 5835070.
+
 ## Screenshots
 
 | Arcade Hub | Tank Duel |
@@ -61,6 +63,18 @@ Pushes to `main` automatically build and deploy both Web (`:html5`) and Windows 
 ```
 
 Options: `-WebOnly`, `-WindowsOnly`, `-SkipExport`, `-DryRun`.
+
+## Publishing to Steam
+
+SteamPipe uploads run locally so Steam credentials stay on the trusted development machine. From the project root:
+
+```powershell
+.\publish.ps1 -SteamOnly
+```
+
+This exports the Windows build and uploads it to Steam App `5835070`, Depot `5835071`. Set `$env:STEAM_USERNAME` once per PowerShell session, or enter the username when prompted. SteamCMD may request the account password and Steam Guard code.
+
+The SteamPipe implementation remains in [`steam/publish_steam.ps1`](steam/publish_steam.ps1); use it directly only when an explicit SteamCMD path is needed.
 
 ## License & Attributions
 

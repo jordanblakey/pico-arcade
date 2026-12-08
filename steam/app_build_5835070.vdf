@@ -4,9 +4,9 @@
     "Desc" "Pico Arcade - Windows Build"
     "Preview" "0"
     "Local" ""
-    "SetLive" ""
-    "ContentRoot" "..\builds\windows\"
-    "BuildOutput" ".\output\"
+    "SetLive" "public"
+    "ContentRoot" "../builds/windows/"
+    "BuildOutput" "./output/"
 
     "Depots"
     {

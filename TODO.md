@@ -2,6 +2,31 @@
 
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
+## Triage - synth and remove overlaps with existing items
+
+2. Upload & Verify Your Windows Build
+[x] Run your local SteamPipe upload: Local SteamPipe deployment is working from `publish.ps1 -SteamOnly`; build uploads are versioned automatically.
+
+[x] Set the build live on public: SteamPipe assigns the uploaded build to the public branch automatically.
+
+[x] Play through Steam for 5 minutes: Verified the live Steam build launches and is playable from the Steam library.
+
+3. Complete Store Presence & Community Visuals
+Store Capsules (Graphical Assets): Upload the 4 required Store capsules (920×430 Header, 462×174 Small, 1232×706 Main, 748×896 Vertical).
+
+Library Assets (Graphical Assets): Upload the 4 required Library assets (600×900 Capsule, 920×430 Header, 3840×1240 Hero, transparent PNG Logo).
+
+Gameplay Screenshots (Graphical Assets): Upload at least 5 gameplay screenshots (from marketing/screenshots/) and mark them suitable for all ages.
+
+Gameplay Trailer (Trailers): Upload a 1080p .mp4 gameplay trailer (30 or 60 fps, 5,000+ Kbps).
+
+Community Icons (App Data Admin): Upload your App Icon and Shortcut Icon (icon.png).
+
+4. Valve Review & Release Timeline
+Submit Store Page & Build for Review: Once both checklists on Pico Arcade App Admin are green, submit your Store Page (2–3 business days review) and Game Build (up to 14 business days review) from the Store Page Publish tab and App Admin.
+
+"Coming Soon" & Release: After approval, publish your Coming Soon store page (must stay visible as Coming Soon for at least 2 weeks, and at least 21 days after purchasing the app credit) before switching the App Release State from Unavailable to Released on your target launch date.
+
 ## Release Path — Steam
 
 ### Store Page
@@ -11,7 +36,7 @@
 
 ### Build and Verification
 - [ ] **Release packaging and saves:** Prepare the Windows build and Steam depots; verify first launch, save location, and Steam Cloud sync across desktop and Steam Deck.
-- [ ] **SteamPipe setup:** Configure the SteamPipe app build scripts, Windows depot, branch upload flow, and a private test branch before Steam Deck validation.
+- [x] **SteamPipe setup:** Configure the SteamPipe app build scripts, Windows depot, public branch upload flow, and repeatable local deployment command.
 - [ ] **Controller and Steam Deck pass:** Controller navigation, gameplay, pause/resume, retry, and quit flows have been manually tested across all 18 cabinets with multiple controllers. Verify readable 1280×800 rendering and stable 60 FPS on Steam Deck.
 - [x] **Automated smoke checks:** CI validates Godot startup, loads every catalog scene, and exercises shared A/B/START input, pause/resume, and return-to-hub behavior across all cabinets. Full gameplay and physical controller testing remain manual.
 - [ ] **Release playtest:** Run a final start-to-game-over pass across all cabinets on the packaged build; check input focus, audio, fullscreen/window behavior, saves, and pause/retry transitions.

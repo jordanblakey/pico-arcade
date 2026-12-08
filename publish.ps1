@@ -5,6 +5,7 @@
 .EXAMPLE
     .\publish.ps1
     .\publish.ps1 -WebOnly
+    .\publish.ps1 -SteamOnly
     .\publish.ps1 -DryRun
 #>
 param(
@@ -14,10 +15,34 @@ param(
     [switch]$WebOnly,
     [switch]$WindowsOnly,
     [switch]$SkipExport,
-    [switch]$DryRun
+    [switch]$DryRun,
+    [switch]$SteamOnly,
+    [string]$SteamUser = $env:STEAM_USERNAME,
+    [string]$SteamCmd
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($SteamOnly) {
+    if ([string]::IsNullOrWhiteSpace($SteamUser)) {
+        $SteamUser = Read-Host "Steam username"
+    }
+    if ([string]::IsNullOrWhiteSpace($SteamCmd)) {
+        $steamCmdCandidates = @(
+            (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\Valve.SteamCMD_Microsoft.Winget.Source_8wekyb3d8bbwe\steamcmd.exe"),
+            "C:\steamworks_sdk\tools\ContentBuilder\builder\steamcmd.exe"
+        )
+        $SteamCmd = $steamCmdCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+    }
+    if ([string]::IsNullOrWhiteSpace($SteamCmd) -or -not (Test-Path $SteamCmd)) {
+        $steamCmdCommand = Get-Command steamcmd -ErrorAction SilentlyContinue
+        if ($steamCmdCommand) { $SteamCmd = $steamCmdCommand.Source }
+        else { throw "SteamCMD was not found. Pass -SteamCmd with its location." }
+    }
+
+    & (Join-Path $PSScriptRoot "steam\publish_steam.ps1") -SteamCmd $SteamCmd -SteamUser $SteamUser
+    exit $LASTEXITCODE
+}
 
 if (-not (Test-Path $GodotExe)) {
     throw "Godot executable not found at: $GodotExe"
