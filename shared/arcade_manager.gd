@@ -34,13 +34,17 @@ var active_joy_device: int = 0
 var _save_data: Dictionary = {
 	"profiles": [null, null, null],
 	"leaderboards": {},
-	"settings": {"sfx_volume": 100},
+	"settings": {"sfx_volume": 100, "fullscreen": false},
 }
 
 var _pause_layer: CanvasLayer
 var _pause_vp: SubViewport
 var _pause_display: TextureRect
 var _pause_panel: PanelContainer
+var _options_panel: PanelContainer
+var _credits_panel: PanelContainer
+var _credits_scroll: ScrollContainer
+var _credits_back_btn: Button
 var _debug_panel: PanelContainer
 var _debug_scroll: ScrollContainer
 var _debug_list: GridContainer
@@ -68,6 +72,10 @@ var _title_label: Label
 var _controls_box: VBoxContainer
 var _resume_btn: Button
 var _audio_btn: Button
+var _display_btn: Button
+var _options_btn: Button
+var _options_back_btn: Button
+var _credits_btn: Button
 var _debug_stage_btn: Button
 var _hub_btn: Button
 var _stick_dir := 0
@@ -114,6 +122,7 @@ func _ready() -> void:
 	_build_pause_menu()
 	_build_toast_overlay()
 	_apply_audio_settings()
+	_apply_display_settings()
 	_build_crt_overlay()
 
 
@@ -276,7 +285,7 @@ func get_hub_sort() -> String:
 
 func set_hub_sort(mode: String) -> void:
 	if not (_save_data.get("settings", null) is Dictionary):
-		_save_data["settings"] = {"sfx_volume": 100}
+		_save_data["settings"] = {"sfx_volume": 100, "fullscreen": false}
 	_save_data["settings"]["hub_sort"] = mode
 	_write_save_data()
 
@@ -326,7 +335,7 @@ func record_score(game_id: String, score: int) -> int:
 
 
 func _load_save_data() -> void:
-	_save_data = {"profiles": [null, null, null], "leaderboards": {}, "settings": {"sfx_volume": 100}}
+	_save_data = {"profiles": [null, null, null], "leaderboards": {}, "settings": {"sfx_volume": 100, "fullscreen": false}}
 	if FileAccess.file_exists(SAVE_PATH):
 		var raw := FileAccess.get_file_as_string(SAVE_PATH)
 		var parsed: Variant = JSON.parse_string(raw)
@@ -339,7 +348,9 @@ func _load_save_data() -> void:
 			if parsed.has("leaderboards") and parsed["leaderboards"] is Dictionary:
 				_save_data["leaderboards"] = parsed["leaderboards"]
 			if parsed.has("settings") and parsed["settings"] is Dictionary:
-				_save_data["settings"] = parsed["settings"]
+				var settings := {"sfx_volume": 100, "fullscreen": false}
+				settings.merge(parsed["settings"], true)
+				_save_data["settings"] = settings
 			return
 
 	# One-time migration from legacy ConfigFile score if present
@@ -593,10 +604,7 @@ func _input(event: InputEvent) -> void:
 	# Toggle Fullscreen on F11 (works on Desktop & WebGL inside user gesture)
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F11:
 		get_viewport().set_input_as_handled()
-		var cur_mode := DisplayServer.window_get_mode()
-		DisplayServer.window_set_mode(
-			DisplayServer.WINDOW_MODE_WINDOWED if cur_mode == DisplayServer.WINDOW_MODE_FULLSCREEN else DisplayServer.WINDOW_MODE_FULLSCREEN
-		)
+		_toggle_fullscreen(false)
 		return
 
 	# Live Gamepad Tester captures all inputs to display raw device/button/axis diagnostics
@@ -664,6 +672,64 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("arcade_down"):
 			get_viewport().set_input_as_handled()
 			_move_gameover_focus(1)
+		return
+
+	if _credits_panel != null and _credits_panel.visible:
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+			get_viewport().set_input_as_handled()
+			var dir := -1 if event.axis_value < -0.55 else (1 if event.axis_value > 0.55 else 0)
+			if dir != 0 and dir != _stick_dir:
+				_scroll_credits(dir)
+			if absf(event.axis_value) < 0.3 or dir != 0:
+				_stick_dir = dir
+			return
+		if event.is_action_pressed("arcade_b") or event.is_action_pressed("arcade_start"):
+			get_viewport().set_input_as_handled()
+			_close_credits()
+		elif event.is_action_pressed("arcade_a"):
+			get_viewport().set_input_as_handled()
+			var focused := _pause_vp.gui_get_focus_owner()
+			if focused is BaseButton:
+				focused.pressed.emit()
+		elif event.is_action_pressed("arcade_up"):
+			get_viewport().set_input_as_handled()
+			_scroll_credits(-1)
+		elif event.is_action_pressed("arcade_down"):
+			get_viewport().set_input_as_handled()
+			_scroll_credits(1)
+		return
+
+	if _options_panel != null and _options_panel.visible:
+		if event is InputEventJoypadMotion and event.axis == JOY_AXIS_LEFT_Y:
+			get_viewport().set_input_as_handled()
+			var dir := -1 if event.axis_value < -0.55 else (1 if event.axis_value > 0.55 else 0)
+			if dir != 0 and dir != _stick_dir:
+				_move_options_focus(dir)
+			if absf(event.axis_value) < 0.3 or dir != 0:
+				_stick_dir = dir
+			return
+		if event.is_action_pressed("arcade_b") or event.is_action_pressed("arcade_start"):
+			get_viewport().set_input_as_handled()
+			_close_options()
+		elif event.is_action_pressed("arcade_a"):
+			get_viewport().set_input_as_handled()
+			var focused := _pause_vp.gui_get_focus_owner()
+			if focused is BaseButton:
+				focused.pressed.emit()
+		elif event.is_action_pressed("arcade_up"):
+			get_viewport().set_input_as_handled()
+			_move_options_focus(-1)
+		elif event.is_action_pressed("arcade_down"):
+			get_viewport().set_input_as_handled()
+			_move_options_focus(1)
+		elif event.is_action_pressed("arcade_left") or event.is_action_pressed("arcade_right"):
+			get_viewport().set_input_as_handled()
+			var step_dir := -1 if event.is_action_pressed("arcade_left") else 1
+			var focused := _pause_vp.gui_get_focus_owner()
+			if focused == _audio_btn:
+				_cycle_sfx_volume(step_dir)
+			elif focused == _display_btn:
+				_toggle_fullscreen()
 		return
 
 	if event.is_action_pressed("arcade_start"):
@@ -783,6 +849,10 @@ func _open_pause_menu(current_scene: Node) -> void:
 		_debug_stage_btn.visible = OS.is_debug_build()
 	if _debug_panel != null:
 		_debug_panel.visible = false
+	if _options_panel != null:
+		_options_panel.visible = false
+	if _credits_panel != null:
+		_credits_panel.visible = false
 
 	get_tree().paused = true
 	_gameover_panel.visible = false
@@ -802,6 +872,10 @@ func _resume_game() -> void:
 	play_ui("back")
 	_clear_modal_actions()
 	_pause_panel.visible = false
+	if _options_panel != null:
+		_options_panel.visible = false
+	if _credits_panel != null:
+		_credits_panel.visible = false
 	if _debug_panel != null:
 		_debug_panel.visible = false
 	_pause_layer.visible = false
@@ -816,6 +890,10 @@ func _return_to_hub() -> void:
 	_go_pending = false
 	_go_pending_data.clear()
 	_pause_panel.visible = false
+	if _options_panel != null:
+		_options_panel.visible = false
+	if _credits_panel != null:
+		_credits_panel.visible = false
 	if _debug_panel != null:
 		_debug_panel.visible = false
 	_gameover_panel.visible = false
@@ -849,7 +927,7 @@ func _move_gameover_focus(dir: int) -> void:
 
 
 func _move_pause_focus(dir: int) -> void:
-	var buttons: Array[Button] = [_resume_btn, _audio_btn]
+	var buttons: Array[Button] = [_resume_btn, _options_btn]
 	if _debug_stage_btn != null and _debug_stage_btn.visible:
 		buttons.append(_debug_stage_btn)
 	buttons.append(_hub_btn)
@@ -860,6 +938,54 @@ func _move_pause_focus(dir: int) -> void:
 	else:
 		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
 		play_ui("move")
+
+
+func _open_options() -> void:
+	play_ui("confirm")
+	_pause_panel.visible = false
+	_options_panel.visible = true
+	_audio_btn.grab_focus()
+
+
+func _close_options() -> void:
+	play_ui("back")
+	_options_panel.visible = false
+	_pause_panel.visible = true
+	_options_btn.grab_focus()
+
+
+func _move_options_focus(dir: int) -> void:
+	var buttons: Array[Button] = [_audio_btn]
+	if _display_btn.visible:
+		buttons.append(_display_btn)
+	buttons.append(_credits_btn)
+	buttons.append(_options_back_btn)
+	var focused := _pause_vp.gui_get_focus_owner()
+	var idx := buttons.find(focused)
+	if idx == -1:
+		buttons[0].grab_focus()
+	else:
+		buttons[(idx + dir + buttons.size()) % buttons.size()].grab_focus()
+		play_ui("move")
+
+
+func _open_credits() -> void:
+	play_ui("confirm")
+	_options_panel.visible = false
+	_credits_panel.visible = true
+	_credits_scroll.scroll_vertical = 0
+	_credits_back_btn.grab_focus()
+
+
+func _close_credits() -> void:
+	play_ui("back")
+	_credits_panel.visible = false
+	_options_panel.visible = true
+	_credits_btn.grab_focus()
+
+
+func _scroll_credits(direction: int) -> void:
+	_credits_scroll.scroll_vertical = maxi(0, _credits_scroll.scroll_vertical + direction * 16)
 
 
 func _find_active_world(scene: Node) -> Node:
@@ -977,7 +1103,7 @@ func _trigger_debug_stage(delta: int = 1) -> void:
 
 
 func _cycle_sfx_volume(step_dir: int = 1) -> void:
-	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100})
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
 	var cur := int(settings.get("sfx_volume", 100))
 	var idx := SFX_STEPS.find(cur)
 	if idx == -1:
@@ -991,13 +1117,44 @@ func _cycle_sfx_volume(step_dir: int = 1) -> void:
 
 
 func _apply_audio_settings() -> void:
-	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100})
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
 	var vol := int(settings.get("sfx_volume", 100))
 	AudioServer.set_bus_mute(0, vol <= 0)
 	if vol > 0:
 		AudioServer.set_bus_volume_db(0, linear_to_db(float(vol) / 100.0))
 	if _audio_btn != null:
 		_audio_btn.text = "SFX: MUTE" if vol <= 0 else "SFX: %d%%" % vol
+
+
+func _apply_display_settings() -> void:
+	var settings: Dictionary = _save_data.get("settings", {})
+	if settings.has("fullscreen") and DisplayServer.get_name() != "headless" and not OS.has_feature("web"):
+		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if bool(settings["fullscreen"]) else DisplayServer.WINDOW_MODE_WINDOWED
+		DisplayServer.window_set_mode(mode)
+	_update_display_btn()
+
+
+func _update_display_btn() -> void:
+	if _display_btn == null:
+		return
+	var is_fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	_display_btn.text = "FULLSCREEN: ON" if is_fullscreen else "FULLSCREEN: OFF"
+
+
+func _toggle_fullscreen(play_sound: bool = true) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var is_fullscreen := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	var next_fullscreen := not is_fullscreen
+	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if next_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
+	DisplayServer.window_set_mode(mode)
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
+	settings["fullscreen"] = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	_save_data["settings"] = settings
+	_write_save_data()
+	_update_display_btn()
+	if play_sound:
+		play_ui("confirm")
 
 
 func _sync_bezel_hint_bar() -> void:
@@ -1099,6 +1256,101 @@ func _build_pause_menu() -> void:
 	_pause_panel.add_theme_stylebox_override("panel", style)
 	center.add_child(_pause_panel)
 
+	_options_panel = PanelContainer.new()
+	_options_panel.custom_minimum_size = Vector2(276, 176)
+	_options_panel.visible = false
+	var options_style := StyleBoxFlat.new()
+	options_style.bg_color = P8.BLACK
+	options_style.border_color = P8.PINK
+	options_style.set_border_width_all(2)
+	options_style.content_margin_left = 10
+	options_style.content_margin_right = 10
+	options_style.content_margin_top = 10
+	options_style.content_margin_bottom = 10
+	_options_panel.add_theme_stylebox_override("panel", options_style)
+	center.add_child(_options_panel)
+
+	var options_vbox := VBoxContainer.new()
+	options_vbox.add_theme_constant_override("separation", 6)
+	_options_panel.add_child(options_vbox)
+
+	var options_title := Label.new()
+	options_title.text = "OPTIONS"
+	options_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	options_title.add_theme_font_size_override("font_size", 16)
+	options_title.add_theme_color_override("font_color", P8.PINK)
+	options_vbox.add_child(options_title)
+
+	_audio_btn = Button.new()
+	_audio_btn.text = "SFX: 100%"
+	_audio_btn.custom_minimum_size = Vector2(0, 20)
+	_audio_btn.pressed.connect(_cycle_sfx_volume.bind(1))
+	options_vbox.add_child(_audio_btn)
+
+	_display_btn = Button.new()
+	_display_btn.custom_minimum_size = Vector2(0, 20)
+	_display_btn.pressed.connect(_toggle_fullscreen)
+	options_vbox.add_child(_display_btn)
+
+	_credits_btn = Button.new()
+	_credits_btn.text = "CREDITS & LICENSES"
+	_credits_btn.custom_minimum_size = Vector2(0, 20)
+	_credits_btn.pressed.connect(_open_credits)
+	options_vbox.add_child(_credits_btn)
+
+	_options_back_btn = Button.new()
+	_options_back_btn.text = "BACK TO PAUSE"
+	_options_back_btn.custom_minimum_size = Vector2(0, 18)
+	_options_back_btn.pressed.connect(_close_options)
+	options_vbox.add_child(_options_back_btn)
+	_update_display_btn()
+
+	_credits_panel = PanelContainer.new()
+	_credits_panel.custom_minimum_size = Vector2(300, 218)
+	_credits_panel.visible = false
+	var credits_style := StyleBoxFlat.new()
+	credits_style.bg_color = P8.BLACK
+	credits_style.border_color = P8.GREEN
+	credits_style.set_border_width_all(2)
+	credits_style.content_margin_left = 8
+	credits_style.content_margin_right = 8
+	credits_style.content_margin_top = 8
+	credits_style.content_margin_bottom = 8
+	_credits_panel.add_theme_stylebox_override("panel", credits_style)
+	center.add_child(_credits_panel)
+
+	var credits_vbox := VBoxContainer.new()
+	credits_vbox.add_theme_constant_override("separation", 4)
+	_credits_panel.add_child(credits_vbox)
+
+	var credits_title := Label.new()
+	credits_title.text = "CREDITS & LICENSES"
+	credits_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credits_title.add_theme_font_size_override("font_size", 16)
+	credits_title.add_theme_color_override("font_color", P8.GREEN)
+	credits_vbox.add_child(credits_title)
+
+	_credits_scroll = ScrollContainer.new()
+	_credits_scroll.custom_minimum_size = Vector2(278, 156)
+	_credits_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	credits_vbox.add_child(_credits_scroll)
+
+	var credits_text := RichTextLabel.new()
+	credits_text.fit_content = true
+	credits_text.scroll_active = false
+	credits_text.custom_minimum_size.x = 270
+	credits_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	credits_text.add_theme_font_size_override("normal_font_size", 8)
+	credits_text.add_theme_color_override("default_color", P8.WHITE)
+	credits_text.text = "PICO ARCADE\nCopyright (c) 2026 Jordan Blakey\nAll Rights Reserved.\n\nGODOT ENGINE\nCopyright (c) 2014-present Godot Engine contributors.\nCopyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.\nLicensed under the MIT License.\n\nSILKSCREEN FONT\nSilkscreen by Jason Kottke (2022).\nSIL Open Font License 1.1.\n\nMUSIC\nMenuet in B Minor, BWV 814 by Johann Sebastian Bach (c. 1722).\nPublic domain.\n\nFull license terms are included in LICENSE and THIRD_PARTY_LICENSES.md."
+	_credits_scroll.add_child(credits_text)
+
+	_credits_back_btn = Button.new()
+	_credits_back_btn.text = "BACK TO OPTIONS"
+	_credits_back_btn.custom_minimum_size = Vector2(0, 18)
+	_credits_back_btn.pressed.connect(_close_credits)
+	credits_vbox.add_child(_credits_back_btn)
+
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 7)
 	_pause_panel.add_child(vbox)
@@ -1129,11 +1381,11 @@ func _build_pause_menu() -> void:
 	_resume_btn.pressed.connect(_resume_game)
 	vbox.add_child(_resume_btn)
 
-	_audio_btn = Button.new()
-	_audio_btn.text = "SFX: 100%"
-	_audio_btn.custom_minimum_size = Vector2(0, 20)
-	_audio_btn.pressed.connect(_cycle_sfx_volume.bind(1))
-	vbox.add_child(_audio_btn)
+	_options_btn = Button.new()
+	_options_btn.text = "OPTIONS >"
+	_options_btn.custom_minimum_size = Vector2(0, 20)
+	_options_btn.pressed.connect(_open_options)
+	vbox.add_child(_options_btn)
 
 	if OS.is_debug_build():
 		_debug_stage_btn = Button.new()
