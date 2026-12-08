@@ -13,11 +13,15 @@ const P8_PINK := Color("#ff77a8")
 var _touch_actions: Dictionary = {}
 var _active_points: Dictionary = {}
 var _shown := false
+var _layout_scale := 1.0
+var _layout_origin := Vector2.ZERO
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
 	set_process_input(true)
+	_resolve_layout()
+	get_viewport().size_changed.connect(_resolve_layout)
 
 func activate() -> void:
 	if _shown:
@@ -25,6 +29,7 @@ func activate() -> void:
 	_shown = true
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_resolve_layout()
 	queue_redraw()
 
 func _input(event: InputEvent) -> void:
@@ -32,13 +37,37 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			_press_at(event.index, event.position)
+			_press_at(event.index, _to_local(event.position))
 		else:
 			_release_point(event.index)
 		accept_event()
 	elif event is InputEventScreenDrag:
-		_move_point(event.index, event.position)
+		_move_point(event.index, _to_local(event.position))
 		accept_event()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press_at(0, _to_local(event.position))
+		else:
+			_release_point(0)
+		accept_event()
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_move_point(0, _to_local(event.position))
+		accept_event()
+
+func _to_local(screen_pos: Vector2) -> Vector2:
+	return to_local(screen_pos)
+
+func _resolve_layout() -> void:
+	var viewport_size := get_viewport_rect().size
+	var frame := get_parent().get_node_or_null("Center/Frame") as Control
+	var frame_rect := frame.get_global_rect() if frame else Rect2(Vector2.ZERO, viewport_size)
+	var pillar_width := maxf((viewport_size.x - frame_rect.size.x) * 0.5, 0.0)
+	_layout_scale = minf(viewport_size.x / 800.0, viewport_size.y / 600.0)
+	_layout_origin = Vector2.ZERO
+	if pillar_width >= 180.0:
+		_layout_scale = clampf(minf(pillar_width / 180.0, viewport_size.y / 600.0), 0.55, 1.0)
+		_layout_origin = Vector2(0.0 if get_global_mouse_position().x < viewport_size.x * 0.5 else viewport_size.x - 180.0 * _layout_scale, viewport_size.y * 0.5 - 300.0 * _layout_scale)
+	queue_redraw()
 
 func _press_at(index: int, pos: Vector2) -> void:
 	_release_point(index)
@@ -72,9 +101,7 @@ func _release_point(index: int) -> void:
 	queue_redraw()
 
 func _action_at(pos: Vector2) -> String:
-	var unit := minf(size.x / 800.0, size.y / 600.0)
-	var origin := (size - Vector2(800.0, 600.0) * unit) * 0.5
-	var p := (pos - origin) / unit
+	var p := (pos - _layout_origin) / _layout_scale
 	if p.x < 0.0 or p.y < 0.0 or p.x > 800.0 or p.y > 600.0:
 		return ""
 	var dpad_center := Vector2(112.0, 486.0)
@@ -92,9 +119,7 @@ func _action_at(pos: Vector2) -> String:
 	return ""
 
 func _draw() -> void:
-	var unit := minf(size.x / 800.0, size.y / 600.0)
-	var origin := (size - Vector2(800.0, 600.0) * unit) * 0.5
-	draw_set_transform(origin, 0.0, Vector2(unit, unit))
+	draw_set_transform(_layout_origin, 0.0, Vector2(_layout_scale, _layout_scale))
 	_draw_button(Vector2(76.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE)
 	_draw_button(Vector2(76.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE)
 	_draw_button(Vector2(4.0, 486.0), Vector2(72.0, 72.0), "LT", P8_BLUE)

@@ -8,11 +8,13 @@
 ## Recently Completed
 - [x] **Tetromino fourth BGM:** Added a fourth Tchaikovsky-inspired Sugar Plum Fairy arrangement with normal and panic variants.
 - [x] **Fusefall trade-dress pass:** Rebranded the former Blastman presentation with an original charge-drone identity, enemy vocabulary, plasma charges, and cycling plasma blasts while preserving the `blastman` save ID.
+- [x] **Gameplay preview supercut:** Added a repeatable assembler that rebuilds the 2K merged gameplay-preview video from the current demo sprite sheets and audio files in catalog order.
 
 ## Release Path — Steam
 
 ### Store Page
 - [ ] **Steamworks setup:** Create the app and configure its store presence, release details, pricing, packages, and build depots. Submit the Coming Soon page and required store information for review.
+- [ ] **Free Steam demo:** Consider releasing a small free Steam demo featuring three representative games, with a clear path to the full Pico Arcade collection.
 - [ ] **Store assets:** Create the four capsule variants using current Steamworks specifications; select 8–10 representative screenshots; cut a 30–45 second trailer from the 18 cabinet attract demos. Reuse the trailer and selected images on itch.io. https://partner.steamgames.com/admin/game/edit/1503401?activetab=tab_graphicalassets
 
 ### Build and Verification
