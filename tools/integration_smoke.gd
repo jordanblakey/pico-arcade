@@ -1,0 +1,79 @@
+extends SceneTree
+
+const HUB_SCENE := "res://hub/arcade_hub.tscn"
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	for entry in ArcadeCatalog.ENTRIES:
+		await _test_cabinet(entry)
+
+	if _failures.is_empty():
+		print("Integration smoke check passed: %d cabinets" % ArcadeCatalog.ENTRIES.size())
+		quit(0)
+		return
+
+	for failure in _failures:
+		push_error(failure)
+	quit(1)
+
+
+func _test_cabinet(entry: Dictionary) -> void:
+	var game_id := str(entry.get("id", ""))
+	var scene_path := str(entry.get("scene", ""))
+	var packed_scene := ResourceLoader.load(scene_path) as PackedScene
+	if packed_scene == null:
+		_failures.append("%s: unable to load %s" % [game_id, scene_path])
+		return
+
+	get_tree().change_scene_to_packed(packed_scene)
+	await process_frame
+	await process_frame
+	if get_tree().current_scene == null:
+		_failures.append("%s: scene did not become current" % game_id)
+		return
+
+	_inject_action("arcade_a")
+	_inject_action("arcade_b")
+	await process_frame
+
+	_inject_action("arcade_start")
+	await process_frame
+	var pause_panel: Control = ArcadeManager.get("_pause_panel")
+	if pause_panel == null or not pause_panel.visible:
+		_failures.append("%s: START did not open pause menu" % game_id)
+		return
+
+	_inject_action("arcade_b")
+	await process_frame
+	if pause_panel.visible:
+		_failures.append("%s: B did not resume from pause menu" % game_id)
+		return
+
+	_inject_action("arcade_start")
+	await process_frame
+	if not pause_panel.visible:
+		_failures.append("%s: START did not reopen pause menu" % game_id)
+		return
+
+	ArcadeManager.call("_return_to_hub")
+	await process_frame
+	await process_frame
+	if get_tree().current_scene == null or get_tree().current_scene.scene_file_path != HUB_SCENE:
+		_failures.append("%s: hub return did not load main menu" % game_id)
+
+
+func _inject_action(action_name: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action_name
+	event.pressed = true
+	Input.parse_input_event(event)
+	event = InputEventAction.new()
+	event.action = action_name
+	event.pressed = false
+	Input.parse_input_event(event)
