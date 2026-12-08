@@ -31,7 +31,7 @@ func _watchdog_expired() -> void:
 
 
 func _test_cabinet(entry: Dictionary) -> void:
-	var manager: Node = get_node("/root/ArcadeManager")
+	var manager: Node = root.get_node("ArcadeManager")
 	var game_id := str(entry.get("id", ""))
 	var scene_path := str(entry.get("scene", ""))
 	print("Testing cabinet: %s" % game_id)

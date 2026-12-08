@@ -493,7 +493,7 @@ func _open_info_modal(tile: Button) -> void:
 				pts_str = "%06d" % int(top[rank_index].get("score", 0))
 				col = rank_colors[rank_index]
 			var lbl := Label.new()
-			lbl.text = "%d. %s %s" % [rank + 1, tag, pts_str]
+			lbl.text = "%d. %s %s" % [rank_index + 1, tag, pts_str]
 			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			lbl.add_theme_font_size_override("font_size", 8)
 			lbl.add_theme_color_override("font_color", col)

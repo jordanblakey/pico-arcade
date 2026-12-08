@@ -1,0 +1,15 @@
+"AppBuild"
+{
+    "AppID" "5835070"
+    "Desc" "Pico Arcade - Windows Build"
+    "Preview" "0"
+    "Local" ""
+    "SetLive" ""
+    "ContentRoot" "..\builds\windows\"
+    "BuildOutput" ".\output\"
+
+    "Depots"
+    {
+        "5835071" "depot_build_5835071.vdf"
+    }
+}
