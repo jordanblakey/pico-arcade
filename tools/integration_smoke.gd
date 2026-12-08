@@ -10,6 +10,8 @@ func _init() -> void:
 
 
 func _run() -> void:
+	var watchdog := create_timer(30.0, true, false, true)
+	watchdog.timeout.connect(_watchdog_expired)
 	for entry in ArcadeCatalog.ENTRIES:
 		await _test_cabinet(entry)
 
@@ -23,18 +25,22 @@ func _run() -> void:
 	quit(1)
 
 
+func _watchdog_expired() -> void:
+	push_error("Integration smoke check timed out")
+	quit(1)
+
+
 func _test_cabinet(entry: Dictionary) -> void:
 	var game_id := str(entry.get("id", ""))
 	var scene_path := str(entry.get("scene", ""))
+	print("Testing cabinet: %s" % game_id)
 	var packed_scene := ResourceLoader.load(scene_path) as PackedScene
 	if packed_scene == null:
 		_failures.append("%s: unable to load %s" % [game_id, scene_path])
 		return
 
 	get_tree().change_scene_to_packed(packed_scene)
-	await process_frame
-	await process_frame
-	if get_tree().current_scene == null:
+	if not await _wait_for_scene(scene_path):
 		_failures.append("%s: scene did not become current" % game_id)
 		return
 
@@ -62,9 +68,7 @@ func _test_cabinet(entry: Dictionary) -> void:
 		return
 
 	ArcadeManager.call("_return_to_hub")
-	await process_frame
-	await process_frame
-	if get_tree().current_scene == null or get_tree().current_scene.scene_file_path != HUB_SCENE:
+	if not await _wait_for_scene(HUB_SCENE):
 		_failures.append("%s: hub return did not load main menu" % game_id)
 
 
@@ -77,3 +81,11 @@ func _inject_action(action_name: String) -> void:
 	event.action = action_name
 	event.pressed = false
 	Input.parse_input_event(event)
+
+
+func _wait_for_scene(scene_path: String) -> bool:
+	for _frame in 30:
+		if get_tree().current_scene != null and get_tree().current_scene.scene_file_path == scene_path:
+			return true
+		await process_frame
+	return false
