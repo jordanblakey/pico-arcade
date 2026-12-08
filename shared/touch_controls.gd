@@ -30,7 +30,7 @@ func activate() -> void:
 		return
 	_shown = true
 	visible = true
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resolve_layout()
 	queue_redraw()
 
