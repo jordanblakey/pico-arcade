@@ -2,16 +2,6 @@
 
 *(For project architecture, visual/audio standards, scale map, and dev workflow, see `AGENTS.md`.)*
 
-## Playtest Notes
-- [x] **Slither hunger system:** Fruit keeps its normal score, refills length-scaled hunger, normal play and boost drain hunger gently, critical hunger warns early, and exhaustion triggers a tail-first death animation.
-
-## Recently Completed
-- [x] **Tetromino fourth BGM:** Added a fourth Tchaikovsky-inspired Sugar Plum Fairy arrangement with normal and panic variants.
-- [x] **Fusefall trade-dress pass:** Rebranded the former Blastman presentation with an original charge-drone identity, enemy vocabulary, plasma charges, and cycling plasma blasts while preserving the `blastman` save ID.
-- [x] **Gameplay preview supercut:** Added a repeatable assembler that rebuilds the 2K merged gameplay-preview video from the current demo sprite sheets and audio files in catalog order.
-- [x] **Mobile/WebGL touch controls:** Added pillarbox-aware touch controls with D-pad, A/B, and Start actions, including browser pointer-event support for itch.io/WebGL.
-- [x] **Supercut naming:** Updated encoder progress and errors to use current cartridge names while preserving legacy IDs for demo assets and saves.
-
 ## Release Path — Steam
 
 ### Store Page
@@ -21,8 +11,6 @@
 
 ### Build and Verification
 - [ ] **Release packaging and saves:** Prepare the Windows build and Steam depots; verify first launch, save location, and Steam Cloud sync across desktop and Steam Deck.
-- [x] **Controller and Steam Deck pass:** Controller navigation, gameplay, pause/resume, retry, and quit flows were manually tested across all 18 cabinets on Steam Deck. Readable 1280×800 rendering and stable 60 FPS were verified.
-- [x] **Release playtest:** Ran a final Steam Deck pass across all cabinets on the packaged build; verified gameplay, input, audio, fullscreen behavior, and pause/retry transitions. Save/Steam Cloud verification remains tracked separately.
 
 ### Post-Launch Stretch
 - [ ] **Steam achievements:** Define a small, achievable set before integrating Steamworks, such as a score milestone for each cabinet plus a few cross-cabinet challenges. Avoid making achievements a release blocker.
@@ -47,6 +35,5 @@
 - [ ] **Slither — Blockade mode:** Add a pure territorial wall-boxing mode with no pickups and ever-growing trails, playable solo against CPU or as local two-player.
 
 ## Later Platform and Learning Tasks
-- [x] **Web touch controls:** Show touch controls after touch input is detected; provide a D-pad, A/B, and Start with thumb-sized targets and layout checks on narrow mobile screens. Keep controls hidden for mouse/keyboard users.
 - [ ] **Codebase tour:** Walk through project structure and core Godot patterns as a guided tour, with short questions to check understanding.
 
