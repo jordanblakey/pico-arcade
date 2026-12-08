@@ -70,7 +70,7 @@ func _event_to_local(position: Vector2, source: Control) -> Vector2:
 	var global_position := position
 	if source:
 		global_position = source.get_global_transform_with_canvas() * position
-	return to_local(global_position)
+	return get_global_transform_with_canvas().affine_inverse() * global_position
 
 func _resolve_layout() -> void:
 	var viewport_size := get_viewport_rect().size
