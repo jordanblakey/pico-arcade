@@ -34,8 +34,13 @@ func activate() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not _shown:
-		return
+		if not _is_pointer_event(event):
+			return
+		activate()
 	handle_pointer_event(event)
+
+func _is_pointer_event(event: InputEvent) -> bool:
+	return event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventMouseMotion
 
 func handle_pointer_event(event: InputEvent, source: Control = null) -> void:
 	if not _shown:
