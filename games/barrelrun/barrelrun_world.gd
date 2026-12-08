@@ -777,69 +777,68 @@ func _draw() -> void:
 	# 4. Stacked Spare Barrels + Boss Gorilla on Top Deck
 	var bx := floorf(BOSS_POS.x)
 	var by := floorf(BOSS_POS.y)
-	# Barrel stack to the left
+	# Spare Gear stack to the left of the Mech Boss
 	for row in 2:
 		for col in 2:
-			var sx := 20.0 + float(col) * 9.0
-			var sy := by - 10.0 - float(row) * 10.0
-			draw_rect(Rect2(sx, sy, 8, 10), P8.BROWN, true)
-			draw_rect(Rect2(sx, sy + 2, 8, 1), P8.ORANGE, true)
-			draw_rect(Rect2(sx, sy + 7, 8, 1), P8.ORANGE, true)
-	# Giant Gorilla (expressive broad-shouldered boss with brow, fangs & chest-beat/throw)
+			var gx := 24.0 + float(col) * 10.0
+			var gy := by - 5.0 - float(row) * 10.0
+			draw_rect(Rect2(gx - 3, gy - 3, 6, 6), P8.ORANGE, true)
+			draw_rect(Rect2(gx - 1, gy - 4, 2, 8), P8.BROWN, true)
+			draw_rect(Rect2(gx - 4, gy - 1, 8, 2), P8.BROWN, true)
+			draw_rect(Rect2(gx - 1, gy - 1, 2, 2), P8.BLACK, true)
+	# Industrial Demolition Mech Boss (chunky steel/indigo chassis, glowing red visor, orange hazard stripes)
 	var beat := int(_boss_anim) % 2 == 0
 	var arm_up := _boss_throwing > 0.0
-	# Torso & broad shoulders
-	draw_rect(Rect2(bx - 10, by - 22, 20, 14), P8.BROWN, true)
-	draw_rect(Rect2(bx - 9, by - 23, 18, 2), P8.BROWN, true)
-	draw_rect(Rect2(bx - 6, by - 19, 12, 7), P8.PEACH, true)
-	draw_rect(Rect2(bx - 1, by - 19, 2, 7), P8.BROWN, true) # Pecs split
-	# Head + brow + snout/fangs
-	draw_rect(Rect2(bx - 6, by - 29, 12, 8), P8.BROWN, true)
-	draw_rect(Rect2(bx - 5, by - 30, 10, 2), P8.BROWN, true)
-	draw_rect(Rect2(bx - 5, by - 27, 10, 5), P8.PEACH, true)
-	draw_rect(Rect2(bx - 5, by - 28, 10, 1), P8.BLACK, true) # Heavy brow
-	draw_rect(Rect2(bx - 3, by - 27, 2, 2), P8.WHITE, true)
-	draw_rect(Rect2(bx + 1, by - 27, 2, 2), P8.WHITE, true)
-	draw_rect(Rect2(bx - 2, by - 26, 1, 1), P8.BLACK, true)
-	draw_rect(Rect2(bx + 2, by - 26, 1, 1), P8.BLACK, true)
-	draw_rect(Rect2(bx - 3, by - 24, 6, 2), P8.BLACK, true) # Roaring mouth
-	draw_rect(Rect2(bx - 2, by - 24, 1, 1), P8.WHITE, true) # Left fang
-	draw_rect(Rect2(bx + 1, by - 24, 1, 1), P8.WHITE, true) # Right fang
-	# Muscular arms + fists
+	# Armored torso + hazard chest stripe
+	draw_rect(Rect2(bx - 10, by - 22, 20, 14), P8.DARK_GRAY, true)
+	draw_rect(Rect2(bx - 9, by - 23, 18, 2), P8.LIGHT_GRAY, true)
+	draw_rect(Rect2(bx - 7, by - 19, 14, 6), P8.INDIGO, true)
+	draw_rect(Rect2(bx - 7, by - 16, 14, 2), P8.ORANGE, true) # Hazard stripe
+	draw_rect(Rect2(bx - 4, by - 16, 2, 2), P8.BLACK, true)
+	draw_rect(Rect2(bx + 2, by - 16, 2, 2), P8.BLACK, true)
+	# Mech head + antenna + glowing red scanner visor
+	draw_rect(Rect2(bx - 1, by - 32, 2, 3), P8.YELLOW, true)
+	draw_rect(Rect2(bx - 6, by - 29, 12, 7), P8.DARK_GRAY, true)
+	draw_rect(Rect2(bx - 5, by - 28, 10, 1), P8.LIGHT_GRAY, true)
+	draw_rect(Rect2(bx - 5, by - 27, 10, 3), P8.BLACK, true)
+	var eye_off := -2.0 if beat else 2.0
+	draw_rect(Rect2(bx - 2 + eye_off, by - 26, 4, 2), P8.RED, true)
+	draw_rect(Rect2(bx - 1 + eye_off, by - 26, 2, 1), P8.YELLOW, true)
+	# Hydraulic piston arms + clamps
 	if arm_up:
-		draw_rect(Rect2(bx - 14, by - 28, 4, 11), P8.BROWN, true)
-		draw_rect(Rect2(bx + 10, by - 28, 4, 11), P8.BROWN, true)
-		draw_rect(Rect2(bx - 14, by - 29, 4, 3), P8.PEACH, true)
-		draw_rect(Rect2(bx + 10, by - 29, 4, 3), P8.PEACH, true)
+		draw_rect(Rect2(bx - 14, by - 28, 4, 11), P8.INDIGO, true)
+		draw_rect(Rect2(bx + 10, by - 28, 4, 11), P8.INDIGO, true)
+		draw_rect(Rect2(bx - 14, by - 29, 4, 3), P8.ORANGE, true)
+		draw_rect(Rect2(bx + 10, by - 29, 4, 3), P8.ORANGE, true)
 	else:
 		var la := 0 if beat else 2
 		var ra := 2 if beat else 0
-		draw_rect(Rect2(bx - 14, by - 20 + la, 4, 11), P8.BROWN, true)
-		draw_rect(Rect2(bx + 10, by - 20 + ra, 4, 11), P8.BROWN, true)
-		draw_rect(Rect2(bx - 14, by - 10 + la, 4, 3), P8.PEACH, true)
-		draw_rect(Rect2(bx + 10, by - 10 + ra, 4, 3), P8.PEACH, true)
-	# Legs + feet
-	draw_rect(Rect2(bx - 9, by - 8, 6, 6), P8.BROWN, true)
-	draw_rect(Rect2(bx + 3, by - 8, 6, 6), P8.BROWN, true)
-	draw_rect(Rect2(bx - 10, by - 2, 7, 2), P8.PEACH, true)
-	draw_rect(Rect2(bx + 3, by - 2, 7, 2), P8.PEACH, true)
+		draw_rect(Rect2(bx - 14, by - 20 + la, 4, 11), P8.INDIGO, true)
+		draw_rect(Rect2(bx + 10, by - 20 + ra, 4, 11), P8.INDIGO, true)
+		draw_rect(Rect2(bx - 14, by - 10 + la, 4, 3), P8.ORANGE, true)
+		draw_rect(Rect2(bx + 10, by - 10 + ra, 4, 3), P8.ORANGE, true)
+	# Heavy mech treads/legs
+	draw_rect(Rect2(bx - 9, by - 8, 6, 6), P8.DARK_GRAY, true)
+	draw_rect(Rect2(bx + 3, by - 8, 6, 6), P8.DARK_GRAY, true)
+	draw_rect(Rect2(bx - 10, by - 2, 7, 2), P8.LIGHT_GRAY, true)
+	draw_rect(Rect2(bx + 3, by - 2, 7, 2), P8.LIGHT_GRAY, true)
 
-	# 5. Rescued Star Mascot on Goal Platform (flowing hair, dress & waving arms)
+	# 5. Captured Mini Astro-Bot on Goal Platform (blinking antenna + waving arms)
 	var rx := floorf(RESCUE_POS.x)
 	var ry := floorf(RESCUE_POS.y)
 	var wave := int(_anim_time * 5.0) % 2 == 0
 	var r_bob := -1.0 if wave else 0.0
-	draw_rect(Rect2(rx - 4, ry - 14 + r_bob, 8, 5), P8.YELLOW, true)
-	draw_rect(Rect2(rx - 5, ry - 12 + r_bob, 2, 5), P8.YELLOW, true) # Hair left
-	draw_rect(Rect2(rx + 3, ry - 12 + r_bob, 2, 5), P8.YELLOW, true) # Hair right
-	draw_rect(Rect2(rx - 2, ry - 12 + r_bob, 4, 4), P8.PEACH, true)
-	draw_rect(Rect2(rx - 1, ry - 11 + r_bob, 1, 1), P8.BLACK, true)
-	draw_rect(Rect2(rx + 1, ry - 11 + r_bob, 1, 1), P8.BLACK, true)
-	draw_rect(Rect2(rx - 3, ry - 8, 6, 4), P8.PINK, true)
-	draw_rect(Rect2(rx - 5, ry - 4, 10, 4), P8.PINK, true) # Flared skirt
-	draw_rect(Rect2(rx - 5, ry - 2, 10, 1), P8.WHITE, true) # Trim
-	draw_rect(Rect2(rx - 6, ry - (11 if wave else 8), 2, 3), P8.PEACH, true)
-	draw_rect(Rect2(rx + 4, ry - (8 if wave else 11), 2, 3), P8.PEACH, true)
+	draw_rect(Rect2(rx - 1, ry - 16 + r_bob, 2, 2), P8.YELLOW if wave else P8.RED, true) # Blinking antenna
+	draw_rect(Rect2(rx - 4, ry - 14 + r_bob, 8, 6), P8.WHITE, true)
+	draw_rect(Rect2(rx - 3, ry - 13 + r_bob, 6, 3), P8.DARK_BLUE, true)
+	draw_rect(Rect2(rx - 2, ry - 12 + r_bob, 1, 1), P8.BLUE, true)
+	draw_rect(Rect2(rx + 1, ry - 12 + r_bob, 1, 1), P8.BLUE, true)
+	draw_rect(Rect2(rx - 3, ry - 8, 6, 5), P8.BLUE, true)
+	draw_rect(Rect2(rx - 2, ry - 7, 4, 2), P8.YELLOW, true)
+	draw_rect(Rect2(rx - 4, ry - 3, 3, 3), P8.DARK_GRAY, true)
+	draw_rect(Rect2(rx + 1, ry - 3, 3, 3), P8.DARK_GRAY, true)
+	draw_rect(Rect2(rx - 6, ry - (11 if wave else 8), 2, 3), P8.LIGHT_GRAY, true)
+	draw_rect(Rect2(rx + 4, ry - (8 if wave else 11), 2, 3), P8.LIGHT_GRAY, true)
 	if _clear_timer > 0.0:
 		# Floating heart on rescue!
 		draw_rect(Rect2(rx + 6, ry - 18, 2, 2), P8.RED, true)
@@ -848,9 +847,9 @@ func _draw() -> void:
 		draw_rect(Rect2(rx + 7, ry - 14, 3, 1), P8.RED, true)
 		draw_rect(Rect2(rx + 8, ry - 13, 1, 1), P8.RED, true)
 	elif int(_anim_time * 2.0) % 2 == 0:
-		draw_string(SILKSCREEN, Vector2(rx + 8, ry - 10), "HELP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
+		draw_string(SILKSCREEN, Vector2(rx + 8, ry - 10), "SOS!", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8.WHITE)
 
-	# 6. Pickable Hammers
+	# 6. Pickable Giant Wrenches
 	for h in _hammers:
 		if not bool(h["active"]):
 			continue
@@ -858,30 +857,36 @@ func _draw() -> void:
 		var hx := floorf(hp.x)
 		var hy := floorf(hp.y)
 		var glint: Color = P8.YELLOW if int(_anim_time * 8.0) % 2 == 0 else P8.WHITE
-		draw_rect(Rect2(hx - 4, hy - 5, 8, 4), P8.DARK_GRAY, true)
-		draw_rect(Rect2(hx - 4, hy - 5, 8, 1), glint, true)
-		draw_rect(Rect2(hx - 1, hy - 1, 2, 6), P8.ORANGE, true)
+		# Open-jaw wrench head on top + steel/blue grip handle
+		draw_rect(Rect2(hx - 4, hy - 6, 8, 4), P8.LIGHT_GRAY, true)
+		draw_rect(Rect2(hx - 2, hy - 6, 4, 2), P8.BLACK, true) # Open U-jaw notch
+		draw_rect(Rect2(hx - 4, hy - 6, 2, 1), glint, true)
+		draw_rect(Rect2(hx + 2, hy - 6, 2, 1), glint, true)
+		draw_rect(Rect2(hx - 1, hy - 2, 2, 7), P8.BLUE, true)
 
-	# 7. Barrels (with stave hoops + crackling electric aura on Blue barrels!)
+	# 7. Rolling Gears (animated 8-tooth spinning cogwheels!)
 	for b in _barrels:
 		var bp: Vector2 = b["pos"]
 		var x := floorf(bp.x)
 		var y := floorf(bp.y)
 		var kind := str(b["kind"])
-		var bcol: Color = P8.DARK_BLUE if kind == "blue" else (P8.RED if kind == "wild" else P8.BROWN)
-		var bmid: Color = P8.BLUE if kind == "blue" else (P8.ORANGE if kind == "wild" else P8.ORANGE)
-		var btrim: Color = P8.WHITE if kind == "blue" else (P8.YELLOW if kind == "wild" else P8.PEACH)
-		draw_rect(Rect2(x - 4, y - 4, 8, 8), bcol, true)
-		draw_rect(Rect2(x - 3, y - 5, 6, 10), bcol, true)
-		draw_rect(Rect2(x - 3, y - 3, 6, 6), bmid, true)
-		var spoke := int(absf(float(b["rot"]))) % 2 == 0
-		if spoke:
-			draw_rect(Rect2(x - 4, y - 1, 8, 2), btrim, true)
+		var g_outer: Color = P8.BLUE if kind == "blue" else (P8.RED if kind == "wild" else P8.ORANGE)
+		var g_rim: Color = P8.WHITE if kind == "blue" else (P8.YELLOW if kind == "wild" else P8.LIGHT_GRAY)
+		var g_hub: Color = P8.DARK_BLUE if kind == "blue" else (P8.ORANGE if kind == "wild" else P8.BROWN)
+		var phase := int(absf(float(b["rot"]))) % 2 == 0
+		# Spinning gear teeth (alternates cardinal + / diagonal x)
+		if phase:
+			draw_rect(Rect2(x - 1, y - 5, 2, 10), g_rim, true)
+			draw_rect(Rect2(x - 5, y - 1, 10, 2), g_rim, true)
 		else:
-			draw_rect(Rect2(x - 1, y - 4, 2, 8), btrim, true)
-		draw_rect(Rect2(x - 1, y - 1, 2, 2), bcol, true)
-		if kind == "wild":
-			draw_rect(Rect2(x - 1, y - 1, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(x - 4, y - 4, 2, 2), g_rim, true)
+			draw_rect(Rect2(x + 2, y - 4, 2, 2), g_rim, true)
+			draw_rect(Rect2(x - 4, y + 2, 2, 2), g_rim, true)
+			draw_rect(Rect2(x + 2, y + 2, 2, 2), g_rim, true)
+		# Cogwheel body + hollow dark axle center
+		draw_rect(Rect2(x - 3, y - 3, 6, 6), g_outer, true)
+		draw_rect(Rect2(x - 2, y - 2, 4, 4), g_hub, true)
+		draw_rect(Rect2(x - 1, y - 1, 2, 2), P8.BLACK, true)
 
 	# 8. Fireballs (animated dancing flame crown + eyes)
 	for f in _fireballs:
@@ -898,54 +903,57 @@ func _draw() -> void:
 		draw_rect(Rect2(fx - 2, fy - 1, 1, 1), P8.BLACK, true)
 		draw_rect(Rect2(fx + 2, fy - 1, 1, 1), P8.BLACK, true)
 
-	# 9. Player Sprite (Jumpman-inspired pixel hero + properly rotated swinging hammer)
+	# 9. Player Sprite (Original Hardhat Engineer Hero + properly rotated swinging hammer)
 	if _alive and (_invuln_timer <= 0.0 or int(_anim_time * 16.0) % 2 == 0):
 		var px := floorf(_p_pos.x)
 		var py := floorf(_p_pos.y)
 		var wf := int(_walk_anim) % 4
 		var bob := -1.0 if (wf == 1 or wf == 3) else 0.0
 		var jumping := not _on_ground and not _climbing
-		# Red cap + extended brim
-		draw_rect(Rect2(px - 3, py - 14 + bob, 6, 2), P8.RED, true)
-		draw_rect(Rect2(px - 3 + _p_facing * 2, py - 13 + bob, 6, 1), P8.RED, true)
-		# Peach head + dark eye + mustache
+		# Yellow safety hardhat + white headlamp
+		draw_rect(Rect2(px - 3, py - 14 + bob, 6, 2), P8.YELLOW, true)
+		draw_rect(Rect2(px - 4 + _p_facing, py - 13 + bob, 8, 1), P8.YELLOW, true)
+		draw_rect(Rect2(px + _p_facing * 2, py - 14 + bob, 2, 1), P8.WHITE, true)
+		# Peach face + crisp eye (no mustache!)
 		draw_rect(Rect2(px - 3, py - 12 + bob, 6, 4), P8.PEACH, true)
 		if not _climbing:
 			draw_rect(Rect2(px + _p_facing * 1, py - 11 + bob, 1, 2), P8.BLACK, true)
-			draw_rect(Rect2(px + _p_facing * 1, py - 9 + bob, 2, 1), P8.BROWN, true)
-		# Blue overalls + yellow buttons + red shirt sleeves + white gloves
-		draw_rect(Rect2(px - 3, py - 8 + bob, 6, 5), P8.BLUE, true)
-		draw_rect(Rect2(px - 2, py - 7 + bob, 1, 1), P8.YELLOW, true)
-		draw_rect(Rect2(px + 1, py - 7 + bob, 1, 1), P8.YELLOW, true)
+		# Green engineer jumpsuit + dark-green toolbelt + white gloves
+		draw_rect(Rect2(px - 3, py - 8 + bob, 6, 5), P8.GREEN, true)
+		draw_rect(Rect2(px - 3, py - 5 + bob, 6, 1), P8.DARK_GREEN, true)
+		draw_rect(Rect2(px - 1, py - 5 + bob, 2, 1), P8.YELLOW, true) # Belt buckle
 		var arm_l_y := py - (11 if jumping else (8 if wf == 1 else 7)) + bob
 		var arm_r_y := py - (11 if jumping else (8 if wf == 3 else 7)) + bob
-		draw_rect(Rect2(px - 5, arm_l_y, 2, 3), P8.RED, true)
-		draw_rect(Rect2(px + 3, arm_r_y, 2, 3), P8.RED, true)
+		draw_rect(Rect2(px - 5, arm_l_y, 2, 3), P8.DARK_GREEN, true)
+		draw_rect(Rect2(px + 3, arm_r_y, 2, 3), P8.DARK_GREEN, true)
 		draw_rect(Rect2(px - 5, arm_l_y + 2, 2, 2), P8.WHITE, true)
 		draw_rect(Rect2(px + 3, arm_r_y + 2, 2, 2), P8.WHITE, true)
 		# Boots (animated walk / jump stride)
 		var lf := -2.0 if jumping else (-1.0 if wf == 1 else 0.0)
 		var rf := -1.0 if jumping else (-1.0 if wf == 3 else 0.0)
-		draw_rect(Rect2(px - 4, py - 3 + lf, 3, 3), P8.BROWN, true)
-		draw_rect(Rect2(px + 1, py - 3 + rf, 3, 3), P8.BROWN, true)
+		draw_rect(Rect2(px - 4, py - 3 + lf, 3, 3), P8.DARK_GRAY, true)
+		draw_rect(Rect2(px + 1, py - 3 + rf, 3, 3), P8.DARK_GRAY, true)
 
-		# Swinging Hammer (rotates 90° so mallet face slams down toward the ground!)
+		# Swinging Giant Wrench (rotates 90° so open steel jaws slam down toward the ground!)
 		if _hammer_timer > 0.0:
 			var swing_up := int(_anim_time * 14.0) % 2 == 0
 			var hcol: Color = P8.YELLOW if int(_anim_time * 16.0) % 2 == 0 else P8.WHITE
 			if swing_up:
-				# Held upright overhead: vertical handle + horizontal mallet head on top
-				draw_rect(Rect2(px - 1, py - 18, 2, 6), P8.ORANGE, true)
-				draw_rect(Rect2(px - 5, py - 23, 10, 5), P8.DARK_GRAY, true)
-				draw_rect(Rect2(px - 5, py - 23, 10, 1), hcol, true)
+				# Held upright overhead: vertical handle + open U-jaw wrench head on top
+				draw_rect(Rect2(px - 1, py - 19, 2, 7), P8.BLUE, true)
+				draw_rect(Rect2(px - 5, py - 24, 10, 5), P8.LIGHT_GRAY, true)
+				draw_rect(Rect2(px - 2, py - 24, 4, 3), P8.BLACK, true) # Open wrench notch
+				draw_rect(Rect2(px - 5, py - 24, 3, 1), hcol, true)
+				draw_rect(Rect2(px + 2, py - 24, 3, 1), hcol, true)
 			else:
-				# Swung forward & downward: horizontal handle + vertical mallet face hitting ground!
+				# Swung forward & downward: horizontal handle + vertical open wrench jaws slamming down!
 				var dir := float(_p_facing)
-				var h_start := px + (4.0 if dir > 0.0 else -10.0)
-				draw_rect(Rect2(h_start, py - 8, 6, 2), P8.ORANGE, true)
-				var m_x := px + (9.0 if dir > 0.0 else -14.0)
-				draw_rect(Rect2(m_x, py - 11, 5, 10), P8.DARK_GRAY, true)
-				draw_rect(Rect2(m_x, py - 2, 5, 1), hcol, true) # Impact face facing ground!
+				var h_start := px + (4.0 if dir > 0.0 else -11.0)
+				draw_rect(Rect2(h_start, py - 8, 7, 2), P8.BLUE, true)
+				var m_x := px + (10.0 if dir > 0.0 else -15.0)
+				draw_rect(Rect2(m_x, py - 11, 5, 10), P8.LIGHT_GRAY, true)
+				draw_rect(Rect2(m_x + (2.0 if dir > 0.0 else 0.0), py - 8, 3, 4), P8.BLACK, true) # Open jaws
+				draw_rect(Rect2(m_x, py - 2, 5, 1), hcol, true) # Impact edge facing ground!
 
 	# 10. Sparks & Popups
 	for s in _sparks:

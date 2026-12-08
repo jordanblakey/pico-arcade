@@ -101,7 +101,6 @@ var _mode_timer := 0.0
 var _global_mode := "scatter"
 var _anim_time := 0.0
 var _chomp_toggle := false
-var _shake_trauma := 0.0
 
 # Pakku state
 var _pakku_pos := Vector2.ZERO
@@ -109,6 +108,7 @@ var _pakku_dir := Vector2i.LEFT
 var _pakku_next_dir := Vector2i.LEFT
 var _pakku_moving := false
 var _mouth_phase := 0.0
+var _consume_timer := 0.0
 
 # Ghosts: Array of Dictionaries
 var _ghosts: Array[Dictionary] = []
@@ -191,6 +191,7 @@ func _reset_positions(ready_dur: float) -> void:
 	_pakku_next_dir = Vector2i.LEFT
 	_pakku_moving = false
 	_mouth_phase = 0.0
+	_consume_timer = 0.0
 	_fright_timer = 0.0
 	_fright_combo = 0
 	_dying_timer = 0.0
@@ -243,7 +244,7 @@ func _reset_positions(ready_dur: float) -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
-	_shake_trauma = maxf(0.0, _shake_trauma - delta * 2.4)
+	_consume_timer = maxf(0.0, _consume_timer - delta)
 	_update_sparks_and_popups(delta)
 
 	if _game_over:
@@ -393,14 +394,18 @@ func _update_pakku(delta: float) -> void:
 	elif _pakku_pos.x > right_edge:
 		_pakku_pos.x = left_edge
 
-	if _pakku_moving:
+	if _consume_timer > 0.0:
 		_mouth_phase += delta * 26.0
+	else:
+		_mouth_phase = 0.0
 
 	# Eat pellet or power pellet at current tile
 	var eat_tile := _world_to_tile(_pakku_pos)
 	if _in_bounds(eat_tile):
 		var cell: String = _grid[eat_tile.y][eat_tile.x]
 		if cell == "." or cell == "O":
+			_consume_timer = 0.14
+			_spawn_munch_particles(_pakku_pos, 3)
 			_grid[eat_tile.y][eat_tile.x] = " "
 			_pellets_left -= 1
 			_pellets_eaten += 1
@@ -625,7 +630,6 @@ func _check_ghost_collisions() -> void:
 				return
 			else:
 				_dying_timer = 1.15
-				_shake_trauma = 0.65
 				_spawn_sparks(_pakku_pos, P8.YELLOW, 16)
 				_rumble(0.60, 0.80, 0.35)
 				if sfx:
@@ -661,6 +665,20 @@ func _spawn_sparks(pos: Vector2, col: Color, count: int) -> void:
 			"col": col,
 			"age": 0.0,
 			"life": randf_range(0.22, 0.42),
+		})
+
+
+func _spawn_munch_particles(pos: Vector2, count: int) -> void:
+	for i in count:
+		var ang := randf_range(-PI, PI)
+		var spd := randf_range(10.0, 24.0)
+		_sparks.append({
+			"pos": pos + Vector2(randf_range(-2.0, 2.0), randf_range(-2.0, 2.0)),
+			"vel": Vector2.from_angle(ang) * spd,
+			"col": P8.PEACH,
+			"age": 0.0,
+			"life": randf_range(0.10, 0.18),
+			"fixed_one": true,
 		})
 
 
@@ -726,12 +744,6 @@ func _is_ghost_walkable(t: Vector2i, allow_gate: bool) -> bool:
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 320, 240), P8.BLACK, true)
 
-	var shake_off := Vector2.ZERO
-	if _shake_trauma > 0.0:
-		var mag := _shake_trauma * _shake_trauma * 3.0
-		shake_off = Vector2(roundf(randf_range(-mag, mag)), roundf(randf_range(-mag, mag)))
-	draw_set_transform(shake_off, 0.0, Vector2.ONE)
-
 	# Maze & gameplay
 	_draw_maze()
 	_draw_pellets()
@@ -749,7 +761,8 @@ func _draw() -> void:
 	# Sparks & floating score popups
 	for s in _sparks:
 		var sp: Vector2 = s["pos"]
-		var sz := 2.0 if float(s["age"]) < float(s["life"]) * 0.5 else 1.0
+		var fixed_one: bool = bool(s.get("fixed_one", false))
+		var sz := 1.0 if fixed_one else (2.0 if float(s["age"]) < float(s["life"]) * 0.5 else 1.0)
 		draw_rect(Rect2(floorf(sp.x), floorf(sp.y), sz, sz), s["col"], true)
 
 	for p in _popups:
@@ -847,10 +860,19 @@ func _draw_pellets() -> void:
 			if ch == ".":
 				var tc := _tile_center(Vector2i(c, r))
 				draw_rect(Rect2(floorf(tc.x - 1.0), floorf(tc.y - 1.0), 2.0, 2.0), P8.PEACH, true)
-			elif ch == "O" and blink_on:
+			elif ch == "O":
+				# Hungry Kid power-up face (animated chomping mouth!)
 				var tc := _tile_center(Vector2i(c, r))
-				draw_rect(Rect2(floorf(tc.x - 2.0), floorf(tc.y - 3.0), 4.0, 6.0), P8.PEACH, true)
-				draw_rect(Rect2(floorf(tc.x - 3.0), floorf(tc.y - 2.0), 6.0, 4.0), P8.PEACH, true)
+				var kx := floorf(tc.x)
+				var ky := floorf(tc.y)
+				draw_rect(Rect2(kx - 3.0, ky - 4.0, 6.0, 2.0), P8.BROWN, true) # Hair
+				draw_rect(Rect2(kx - 3.0, ky - 2.0, 6.0, 5.0), P8.PEACH, true) # Face
+				draw_rect(Rect2(kx - 2.0, ky - 1.0, 1.0, 1.0), P8.BLACK, true) # Left eye
+				draw_rect(Rect2(kx + 1.0, ky - 1.0, 1.0, 1.0), P8.BLACK, true) # Right eye
+				if blink_on:
+					draw_rect(Rect2(kx - 2.0, ky + 1.0, 4.0, 2.0), P8.RED, true) # Wide-open hungry mouth!
+				else:
+					draw_rect(Rect2(kx - 1.0, ky + 1.0, 2.0, 1.0), P8.BLACK, true)
 
 
 func _draw_fruit() -> void:
@@ -892,30 +914,47 @@ func _draw_fruit_icon(center: Vector2, idx: int) -> void:
 
 func _draw_pakku() -> void:
 	var p := Vector2(floorf(_pakku_pos.x), floorf(_pakku_pos.y))
+	if _consume_timer > 0.0 and int(_mouth_phase) % 4 == 0:
+		p.y += 1.0
 	if _dying_timer > 0.0:
-		# Classic peeling-open death animation
 		var prog := clampf(1.0 - (_dying_timer / 1.15), 0.0, 1.0)
 		if prog > 0.85:
 			return
 		var half_gap := prog * PI
-		_draw_pac_disc(p, 4.0, -PI * 0.5, half_gap, P8.YELLOW)
+		_draw_pac_disc(p, 4.0, -PI * 0.5, half_gap, P8.GREEN)
 		return
 
-	var facing := Vector2(_pakku_dir).angle()
-	var frame := int(_mouth_phase) % 4
-	var mouth := 0.08
-	if _pakku_moving:
-		if frame == 1 or frame == 3:
-			mouth = 0.45
-		elif frame == 2:
-			mouth = 0.78
-	else:
-		mouth = 0.42
-	_draw_pac_disc(p, 4.0, facing, mouth, P8.YELLOW)
+	var bob := -1.0 if (_consume_timer > 0.0 and int(_mouth_phase) % 2 == 1) else (-1.0 if int(_anim_time * 4.0) % 2 == 0 else 0.0)
+	var dx := float(_pakku_dir.x)
+	if _fright_timer > 0.0:
+		# Powered-up! Morph into the Hungry Kid devouring junk food!
+		var chomp := int(_anim_time * 12.0) % 2 == 0
+		draw_rect(Rect2(p.x - 3, p.y - 5 + bob, 6, 2), P8.BROWN, true) # Hair
+		draw_rect(Rect2(p.x - 4, p.y - 3 + bob, 8, 6), P8.PEACH, true) # Face
+		draw_rect(Rect2(p.x - 2 + dx, p.y - 2 + bob, 1, 2), P8.BLACK, true)
+		draw_rect(Rect2(p.x + 1 + dx, p.y - 2 + bob, 1, 2), P8.BLACK, true)
+		if chomp:
+			draw_rect(Rect2(p.x - 2 + dx, p.y + 1 + bob, 4, 2), P8.RED, true)
+		else:
+			draw_rect(Rect2(p.x - 1 + dx, p.y + 1 + bob, 2, 1), P8.BLACK, true)
+		return
+
+	# Crisp Green Apple Hero (stem + leaf + shine + directional eyes!)
+	draw_rect(Rect2(p.x - 1, p.y - 5 + bob, 1, 2), P8.BROWN, true) # Stem
+	draw_rect(Rect2(p.x, p.y - 5 + bob, 2, 1), P8.DARK_GREEN, true) # Leaf
+	draw_rect(Rect2(p.x - 3, p.y - 3 + bob, 6, 6), P8.GREEN, true)
+	draw_rect(Rect2(p.x - 4, p.y - 2 + bob, 8, 4), P8.GREEN, true)
+	draw_rect(Rect2(p.x - 3, p.y - 2 + bob, 1, 2), P8.WHITE, true) # Shine
+	draw_rect(Rect2(p.x - 2 + dx, p.y - 1 + bob, 1, 2), P8.BLACK, true)
+	draw_rect(Rect2(p.x + 1 + dx, p.y - 1 + bob, 1, 2), P8.BLACK, true)
 
 
 func _draw_mini_pakku(p: Vector2) -> void:
-	_draw_pac_disc(Vector2(floorf(p.x), floorf(p.y)), 3.5, PI, 0.55, P8.YELLOW)
+	var fp := Vector2(floorf(p.x), floorf(p.y))
+	draw_rect(Rect2(fp.x - 1, fp.y - 4, 1, 2), P8.BROWN, true)
+	draw_rect(Rect2(fp.x, fp.y - 4, 2, 1), P8.DARK_GREEN, true)
+	draw_rect(Rect2(fp.x - 3, fp.y - 2, 6, 5), P8.GREEN, true)
+	draw_rect(Rect2(fp.x - 2, fp.y - 1, 1, 1), P8.WHITE, true)
 
 
 func _draw_pac_disc(center: Vector2, r: float, angle: float, half_mouth: float, col: Color) -> void:
@@ -937,42 +976,57 @@ func _draw_ghost(g: Dictionary) -> void:
 	var state: String = g["state"]
 	var is_eaten := (state == "eaten" or state == "entering")
 	var is_fright: bool = bool(g["frightened"]) and not is_eaten
+	var gid: int = int(g["id"])
+	var bob := -1.0 if int(_anim_time * 8.0 + float(gid)) % 2 == 0 else 0.0
 
 	if not is_eaten:
-		var body_col: Color = g["color"]
-		var face_col: Color = P8.PEACH
 		if is_fright:
+			# Scared cold leftovers when Hungry Kid is chasing!
 			var flashing := _fright_timer < 2.0 and int(_anim_time * 10.0) % 2 == 0
-			body_col = P8.WHITE if flashing else P8.DARK_BLUE
-			face_col = P8.RED if flashing else P8.PEACH
-
-		# Crisp 7x7 PICO-8 ghost silhouette (dome + animated skirt)
-		draw_rect(Rect2(p.x - 2, p.y - 4, 4, 1), body_col, true)
-		draw_rect(Rect2(p.x - 3, p.y - 3, 6, 2), body_col, true)
-		draw_rect(Rect2(p.x - 4, p.y - 1, 8, 4), body_col, true)
-		# Alternating 2-frame skirt feet
-		if int(_anim_time * 8.0) % 2 == 0:
-			draw_rect(Rect2(p.x - 4, p.y + 3, 2, 1), body_col, true)
-			draw_rect(Rect2(p.x - 1, p.y + 3, 2, 1), body_col, true)
-			draw_rect(Rect2(p.x + 2, p.y + 3, 2, 1), body_col, true)
-		else:
-			draw_rect(Rect2(p.x - 3, p.y + 3, 2, 1), body_col, true)
-			draw_rect(Rect2(p.x + 1, p.y + 3, 2, 1), body_col, true)
-
-		if is_fright:
-			# Frightened eyes + squiggly mouth
-			draw_rect(Rect2(p.x - 2, p.y - 1, 1, 1), face_col, true)
-			draw_rect(Rect2(p.x + 1, p.y - 1, 1, 1), face_col, true)
-			draw_rect(Rect2(p.x - 2, p.y + 1, 1, 1), face_col, true)
-			draw_rect(Rect2(p.x, p.y + 1, 1, 1), face_col, true)
-			draw_rect(Rect2(p.x + 2, p.y + 1, 1, 1), face_col, true)
+			var bcol: Color = P8.WHITE if flashing else P8.DARK_BLUE
+			var fcol: Color = P8.RED if flashing else P8.PEACH
+			draw_rect(Rect2(p.x - 3, p.y - 3 + bob, 6, 6), bcol, true)
+			draw_rect(Rect2(p.x - 4, p.y - 2 + bob, 8, 4), bcol, true)
+			draw_rect(Rect2(p.x - 2, p.y - 1 + bob, 1, 1), fcol, true)
+			draw_rect(Rect2(p.x + 1, p.y - 1 + bob, 1, 1), fcol, true)
+			draw_rect(Rect2(p.x - 2, p.y + 1 + bob, 4, 1), fcol, true)
 			return
 
-	# Directional eyes (both normal ghosts and floating eaten eyes)
+		# 4 Distinct Junk Food Chasers!
+		match gid:
+			0: # Red AI: Cheeseburger
+				draw_rect(Rect2(p.x - 3, p.y - 4 + bob, 6, 2), P8.ORANGE, true) # Top bun
+				draw_rect(Rect2(p.x - 4, p.y - 2 + bob, 8, 1), P8.RED, true)    # Ketchup/tomato
+				draw_rect(Rect2(p.x - 4, p.y - 1 + bob, 8, 1), P8.YELLOW, true) # Cheese
+				draw_rect(Rect2(p.x - 4, p.y + bob, 8, 2), P8.BROWN, true)      # Patty
+				draw_rect(Rect2(p.x - 3, p.y + 2 + bob, 6, 2), P8.ORANGE, true) # Bottom bun
+			1: # Pink AI: Frosted Pink Donut
+				draw_rect(Rect2(p.x - 3, p.y - 4 + bob, 6, 8), P8.ORANGE, true)
+				draw_rect(Rect2(p.x - 4, p.y - 3 + bob, 8, 6), P8.ORANGE, true)
+				draw_rect(Rect2(p.x - 3, p.y - 4 + bob, 6, 5), P8.PINK, true)   # Pink frosting
+				draw_rect(Rect2(p.x - 4, p.y - 3 + bob, 8, 4), P8.PINK, true)
+				draw_rect(Rect2(p.x - 1, p.y - 1 + bob, 2, 2), P8.BLACK, true)  # Donut hole
+				draw_rect(Rect2(p.x - 2, p.y - 3 + bob, 1, 1), P8.WHITE, true)  # Sprinkle
+				draw_rect(Rect2(p.x + 2, p.y - 2 + bob, 1, 1), P8.YELLOW, true) # Sprinkle
+			2: # Blue AI: Soda Cup + Straw
+				draw_rect(Rect2(p.x, p.y - 6 + bob, 1, 3), P8.RED, true)        # Straw
+				draw_rect(Rect2(p.x + 1, p.y - 6 + bob, 2, 1), P8.RED, true)    # Bent straw tip
+				draw_rect(Rect2(p.x - 4, p.y - 3 + bob, 8, 1), P8.WHITE, true)  # Lid
+				draw_rect(Rect2(p.x - 3, p.y - 2 + bob, 6, 6), P8.BLUE, true)   # Cup
+				draw_rect(Rect2(p.x - 3, p.y + bob, 6, 1), P8.WHITE, true)      # Cup stripe
+			_: # Orange AI: Pepperoni Pizza Slice
+				draw_rect(Rect2(p.x - 4, p.y - 4 + bob, 8, 2), P8.ORANGE, true) # Crust
+				draw_rect(Rect2(p.x - 3, p.y - 2 + bob, 6, 2), P8.YELLOW, true) # Cheese
+				draw_rect(Rect2(p.x - 2, p.y + bob, 4, 2), P8.YELLOW, true)
+				draw_rect(Rect2(p.x - 1, p.y + 2 + bob, 2, 2), P8.YELLOW, true)
+				draw_rect(Rect2(p.x - 2, p.y - 1 + bob, 1, 1), P8.RED, true)    # Pepperoni
+				draw_rect(Rect2(p.x + 1, p.y + bob, 1, 1), P8.RED, true)        # Pepperoni
+
+	# Expressive directional eyes (on junk food & returning crumbs)
 	var d: Vector2i = g["dir"]
-	draw_rect(Rect2(p.x - 3, p.y - 2, 2, 2), P8.WHITE, true)
-	draw_rect(Rect2(p.x + 1, p.y - 2, 2, 2), P8.WHITE, true)
 	var px := 1 if d.x > 0 else 0
 	var py := 1 if d.y > 0 else 0
-	draw_rect(Rect2(p.x - 3 + px, p.y - 2 + py, 1, 1), P8.BLUE, true)
-	draw_rect(Rect2(p.x + 1 + px, p.y - 2 + py, 1, 1), P8.BLUE, true)
+	draw_rect(Rect2(p.x - 3, p.y - 2 + bob, 2, 2), P8.WHITE, true)
+	draw_rect(Rect2(p.x + 1, p.y - 2 + bob, 2, 2), P8.WHITE, true)
+	draw_rect(Rect2(p.x - 3 + px, p.y - 2 + py + bob, 1, 1), P8.BLACK, true)
+	draw_rect(Rect2(p.x + 1 + px, p.y - 2 + py + bob, 1, 1), P8.BLACK, true)

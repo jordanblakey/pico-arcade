@@ -443,15 +443,17 @@ func _draw_cameo_strip() -> void:
 	# Red & Pink ghosts above/beside maze
 	_draw_mini_ghost(mx + 16, my - 18, P8.RED)
 	_draw_mini_ghost(mx + 44, my - 16, P8.PINK)
-	# Pakku chomping
-	var chomp := int(floorf(_t * 8.0)) % 2 == 0
+	# Pakku crisp green apple hero (stem + leaf + shine)
+	var bob_p := -1 if int(floorf(_t * 8.0)) % 2 == 0 else 0
 	var px := mx + 12
-	var py := my + 4
-	draw_rect(Rect2(px, py + 2, 12, 8), P8.YELLOW, true)
-	draw_rect(Rect2(px + 2, py, 8, 12), P8.YELLOW, true)
-	if chomp:
-		draw_rect(Rect2(px + 7, py + 4, 6, 4), P8.BLACK, true)
-		draw_rect(Rect2(px + 9, py + 2, 4, 8), P8.BLACK, true)
+	var py := my + 4 + bob_p
+	draw_rect(Rect2(px + 5, py - 3, 2, 3), P8.BROWN, true)
+	draw_rect(Rect2(px + 7, py - 3, 3, 2), P8.DARK_GREEN, true)
+	draw_rect(Rect2(px, py + 2, 12, 8), P8.GREEN, true)
+	draw_rect(Rect2(px + 2, py, 8, 12), P8.GREEN, true)
+	draw_rect(Rect2(px + 2, py + 2, 2, 3), P8.WHITE, true)
+	draw_rect(Rect2(px + 6, py + 4, 2, 2), P8.BLACK, true)
+	draw_rect(Rect2(px + 9, py + 4, 2, 2), P8.BLACK, true)
 	# Pellets scrolling smoothly
 	var pel_off := int(floorf(_t * 24.0)) % 8
 	for i in 5:
@@ -487,12 +489,20 @@ func _draw_cameo_strip() -> void:
 
 
 func _draw_mini_ghost(x: int, y: int, col: Color) -> void:
-	draw_rect(Rect2(x + 2, y, 8, 2), col, true)
-	draw_rect(Rect2(x, y + 2, 12, 8), col, true)
-	draw_rect(Rect2(x, y + 10, 3, 2), col, true)
-	draw_rect(Rect2(x + 5, y + 10, 2, 2), col, true)
-	draw_rect(Rect2(x + 9, y + 10, 3, 2), col, true)
-	draw_rect(Rect2(x + 2, y + 4, 2, 2), P8.WHITE, true)
-	draw_rect(Rect2(x + 7, y + 4, 2, 2), P8.WHITE, true)
-	draw_rect(Rect2(x + 3, y + 5, 1, 1), P8.DARK_BLUE, true)
-	draw_rect(Rect2(x + 8, y + 5, 1, 1), P8.DARK_BLUE, true)
+	# Mini Junk Food chaser (Cheeseburger if red, Pink Donut if pink!)
+	if col == P8.RED:
+		draw_rect(Rect2(x + 1, y, 10, 3), P8.ORANGE, true)
+		draw_rect(Rect2(x, y + 3, 12, 2), P8.RED, true)
+		draw_rect(Rect2(x, y + 5, 12, 2), P8.YELLOW, true)
+		draw_rect(Rect2(x, y + 7, 12, 3), P8.BROWN, true)
+		draw_rect(Rect2(x + 1, y + 10, 10, 2), P8.ORANGE, true)
+	else:
+		draw_rect(Rect2(x + 2, y, 8, 12), P8.ORANGE, true)
+		draw_rect(Rect2(x, y + 2, 12, 8), P8.ORANGE, true)
+		draw_rect(Rect2(x + 2, y, 8, 7), P8.PINK, true)
+		draw_rect(Rect2(x, y + 2, 12, 5), P8.PINK, true)
+		draw_rect(Rect2(x + 4, y + 4, 4, 4), P8.BLACK, true)
+	draw_rect(Rect2(x + 3, y + 2, 2, 2), P8.WHITE, true)
+	draw_rect(Rect2(x + 7, y + 2, 2, 2), P8.WHITE, true)
+	draw_rect(Rect2(x + 4, y + 3, 1, 1), P8.BLACK, true)
+	draw_rect(Rect2(x + 8, y + 3, 1, 1), P8.BLACK, true)
