@@ -10,7 +10,11 @@
 - [x] **In-game credits and licenses:** Added a shared Options submenu with SFX volume and a scrollable Credits / Licenses view; Windows and Web export presets include `LICENSE` and `THIRD_PARTY_LICENSES.md`.
 
 ### Build and Verification
+- [ ] **Release packaging and saves:** Prepare the Windows build and Steam depots; verify first launch, save location, and Steam Cloud sync across desktop and Steam Deck.
 - [ ] **SteamPipe setup:** Configure the SteamPipe app build scripts, Windows depot, branch upload flow, and a private test branch before Steam Deck validation.
+- [ ] **Controller and Steam Deck pass:** Controller navigation, gameplay, pause/resume, retry, and quit flows have been manually tested across all 18 cabinets with multiple controllers. Verify readable 1280×800 rendering and stable 60 FPS on Steam Deck.
+- [x] **Automated smoke checks:** CI validates Godot startup, loads every catalog scene, and exercises shared A/B/START input, pause/resume, and return-to-hub behavior across all cabinets. Full gameplay and physical controller testing remain manual.
+- [ ] **Release playtest:** Run a final start-to-game-over pass across all cabinets on the packaged build; check input focus, audio, fullscreen/window behavior, saves, and pause/retry transitions.
 
 ### Post-Launch Stretch
 - [ ] **Steam achievements:** Define a small, achievable set before integrating Steamworks, such as a score milestone for each cabinet plus a few cross-cabinet challenges. Avoid making achievements a release blocker.
