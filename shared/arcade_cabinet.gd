@@ -8,7 +8,7 @@ extends Control
 @onready var screen_display: TextureRect = $Center/Frame/ScreenDisplay
 @onready var sfx: Node = $RetroSFX
 @onready var controls_label: Label = $ControlsLabel
-@onready var touch_controls: Control = $Center/Frame/TouchControls
+@onready var touch_controls: Control = $TouchControlsLayer/TouchControls
 
 var world: Node2D
 var _pause_controls: Array = []

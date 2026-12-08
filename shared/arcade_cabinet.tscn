@@ -57,7 +57,10 @@ layout_mode = 2
 texture = SubResource("ViewportTexture_crt")
 expand_mode = 1
 
-[node name="TouchControls" type="Control" parent="."]
+[node name="TouchControlsLayer" type="CanvasLayer" parent="."]
+layer = 200
+
+[node name="TouchControls" type="Control" parent="TouchControlsLayer"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
