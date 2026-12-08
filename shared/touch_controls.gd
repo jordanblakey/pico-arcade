@@ -15,6 +15,10 @@ var _active_points: Dictionary = {}
 var _shown := false
 var _layout_scale := 1.0
 var _layout_origin := Vector2.ZERO
+var _pillar_layout := false
+var _left_panel_origin := Vector2.ZERO
+var _right_panel_origin := Vector2.ZERO
+var _panel_scale := 1.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,9 +84,17 @@ func _resolve_layout() -> void:
 		var display_rect := screen_display.get_global_rect()
 		_layout_scale = display_rect.size.x / 800.0
 		_layout_origin = display_rect.position
+		var pillar_width := minf(display_rect.position.x, viewport_size.x - display_rect.end.x)
+		_pillar_layout = pillar_width >= 180.0
+		if _pillar_layout:
+			_panel_scale = clampf(pillar_width / 240.0, 0.75, 1.0)
+			var panel_size := Vector2(240.0, 230.0) * _panel_scale
+			_left_panel_origin = Vector2(display_rect.position.x - panel_size.x, viewport_size.y - panel_size.y)
+			_right_panel_origin = Vector2(display_rect.end.x, viewport_size.y - panel_size.y)
 	else:
 		_layout_scale = minf(viewport_size.x / 800.0, viewport_size.y / 600.0)
 		_layout_origin = (viewport_size - Vector2(800.0, 600.0) * _layout_scale) * 0.5
+		_pillar_layout = false
 	queue_redraw()
 
 func _press_at(index: int, pos: Vector2) -> void:
@@ -117,6 +129,24 @@ func _release_point(index: int) -> void:
 	queue_redraw()
 
 func _action_at(pos: Vector2) -> String:
+	if _pillar_layout:
+		var left_point := (pos - _left_panel_origin) / _panel_scale
+		if Rect2(20.0, 92.0, 72.0, 72.0).has_point(left_point):
+			return "arcade_left"
+		if Rect2(92.0, 56.0, 72.0, 72.0).has_point(left_point):
+			return "arcade_up"
+		if Rect2(92.0, 128.0, 72.0, 72.0).has_point(left_point):
+			return "arcade_down"
+		if Rect2(164.0, 92.0, 72.0, 72.0).has_point(left_point):
+			return "arcade_right"
+		if Rect2(70.0, 0.0, 100.0, 54.0).has_point(left_point):
+			return "arcade_start"
+		var right_point := (pos - _right_panel_origin) / _panel_scale
+		if Rect2(120.0, 20.0, 112.0, 112.0).has_point(right_point):
+			return "arcade_a"
+		if Rect2(8.0, 108.0, 112.0, 112.0).has_point(right_point):
+			return "arcade_b"
+		return ""
 	var p := (pos - _layout_origin) / _layout_scale
 	if p.x < 0.0 or p.y < 0.0 or p.x > 800.0 or p.y > 600.0:
 		return ""
@@ -135,6 +165,18 @@ func _action_at(pos: Vector2) -> String:
 	return ""
 
 func _draw() -> void:
+	if _pillar_layout:
+		draw_set_transform(_left_panel_origin, 0.0, Vector2(_panel_scale, _panel_scale))
+		_draw_button(Vector2(92.0, 56.0), Vector2(72.0, 72.0), "UP", P8_BLUE, "arcade_up")
+		_draw_button(Vector2(92.0, 128.0), Vector2(72.0, 72.0), "DN", P8_BLUE, "arcade_down")
+		_draw_button(Vector2(20.0, 92.0), Vector2(72.0, 72.0), "LT", P8_BLUE, "arcade_left")
+		_draw_button(Vector2(164.0, 92.0), Vector2(72.0, 72.0), "RT", P8_BLUE, "arcade_right")
+		_draw_button(Vector2(70.0, 0.0), Vector2(100.0, 54.0), "START", P8_LIGHT_GRAY, "arcade_start")
+		draw_set_transform(_right_panel_origin, 0.0, Vector2(_panel_scale, _panel_scale))
+		_draw_button(Vector2(120.0, 20.0), Vector2(112.0, 112.0), "A", P8_GREEN, "arcade_a")
+		_draw_button(Vector2(8.0, 108.0), Vector2(112.0, 112.0), "B", P8_PINK, "arcade_b")
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	draw_set_transform(_layout_origin, 0.0, Vector2(_layout_scale, _layout_scale))
 	_draw_button(Vector2(88.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE, "arcade_up")
 	_draw_button(Vector2(88.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE, "arcade_down")
