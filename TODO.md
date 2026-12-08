@@ -12,7 +12,7 @@
 ### Build and Verification
 - [ ] **Release packaging and saves:** Prepare the Windows build and Steam depots; verify first launch, save location, and Steam Cloud sync across desktop and Steam Deck.
 - [x] **Windows packaged-build fullscreen:** Verified the Windows executable's Options fullscreen toggle and `F11` after export.
-- [ ] **Controller and Steam Deck pass:** Check all 18 cabinets with a controller, including navigation, gameplay, pause/resume, retry, and quit flows. Verify readable 1280×800 rendering and stable 60 FPS.
+- [ ] **Controller and Steam Deck pass:** Controller navigation, gameplay, pause/resume, retry, and quit flows have been manually tested across all 18 cabinets with multiple controllers. Verify readable 1280×800 rendering and stable 60 FPS on Steam Deck.
 - [x] **Automated smoke checks:** CI validates Godot startup, loads every catalog scene, and exercises shared A/B/START input, pause/resume, and return-to-hub behavior across all cabinets. Full gameplay and physical controller testing remain manual.
 - [ ] **Release playtest:** Run a final start-to-game-over pass across all cabinets on the packaged build; check input focus, audio, fullscreen/window behavior, saves, and pause/retry transitions.
 
