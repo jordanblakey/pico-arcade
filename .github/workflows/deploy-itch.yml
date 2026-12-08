@@ -55,6 +55,8 @@ jobs:
         run: |
           mkdir -p builds/web builds/windows
           touch builds/.gdignore
+          ~/.local/bin/godot --headless --path . --editor --quit
+          ~/.local/bin/godot --headless --path . --script res://tools/validate_catalog.gd
           ~/.local/bin/godot --headless --export-release "Web"
           ~/.local/bin/godot --headless --export-release "Windows Desktop"
 
