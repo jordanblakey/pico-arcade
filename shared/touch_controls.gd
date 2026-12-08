@@ -22,8 +22,8 @@ func _ready() -> void:
 	set_process_input(true)
 	_resolve_layout()
 	get_viewport().size_changed.connect(_resolve_layout)
-	if OS.has_feature("web") or DisplayServer.is_touchscreen_available():
-		activate()
+	call_deferred("activate")
+	call_deferred("_resolve_layout")
 
 func activate() -> void:
 	if _shown:
