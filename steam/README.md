@@ -1,24 +1,17 @@
 # SteamPipe Windows build
 
-The GitHub Actions workflow at `.github/workflows/deploy-steam.yml` exports the Windows preset and deploys App ID `5835070` on pushes of tags matching `v*`. It uses Godot 4.7.2 and runs the catalog, integration, and save smoke checks before uploading.
+SteamPipe deployment is performed locally from the Windows development machine. GitHub Actions continues to build and deploy the itch.io versions, but does not receive Steam credentials or upload Steam depots.
 
-## Configure GitHub secrets
+## Local SteamPipe setup
 
-Add these repository secrets before creating a release tag:
+Use a Steamworks upload account with permission for this app. Keep the account credentials and generated config files local; do not commit them.
 
-- `STEAM_USERNAME`: Steamworks upload account with permission for this app.
-- `STEAM_PASSWORD`: Password for that account.
-- `STEAM_CONFIG_VDF`: SteamCMD config VDF content used for authentication.
+Export the Windows build from Godot, then run SteamPipe locally with the app and depot VDF files in this directory. Complete Steam Guard on the trusted local machine when SteamCMD requests it.
 
-Use an account and credentials intended for CI. Do not commit credentials or the generated config file.
+The local upload should target App ID `5835070` and confirmed Windows Depot ID `5835071`.
 
 ## Release
 
-Push a version tag to start the workflow, for example:
+For a release, export the Windows build and run the local SteamPipe command from the project root. Keep the release branch set to a private Steam test branch until the build has been verified on the target hardware.
 
-```shell
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-The workflow currently sets the build live on the `default` branch. Change `releaseBranch` in the workflow to a configured private test branch if releases should be tested before going live. App ID `5835070` uses the confirmed Windows Depot ID `5835071`; update the SteamPipe VDF files if the app's depot configuration changes.
+Update the SteamPipe VDF files if the app's depot configuration changes.
