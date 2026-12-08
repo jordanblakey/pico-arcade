@@ -151,7 +151,7 @@ func _prebuild_tracks_async() -> void:
 	if _prebuild_started or sfx == null:
 		return
 	_prebuild_started = true
-	var specs := [[0, false], [0, true], [1, false], [1, true], [2, false], [2, true]]
+	var specs := [[0, false], [0, true], [1, false], [1, true], [2, false], [2, true], [3, false], [3, true]]
 	_build_next_track_in_queue(specs, 0)
 
 
@@ -193,7 +193,7 @@ func _apply_bgm_stream(key: int, next_stream: AudioStreamWAV) -> void:
 func _play_level_bgm(level_num: int) -> void:
 	if _bgm_player == null or sfx == null:
 		return
-	var track_idx := (level_num - 1) % 3
+	var track_idx := (level_num - 1) % 4
 	var key := track_idx + (10 if _panic_bgm else 0)
 	_want_track = key
 	_prebuild_tracks_async()
@@ -202,7 +202,7 @@ func _play_level_bgm(level_num: int) -> void:
 
 
 func _get_bgm_spec(track_idx: int, fast: bool = false) -> Dictionary:
-	# All 3 full-length multi-section BGM tracks stay dead-locked to A=440Hz Harmonic Minor!
+	# All 4 full-length multi-section BGM tracks stay dead-locked to A=440Hz Harmonic Minor!
 	var e2 := 82.41; var g2 := 98.00; var gs2 := 103.83; var a2 := 110.00; var b2 := 123.47
 	var c3 := 130.81; var d3 := 146.83; var e3 := 164.81; var f3 := 174.61; var a3 := 220.00
 	var c4 := 261.63; var d4 := 293.66; var e4 := 329.63; var f4 := 349.23; var g4 := 392.00; var gs4 := 415.30
@@ -322,7 +322,7 @@ func _get_bgm_spec(track_idx: int, fast: bool = false) -> Dictionary:
 		harm.append_array(b_harm)
 		return {"lead": lead, "bass": bass, "step": eighth_sec, "amp": 0.23, "harm": harm}
 
-	else:
+	elif track_idx == 2:
 		# Track 3: "KALINKA SPRINT" — 128 steps (~16s) high-energy staccato Russian sprint!
 		var lead := [
 			e5, 0.0, e5, f5, e5, d5, c5, b4,   a4, 0.0, c5, e5, a5, T, e5, 0.0,
@@ -355,6 +355,77 @@ func _get_bgm_spec(track_idx: int, fast: bool = false) -> Dictionary:
 			e4, a4, c5, e5,  e5, gs5, b4, e5,  c5, 0.0, c5, 0.0, e4, T, T, 0.0,
 		]
 		return {"lead": lead, "bass": bass, "step": eighth_sec, "amp": 0.22, "harm": harm}
+
+	else:
+		# Track 4: "SUGAR PLUM" — Game Boy Tetris C-Type style Tchaikovsky arrangement
+		# 128 steps (16 bars of 2/4 at 16th-note resolution) in A Harmonic Minor.
+		var gs3 := 207.65
+		var b3 := 246.94
+		var ds5 := 622.25
+		var c_bpm := 136.0 if fast else 108.0
+		var sixteenth_sec := 60.0 / (c_bpm * 4.0)
+		var lead := [
+			# Bars 1-2: Iconic staccato pizzicato intro
+			0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+			0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+			# Bars 3-4: Theme A Phrase 1
+			0.0, 0.0, e5, c5,   e5, 0.0, ds5, 0.0,
+			b4, 0.0, 0.0, 0.0,  d5, 0.0, c5, 0.0,
+			# Bars 5-6: Theme A Phrase 2 + celesta pickup
+			c5, 0.0, b4, 0.0,   c5, e5, a4, gs4,
+			a4, 0.0, 0.0, 0.0,  e4, gs4, b4, d5,
+			# Bars 7-8: Theme A' High Answer
+			0.0, 0.0, e5, c5,   e5, 0.0, ds5, 0.0,
+			b4, 0.0, 0.0, 0.0,  a5, 0.0, gs5, 0.0,
+			# Bars 9-10: Theme A' Resolution
+			e5, 0.0, d5, c5,    b4, 0.0, a4, gs4,
+			a4, 0.0, 0.0, 0.0,  0.0, 0.0, 0.0, 0.0,
+			# Bars 11-14: Section B Cascade (C Major -> E7 -> A Minor)
+			c5, 0.0, g5, 0.0,   e5, 0.0, c5, 0.0,
+			d5, e5, f5, g5,     e5, 0.0, c5, 0.0,
+			b4, 0.0, e5, 0.0,   gs5, 0.0, b5, 0.0,
+			a5, gs5, f5, e5,    d5, c5, b4, gs4,
+			# Bars 15-16: Final Reprise & Turnaround
+			0.0, 0.0, e5, c5,   e5, 0.0, ds5, 0.0,
+			b4, 0.0, gs4, 0.0,  a4, T, 0.0, 0.0,
+		]
+		var bass := [
+			a2, 0.0, e3, 0.0,   a2, 0.0, e3, 0.0,
+			a2, 0.0, e3, 0.0,   a2, 0.0, e3, 0.0,
+			a2, 0.0, e3, 0.0,   a2, 0.0, e3, 0.0,
+			e2, 0.0, b2, 0.0,   a2, 0.0, e3, 0.0,
+			d3, 0.0, a2, 0.0,   e2, 0.0, b2, 0.0,
+			a2, 0.0, e3, 0.0,   e2, 0.0, e3, 0.0,
+			a2, 0.0, e3, 0.0,   a2, 0.0, e3, 0.0,
+			e2, 0.0, b2, 0.0,   e2, 0.0, e3, 0.0,
+			d3, 0.0, a2, 0.0,   e2, 0.0, e3, 0.0,
+			a2, 0.0, e3, 0.0,   a2, 0.0, 0.0, 0.0,
+			c3, 0.0, g2, 0.0,   c3, 0.0, g2, 0.0,
+			g2, 0.0, d3, 0.0,   c3, 0.0, g2, 0.0,
+			e2, 0.0, b2, 0.0,   e3, 0.0, b2, 0.0,
+			a2, 0.0, d3, 0.0,   e2, 0.0, e3, 0.0,
+			a2, 0.0, e3, 0.0,   a2, 0.0, e3, 0.0,
+			e2, 0.0, e3, 0.0,   a2, 0.0, 0.0, 0.0,
+		]
+		var harm := [
+			c4, 0.0, a3, 0.0,   c4, 0.0, a3, 0.0,
+			c4, 0.0, a3, 0.0,   c4, 0.0, a3, 0.0,
+			c4, 0.0, a3, 0.0,   c4, 0.0, b3, 0.0,
+			gs3, 0.0, e3, 0.0,  a3, 0.0, c4, 0.0,
+			f4, 0.0, d4, 0.0,   e4, 0.0, b3, 0.0,
+			c4, 0.0, a3, 0.0,   b3, 0.0, gs3, 0.0,
+			c4, 0.0, a3, 0.0,   c4, 0.0, b3, 0.0,
+			gs3, 0.0, b3, 0.0,  c5, 0.0, b4, 0.0,
+			a4, 0.0, f4, 0.0,   e4, 0.0, b3, 0.0,
+			c4, 0.0, a3, 0.0,   c4, 0.0, 0.0, 0.0,
+			e4, 0.0, c5, 0.0,   g4, 0.0, e4, 0.0,
+			f4, 0.0, b4, 0.0,   g4, 0.0, e4, 0.0,
+			gs4, 0.0, b4, 0.0,  e5, 0.0, gs4, 0.0,
+			c5, 0.0, a4, 0.0,   gs4, 0.0, e4, 0.0,
+			c4, 0.0, a3, 0.0,   c4, 0.0, b3, 0.0,
+			gs3, 0.0, e3, 0.0,  c4, T, 0.0, 0.0,
+		]
+		return {"lead": lead, "bass": bass, "step": sixteenth_sec, "amp": 0.21, "harm": harm}
 
 
 func _init_board() -> void:

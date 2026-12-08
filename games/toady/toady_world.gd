@@ -797,7 +797,10 @@ func _draw() -> void:
 
 	# Toady player
 	if _alive and not _game_over:
-		_draw_toad_sprite(_toad_pos, _toad_dir, _hop_timer > 0.0)
+		var toad_draw_pos := _toad_pos
+		if _hop_timer <= 0.0:
+			toad_draw_pos.y += float(int(floorf(_anim_time * 2.5)) % 2)
+		_draw_toad_sprite(toad_draw_pos, _toad_dir, _hop_timer > 0.0)
 	elif not _alive and _death_timer > 0.15:
 		var dp := Vector2(floorf(_toad_pos.x), floorf(_toad_pos.y))
 		# Classic 1-bit pixel Jolly Roger skull & bold 2px red crossbones
@@ -877,6 +880,7 @@ func _draw_side_bezels() -> void:
 func _draw_toad_sprite(pos: Vector2, dir: Vector2i, leaping: bool) -> void:
 	var c := Vector2(floorf(pos.x), floorf(pos.y))
 	var st := 1.0 if leaping else 0.0
+	var blinking := not leaping and fmod(_anim_time, 3.2) > 3.05
 	# Authored facing UP, then rotated cleanly in exact 90-degree pixel steps
 	_draw_rot_rect(c, Rect2(-2, -4 - st, 4, 2), dir, P8.GREEN)             # Snout
 	_draw_rot_rect(c, Rect2(-3, -2 - st, 6, 5 + st * 2.0), dir, P8.GREEN) # Body
@@ -884,12 +888,16 @@ func _draw_toad_sprite(pos: Vector2, dir: Vector2i, leaping: bool) -> void:
 	# Front paws
 	_draw_rot_rect(c, Rect2(-5, -3 - st, 2, 2), dir, P8.GREEN)
 	_draw_rot_rect(c, Rect2(3, -3 - st, 2, 2), dir, P8.GREEN)
-	# Hind legs (kick back when leaping!)
-	_draw_rot_rect(c, Rect2(-5, 1 + st, 2, 3), dir, P8.GREEN)
-	_draw_rot_rect(c, Rect2(3, 1 + st, 2, 3), dir, P8.GREEN)
+	# Hind legs splay outward in the airborne pose.
+	if leaping:
+		_draw_rot_rect(c, Rect2(-7, 2, 3, 2), dir, P8.GREEN)
+		_draw_rot_rect(c, Rect2(4, 2, 3, 2), dir, P8.GREEN)
+	else:
+		_draw_rot_rect(c, Rect2(-5, 1, 2, 3), dir, P8.GREEN)
+		_draw_rot_rect(c, Rect2(3, 1, 2, 3), dir, P8.GREEN)
 	# Bright yellow eyes at front of head
-	_draw_rot_rect(c, Rect2(-2, -3 - st, 1, 2), dir, P8.YELLOW)
-	_draw_rot_rect(c, Rect2(1, -3 - st, 1, 2), dir, P8.YELLOW)
+	_draw_rot_rect(c, Rect2(-2, -3 - st, 1, 2), dir, P8.GREEN if blinking else P8.YELLOW)
+	_draw_rot_rect(c, Rect2(1, -3 - st, 1, 2), dir, P8.GREEN if blinking else P8.YELLOW)
 
 
 func _draw_rot_rect(center: Vector2, r: Rect2, dir: Vector2i, col: Color) -> void:

@@ -31,6 +31,12 @@ const ORIGIN := Vector2(16, 36)  # Centered inside 320x240 with top HUD strip
 const BASE_TICK := 0.135
 const MIN_TICK := 0.068
 const BOOST_MULT := 0.55
+const BASE_HUNGER_SEC := 2.5
+const HUNGER_PER_SEGMENT_SEC := 0.08
+const NORMAL_HUNGER_MULT := 0.5
+const BOOST_HUNGER_MULT := 0.9
+const CRITICAL_HUNGER_SEC := 1.0
+const HUNGER_WARN_INTERVAL := 0.6
 
 var sfx: Node
 
@@ -45,8 +51,14 @@ var _frame_timer := 0.0
 var _score := 0
 var _best := 0
 var _boosting := false
+var _hunger_sec := 0.0
+var _hunger_warn_timer := 0.0
 var _ff_player: AudioStreamPlayer = null
 var _alive := true
+var _dying := false
+var _death_pop_timer := 0.0
+var _death_pop_interval := 0.045
+var _death_finish_timer := 0.0
 var _acted := false
 var _stick_dir := Vector2i.ZERO
 var _sparks: Array[Dictionary] = []  # Zero-alpha palette-stepped pixel sparks
@@ -71,6 +83,8 @@ func _init_audio() -> void:
 		sfx.add_arpeggio("sl_eat_%d" % i, [s5[i]], 0.075, 0.30, "pulse25")
 	# Sparkling F Lydian Golden Apple fanfare & descending death sigh
 	sfx.add_arpeggio("sl_gold", [s5[0], s5[2], s5[3], s5[4], s5[6], s5[7]], 0.055, 0.30, "pulse25")
+	sfx.add_arpeggio("sl_hunger_warn", [s5[0], s5[0]], 0.055, 0.20, "square")
+	sfx.add_arpeggio("sl_pop", [s5[0]], 0.025, 0.16, "pulse25")
 	sfx.add_arpeggio("sl_die", [s4[4], s4[3], s4[2], s4[1], s4[0], 174.61], 0.075, 0.30, "square")
 
 
@@ -81,6 +95,9 @@ func start_new_game() -> void:
 	_best = ArcadeManager.get_best_score(GAME_ID)
 	_score = 0
 	_alive = true
+	_dying = false
+	_death_pop_timer = 0.0
+	_death_finish_timer = 0.0
 	_dir = Vector2i.RIGHT
 	_input_queue.clear()
 	_tick_accum = 0.0
@@ -89,6 +106,8 @@ func start_new_game() -> void:
 
 	var start := Vector2i(floori(COLS * 0.5), floori(ROWS * 0.5))
 	_snake = [start, start + Vector2i(-1, 0), start + Vector2i(-2, 0), start + Vector2i(-3, 0)]
+	_hunger_sec = _max_hunger_sec()
+	_hunger_warn_timer = 0.0
 	_spawn_apple()
 	hud_changed.emit(_score, _best, _snake.size(), false)
 	queue_redraw()
@@ -141,6 +160,26 @@ func _process(delta: float) -> void:
 		_boosting = false
 		if _ff_player != null and _ff_player.playing:
 			_ff_player.stop()
+		if _dying:
+			if not _snake.is_empty():
+				_death_pop_timer += delta
+				while _death_pop_timer >= _death_pop_interval and not _snake.is_empty():
+					_death_pop_timer -= _death_pop_interval
+					var seg: Vector2i = _snake.pop_back()
+					if _snake.is_empty():
+						_spawn_pixel_burst(_cell_center(seg), [P8_WHITE, P8_GREEN, P8_DARK_GREEN, P8_DARK_BLUE], 18, 78.0, 0.45)
+					else:
+						_spawn_pixel_burst(_cell_center(seg), [P8_WHITE, P8_GREEN, P8_DARK_GREEN], 6, 48.0, 0.24)
+					if sfx:
+						sfx.play("sl_pop", 0.0, -5.0)
+			else:
+				_death_finish_timer += delta
+				if _death_finish_timer >= 0.16:
+					_dying = false
+					var rank := ArcadeManager.record_score(GAME_ID, _score)
+					_best = ArcadeManager.get_best_score(GAME_ID)
+					hud_changed.emit(_score, _best, 0, false)
+					game_over_triggered.emit(_score, _best, rank)
 		queue_redraw()
 		return
 
@@ -149,8 +188,17 @@ func _process(delta: float) -> void:
 		if _gold_timer <= 0.0:
 			_gold_apple = Vector2i(-1, -1)
 
-	var boosting := Input.is_action_pressed("arcade_a") or Input.is_action_pressed("arcade_b")
+	var boosting := (Input.is_action_pressed("arcade_a") or Input.is_action_pressed("arcade_b")) and _hunger_sec > 0.0
 	_boosting = boosting
+	_hunger_warn_timer = maxf(0.0, _hunger_warn_timer - delta)
+	_hunger_sec = maxf(0.0, _hunger_sec - delta * (BOOST_HUNGER_MULT if boosting else NORMAL_HUNGER_MULT))
+	if _hunger_sec <= 0.0:
+		_die()
+		return
+	if _hunger_sec <= CRITICAL_HUNGER_SEC and _hunger_warn_timer <= 0.0:
+		if sfx:
+			sfx.play("sl_hunger_warn", 0.0, -4.0)
+		_hunger_warn_timer = HUNGER_WARN_INTERVAL
 	if _ff_player == null and sfx != null:
 		_ff_player = AudioStreamPlayer.new()
 		_ff_player.volume_db = -17.0
@@ -205,8 +253,8 @@ func _step_snake(boosting: bool) -> void:
 		_snake.pop_back()
 
 	if ate_apple:
-		var pts := 15 if boosting else 10
-		_score += pts
+		_score += 10
+		_hunger_sec = _max_hunger_sec()
 		_best = maxi(_best, _score)
 		_spawn_pixel_burst(_cell_center(_apple), [P8_WHITE, P8_YELLOW, P8_ORANGE, P8_RED], 8, 52.0, 0.28)
 		if sfx:
@@ -218,8 +266,8 @@ func _step_snake(boosting: bool) -> void:
 			_spawn_gold_apple()
 
 	if ate_gold:
-		var pts := 75 if boosting else 50
-		_score += pts
+		_score += 50
+		_hunger_sec = _max_hunger_sec()
 		_best = maxi(_best, _score)
 		_spawn_pixel_burst(_cell_center(_gold_apple), [P8_WHITE, P8_YELLOW, P8_ORANGE, P8_DARK_PURPLE], 14, 72.0, 0.36)
 		_gold_apple = Vector2i(-1, -1)
@@ -230,16 +278,22 @@ func _step_snake(boosting: bool) -> void:
 	hud_changed.emit(_score, _best, _snake.size(), boosting)
 
 
+func _max_hunger_sec() -> float:
+	return BASE_HUNGER_SEC + float(_snake.size()) * HUNGER_PER_SEGMENT_SEC
+
+
 func _die() -> void:
+	if not _alive or _dying:
+		return
 	_alive = false
-	_spawn_pixel_burst(_cell_center(_snake[0]), [P8_WHITE, P8_GREEN, P8_DARK_GREEN, P8_DARK_BLUE], 18, 78.0, 0.48)
+	_dying = true
+	_death_pop_timer = 0.0
+	_death_finish_timer = 0.0
+	_death_pop_interval = clampf(0.45 / maxf(1.0, float(_snake.size())), 0.018, 0.055)
 	if sfx:
 		sfx.play("sl_die", 0.0, 0.0)
 	_rumble(0.60, 0.75, 0.35)
-	var rank := ArcadeManager.record_score(GAME_ID, _score)
-	_best = ArcadeManager.get_best_score(GAME_ID)
 	hud_changed.emit(_score, _best, _snake.size(), false)
-	game_over_triggered.emit(_score, _best, rank)
 
 
 func _spawn_pixel_burst(pos: Vector2, ramp: Array[Color], count: int, max_spd: float, duration: float) -> void:
@@ -365,7 +419,11 @@ func _draw() -> void:
 	# Top 320x240 HUD in Silkscreen at exact native 8px bitmap size (zero fractional scaling!)
 	draw_string(SILKSCREEN_FONT, Vector2(16, 22), "SCORE %06d" % _score, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_WHITE)
 	draw_string(SILKSCREEN_FONT, Vector2(130, 22), "HI %06d" % _best, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_BLUE)
-	draw_string(SILKSCREEN_FONT, Vector2(252, 22), "LEN %02d" % _snake.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_GREEN)
+	draw_string(SILKSCREEN_FONT, Vector2(212, 22), "HUNGER", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_YELLOW)
+	var hunger_width := 28.0 * clampf(_hunger_sec / _max_hunger_sec(), 0.0, 1.0)
+	draw_rect(Rect2(264, 16, 28, 6), P8_DARK_GRAY, true)
+	draw_rect(Rect2(264, 16, hunger_width, 6), P8_YELLOW if _hunger_sec > 0.5 else P8_RED, true)
+	draw_string(SILKSCREEN_FONT, Vector2(296, 22), "%02d" % _snake.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, P8_GREEN)
 
 	# Shared 2px rainbow Fast-Forward / Turbo screen frame (consistent with Blastman!)
 	if _boosting:

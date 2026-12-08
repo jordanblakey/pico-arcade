@@ -17,8 +17,8 @@ Steam Store Page Coming Soon, AppID 5835070.
 | ![Arcade Hub](marketing/screenshots/03_arcade_hub.png) | ![Tank Duel](marketing/screenshots/11_tankduel.png) |
 | **Pakku** | **Barrel Run** |
 | ![Pakku](marketing/screenshots/19_pakku.png) | ![Barrel Run](marketing/screenshots/33_barrelrun.png) |
-| **Blastman** | **Line Cut** |
-| ![Blastman](marketing/screenshots/37_blastman.png) | ![Line Cut](marketing/screenshots/35_linecut.png) |
+| **Fusefall** | **Line Cut** |
+| ![Fusefall](marketing/screenshots/37_blastman.png) | ![Line Cut](marketing/screenshots/35_linecut.png) |
 
 ## Playable Cabinets (18 / 18)
 
@@ -38,7 +38,7 @@ Steam Store Page Coming Soon, AppID 5835070.
 - **Star Guard** *(1981 · F Minor)* (`games/starguard/starguard.tscn`) — Horizontal wrap-around planet defense with live top Scanner Radar, Lander abduction & mid-air Humanoid rescues, Mutants, Smart Bombs, and Wave 2+ Bombers & Pods.
 - **Barrel Run** *(1981 · C Blues)* (`games/barrelrun/barrelrun.tscn`) — Classic single-screen girder platformer with ladders, jump-over-barrel bonuses, oil-drum fireballs, smashing Hammer frenzy, Stage 2+ wild bouncing barrels, and 4 cycling stage color themes.
 - **Line Cut** *(1981 · C Octatonic)* (`games/linecut/linecut.tscn`) — Territory-claiming laser-line arcade with Fast (1×) & Slow (2×) cuts, stalling Fuse burn, Sparx perimeter chasers, bouncing neon Qix ribbons, and Stage 3+ Split-Qix bonuses.
-- **Blastman** *(1983 · B♭ Major)* (`games/blastman/blastman.tscn`) — 19×13 soft-block maze brawler with corner-sliding movement, chain-reaction cross blasts, hidden Exit Portal & `+BOMB`/`+FIRE`/`+SPEED` power-ups, 3 enemy tiers, hold-B 2× fast-forward, and 40-bar 3-voice BGM.
+- **Fusefall** *(1983 · B♭ Major)* (`games/blastman/blastman.tscn`) — 19×13 destructible maze run with corner-sliding movement, chain-reaction cross blasts, hidden Exit Portal & charge/range/speed upgrades, 3 enemy tiers, hold-B 2× fast-forward, and 40-bar 3-voice BGM.
 - **Tetromino** *(1984 · A Harmonic Minor)* (`games/tetromino/tetromino.tscn`) — Classic 10×20 falling-block puzzle with 7-bag randomizer, wall kicks, Ghost Piece, DAS/ARR, Hard/Soft Drop, Next preview, 3 full-length BGM tracks (including Bach's BWV 814 Menuet), and pitch-locked panic tempo.
 
 ## Universal Controls

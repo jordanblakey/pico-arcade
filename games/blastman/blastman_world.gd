@@ -1,7 +1,7 @@
 extends ArcadeWorld
-## 320x240 PICO-8 Blastman (1983 Hudson Soft Bomberman tribute in Bb Major).
-## 19x13 maze, silky corner-sliding, chain-reaction bomb blasts, hidden power-ups
-## (+BOMB, +FIRE, +SPEED) & Exit Portal, 3 enemy tiers, and bouncy Bb Major BGM!
+## 320x240 PICO-8 Fusefall (Bb Major).
+## 19x13 maze, corner-sliding, chain-reaction charges, hidden upgrades,
+## Exit Portal, 3 enemy tiers, and bouncy Bb Major BGM!
 
 const GAME_ID := "blastman"
 
@@ -24,7 +24,7 @@ var _grid: Array = []
 var _exit_cell := Vector2i(1, 1)
 var _exit_revealed := false
 var _powerups: Array[Dictionary] = []
-var _grass_details: Array[Dictionary] = []  # {cell, kind: "bomb"/"fire"/"speed", revealed}
+var _grass_details: Array[Dictionary] = []  # {cell, kind: "charge"/"range"/"speed", revealed}
 
 # Player state
 var _p_pos := Vector2.ZERO
@@ -49,7 +49,6 @@ var _popups: Array[Dictionary] = []
 var _bgm_player: AudioStreamPlayer = null
 var _bgm_normal_stream: AudioStream = null
 var _bgm_fast_stream: AudioStream = null
-var _ff_player: AudioStreamPlayer = null
 var _bgm_thread: Thread = null
 var _bgm_lead: Array = []
 var _bgm_bass: Array = []
@@ -95,7 +94,7 @@ func _init_sfx() -> void:
 		0.068, 0.28
 	)
 
-	# Bouncy 32-bar (128-step) Bb Major Bomberman-style chiptune BGM (pulse25 + 4-bit triangle + square)
+	# Bouncy 32-bar (128-step) Bb Major chiptune BGM (pulse25 + 4-bit triangle + square)
 	if _bgm_player == null:
 		_bgm_player = AudioStreamPlayer.new()
 		_bgm_player.volume_db = -13.0
@@ -325,15 +324,15 @@ func _build_maze(stage_num: int) -> void:
 	var enemy_count := mini(4 + stage_num, 10)
 	for i in mini(enemy_count, open_cells.size()):
 		var cell := open_cells[i]
-		var kind := "ballom"
+		var kind := "drifter"
 		var spd := 30.0
 		var col: Color = P8.ORANGE
 		if stage_num >= 3 and i == 0:
-			kind = "pass"
+			kind = "skimmer"
 			spd = 46.0
 			col = P8.RED
 		elif stage_num >= 2 and i < 2:
-			kind = "onil"
+			kind = "tracker"
 			spd = 39.0
 			col = P8.BLUE
 		var dirs: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
@@ -435,7 +434,7 @@ func _step_player(delta: float) -> void:
 	if absf(st.y) > 0.25:
 		iy = st.y
 
-	# 4-way dominant axis with classic Bomberman silky corner-sliding!
+	# 4-way dominant-axis corner sliding keeps movement precise in tight lanes.
 	var move_dir := Vector2i.ZERO
 	if absf(ix) > 0.25 or absf(iy) > 0.25:
 		mark_acted()
@@ -593,7 +592,7 @@ func _step_flames(delta: float) -> void:
 			var e: Dictionary = _enemies[j]
 			if _world_to_cell(Vector2(e["pos"])) == fcell:
 				var kind := str(e["kind"])
-				var pts := 400 if kind == "pass" else (200 if kind == "onil" else 100)
+				var pts := 400 if kind == "skimmer" else (200 if kind == "tracker" else 100)
 				add_score(pts)
 				_spawn_burst(Vector2(e["pos"]), [P8.WHITE, e["col"], P8.YELLOW], 10, 56.0, 0.35)
 				_spawn_popup(Vector2(e["pos"]), "+%d" % pts, P8.YELLOW)
@@ -628,7 +627,7 @@ func _step_enemies(delta: float) -> void:
 					options.append(d)
 			if not options.is_empty():
 				var kind := str(e["kind"])
-				if (kind == "onil" or kind == "pass") and randf() < (0.75 if kind == "pass" else 0.45):
+				if (kind == "tracker" or kind == "skimmer") and randf() < (0.75 if kind == "skimmer" else 0.45):
 					# Pick direction closest to player!
 					var best_d := options[0]
 					var best_dist := INF
@@ -707,7 +706,7 @@ func _step_particles(delta: float) -> void:
 			_popups.remove_at(i)
 
 
-# --- Rendering (Strict 320x240 PICO-8, Classic Bomberman Arena) ---
+# --- Rendering (Strict 320x240 PICO-8, Fusefall Arena) ---
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 320, 240), P8.BLACK, true)
@@ -799,22 +798,32 @@ func _draw() -> void:
 				draw_rect(Rect2(x + 8, y + 1, 1, 6), P8.DARK_PURPLE, true)
 				draw_rect(Rect2(x + 4, y + 8, 1, TILE - 9), P8.DARK_PURPLE, true)
 
-	# Ticking Bombs
+	# Ticking plasma charges
 	for b in _bombs:
 		var bc := _cell_center(Vector2i(b["cell"]))
 		var pulse := int(_anim_time * 10.0) % 2 == 0
-		var r := 6.0 if pulse else 5.0
-		draw_circle(bc, r, P8.BLACK)
-		draw_rect(Rect2(bc.x - 3, bc.y - 3, 2, 2), P8.LIGHT_GRAY, true)
-		# Sparking fuse on top!
-		draw_rect(Rect2(bc.x, bc.y - r - 2, 2, 2), P8.YELLOW if pulse else P8.RED, true)
+		var core_col := P8.BLUE if pulse else P8.PINK
+		# Four-pixel containment ring and a bright plasma core.
+		draw_rect(Rect2(bc.x - 6, bc.y - 2, 2, 4), P8.DARK_GRAY, true)
+		draw_rect(Rect2(bc.x + 4, bc.y - 2, 2, 4), P8.DARK_GRAY, true)
+		draw_rect(Rect2(bc.x - 2, bc.y - 6, 4, 2), P8.DARK_GRAY, true)
+		draw_rect(Rect2(bc.x - 2, bc.y + 4, 4, 2), P8.DARK_GRAY, true)
+		draw_rect(Rect2(bc.x - 4, bc.y - 4, 8, 8), core_col, true)
+		draw_rect(Rect2(bc.x - 2, bc.y - 2, 4, 4), P8.WHITE, true)
+		# Containment arcs pulse instead of a fuse.
+		draw_rect(Rect2(bc.x - 7, bc.y - 1, 1, 2), P8.YELLOW if pulse else P8.ORANGE, true)
+		draw_rect(Rect2(bc.x + 6, bc.y - 1, 1, 2), P8.YELLOW if pulse else P8.ORANGE, true)
+		draw_rect(Rect2(bc.x - 1, bc.y - 7, 2, 1), P8.YELLOW if pulse else P8.ORANGE, true)
 
 	# Active Cross-Shaped Blast Flames
 	for f in _flames:
 		var fc := _cell_center(Vector2i(f["cell"]))
-		var flicker := int(_anim_time * 24.0) % 2 == 0
-		draw_rect(Rect2(fc.x - 7, fc.y - 7, 14, 14), P8.RED if flicker else P8.ORANGE, true)
-		draw_rect(Rect2(fc.x - 5, fc.y - 5, 10, 10), P8.ORANGE if flicker else P8.YELLOW, true)
+		var plasma_cycle: Array[Color] = [P8.RED, P8.ORANGE, P8.YELLOW, P8.GREEN, P8.BLUE, P8.PINK]
+		var cycle_idx := int(_anim_time * 18.0 + float(f["cell"].x + f["cell"].y)) % plasma_cycle.size()
+		var plasma_col: Color = plasma_cycle[cycle_idx]
+		var inner_col: Color = plasma_cycle[(cycle_idx + 2) % plasma_cycle.size()]
+		draw_rect(Rect2(fc.x - 7, fc.y - 7, 14, 14), plasma_col, true)
+		draw_rect(Rect2(fc.x - 5, fc.y - 5, 10, 10), inner_col, true)
 		draw_rect(Rect2(fc.x - 2, fc.y - 2, 4, 4), P8.WHITE, true)
 
 	# Enemies (4-frame squash-and-stretch cycle anchored at base)
@@ -841,45 +850,36 @@ func _draw() -> void:
 		var kind := str(e["kind"])
 		draw_rect(Rect2(x - hw, y + top_y, w, 4.0 - top_y), col, true)
 		draw_rect(Rect2(x - hw + 1.0, y + top_y - 1.0, w - 2.0, 2.0), col, true)
-		if kind == "pass":
-			# Yellow horns on top
-			draw_rect(Rect2(x - hw + 1.0, y + top_y - 3.0, 2.0, 2.0), P8.YELLOW, true)
-			draw_rect(Rect2(x + hw - 3.0, y + top_y - 3.0, 2.0, 2.0), P8.YELLOW, true)
+		if kind == "skimmer":
+			# Bright sensor fins
+			draw_rect(Rect2(x - hw - 1.0, y + top_y + 1.0, 2.0, 2.0), P8.YELLOW, true)
+			draw_rect(Rect2(x + hw - 1.0, y + top_y + 1.0, 2.0, 2.0), P8.YELLOW, true)
 		draw_rect(Rect2(x - 3.0, y + eye_y, 2.0, 3.0), P8.WHITE, true)
 		draw_rect(Rect2(x + 1.0, y + eye_y, 2.0, 3.0), P8.WHITE, true)
 		draw_rect(Rect2(x - 2.0, y + eye_y + 1.0, 1.0, 2.0), P8.BLACK, true)
 		draw_rect(Rect2(x + 2.0, y + eye_y + 1.0, 1.0, 2.0), P8.BLACK, true)
-		if kind == "onil" or kind == "pass":
-			# Angry inward-slanted eyebrows cleanly above the eyes (never overlapping corneas)
+		if kind == "tracker" or kind == "skimmer":
+			# Focused sensor brow
 			draw_rect(Rect2(x - 3.0, y + eye_y - 1.0, 2.0, 1.0), P8.BLACK, true)
 			draw_rect(Rect2(x + 1.0, y + eye_y - 1.0, 2.0, 1.0), P8.BLACK, true)
 			draw_rect(Rect2(x - 1.0, y + eye_y, 2.0, 1.0), P8.BLACK, true)
 
-	# Blastman Player Sprite (4-frame walk cycle + directional facing)
+	# Fusefall Player Sprite: compact angular charge drone (4-frame hover cycle)
 	if _alive and (_invuln_timer <= 0.0 or int(_anim_time * 16.0) % 2 == 0):
 		var px := floorf(_p_pos.x)
 		var py := floorf(_p_pos.y)
 		var walk_frame := int(_walk_anim) % 4
 		var step_bob := -1.0 if (walk_frame == 1 or walk_frame == 3) else 0.0
-		var l_foot_y := 3.0 if walk_frame == 1 else 4.0
-		var r_foot_y := 3.0 if walk_frame == 3 else 4.0
-		var l_arm_y := 2.0 if walk_frame == 1 else (0.0 if walk_frame == 3 else 1.0)
-		var r_arm_y := 0.0 if walk_frame == 1 else (2.0 if walk_frame == 3 else 1.0)
 		var face_x := float(_p_dir.x)
 
-		# White helmet + antenna bobble
-		draw_rect(Rect2(px - 1, py - 8 + step_bob, 2, 2), P8.PINK, true)
-		draw_rect(Rect2(px - 4, py - 6 + step_bob, 8, 6), P8.WHITE, true)
-		if _p_dir != Vector2i.UP:
-			draw_rect(Rect2(px - 3 + face_x, py - 4 + step_bob, 6, 3), P8.PEACH, true)
-			draw_rect(Rect2(px - 2 + face_x, py - 3 + step_bob, 1, 2), P8.BLACK, true)
-			draw_rect(Rect2(px + 1 + face_x, py - 3 + step_bob, 1, 2), P8.BLACK, true)
-		# Blue suit + swinging pink hands + alternating pink boots
-		draw_rect(Rect2(px - 3, py + step_bob, 6, 4), P8.BLUE, true)
-		draw_rect(Rect2(px - 5, py + l_arm_y + step_bob, 2, 2), P8.PINK, true)
-		draw_rect(Rect2(px + 3, py + r_arm_y + step_bob, 2, 2), P8.PINK, true)
-		draw_rect(Rect2(px - 4, py + l_foot_y, 3, 2), P8.PINK, true)
-		draw_rect(Rect2(px + 1, py + r_foot_y, 3, 2), P8.PINK, true)
+		# Angular amber charge drone with a directional cyan sensor.
+		draw_rect(Rect2(px - 5, py - 3 + step_bob, 10, 6), P8.DARK_GRAY, true)
+		draw_rect(Rect2(px - 3, py - 5 + step_bob, 6, 2), P8.ORANGE, true)
+		draw_rect(Rect2(px - 3, py + 3 + step_bob, 6, 2), P8.ORANGE, true)
+		draw_rect(Rect2(px - 2 + face_x * 2.0, py - 2 + step_bob, 4, 2), P8.BLUE, true)
+		draw_rect(Rect2(px - 1 + face_x * 2.0, py - 2 + step_bob, 2, 1), P8.WHITE, true)
+		draw_rect(Rect2(px - 6, py - 1 + step_bob, 1, 2), P8.YELLOW, true)
+		draw_rect(Rect2(px + 5, py - 1 + step_bob, 1, 2), P8.YELLOW, true)
 
 	# Sparks & Popups
 	for s in _sparks:

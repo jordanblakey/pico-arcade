@@ -22,6 +22,7 @@ ArcadeManager="*uid://dgxt36sqrolq8"
 
 [display]
 
+window/size/mode=2
 window/stretch/mode="canvas_items"
 
 [editor]

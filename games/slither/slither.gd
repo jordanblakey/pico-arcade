@@ -9,7 +9,7 @@ func _ready() -> void:
 		WORLD_SCRIPT,
 		[
 			["ARROWS / D-PAD", "Steer Snake (4-Way)"],
-			["Z / A  or  X / B", "Hold for Turbo Boost (+50% Pts)"],
+			["Z / A  or  X / B", "Hold for Turbo Boost (Uses Hunger)"],
 		],
 		"ARROWS: STEER   •   HOLD Z/X: TURBO   •   ESC: PAUSE",
 		"D-PAD / STICK: STEER   •   HOLD A/B: TURBO   •   START: PAUSE"

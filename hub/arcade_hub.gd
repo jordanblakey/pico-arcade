@@ -7,6 +7,8 @@ const PROFILE_OVERLAY_SCRIPT := preload("res://hub/profile_overlay.gd")
 const TITLE_OVERLAY_SCRIPT := preload("res://hub/title_overlay.gd")
 const COLUMNS := 3
 const IDLE_TO_TITLE_SEC := 15.0
+const MENU_REPEAT_DELAY_SEC := 0.35
+const MENU_REPEAT_INTERVAL_SEC := 0.12
 const CATALOG := ArcadeCatalog.ENTRIES
 const SORT_MODES := ["year", "playtime", "status", "alpha"]
 const SORT_LABELS := {
@@ -36,6 +38,8 @@ var _footer_bar: HBoxContainer
 var _sort_btn: Button
 var _sort_mode := "year"
 var _idle_timer := 0.0
+var _menu_repeat_dir := Vector2i.ZERO
+var _menu_repeat_timer := 0.0
 
 var _info_panel: Control
 var _info_title: Label
@@ -251,6 +255,7 @@ func _process(delta: float) -> void:
 		_idle_timer = 0.0
 		return
 	_idle_timer += delta
+	_update_menu_repeat(delta)
 	if _idle_timer >= IDLE_TO_TITLE_SEC:
 		_idle_timer = 0.0
 		if _info_panel != null and _info_panel.visible:
@@ -258,6 +263,30 @@ func _process(delta: float) -> void:
 		if _profile_overlay != null and _profile_overlay.visible:
 			_profile_overlay.close()
 		_title_overlay.open(_playable_count, _catalog_title_map())
+
+
+func _update_menu_repeat(delta: float) -> void:
+	if _info_panel.visible or (_profile_overlay != null and _profile_overlay.visible):
+		_menu_repeat_dir = Vector2i.ZERO
+		_menu_repeat_timer = 0.0
+		return
+	var held_dir := Vector2i(
+		-1 if Input.is_action_pressed("arcade_left") else (1 if Input.is_action_pressed("arcade_right") else 0),
+		-1 if Input.is_action_pressed("arcade_up") else (1 if Input.is_action_pressed("arcade_down") else 0)
+	)
+	if held_dir == Vector2i.ZERO:
+		_menu_repeat_dir = Vector2i.ZERO
+		_menu_repeat_timer = 0.0
+		return
+	if held_dir != _menu_repeat_dir:
+		_menu_repeat_dir = held_dir
+		_menu_repeat_timer = 0.0
+		return
+	_menu_repeat_timer += delta
+	var repeat_period := MENU_REPEAT_DELAY_SEC if _menu_repeat_timer < MENU_REPEAT_DELAY_SEC else MENU_REPEAT_INTERVAL_SEC
+	if _menu_repeat_timer >= repeat_period:
+		_menu_repeat_timer -= repeat_period
+		_move_grid_focus(_menu_repeat_dir)
 
 
 func _on_screen_gui_input(event: InputEvent) -> void:
@@ -394,15 +423,23 @@ func _input(event: InputEvent) -> void:
 		_open_info_for_current()
 	elif event.is_action_pressed("arcade_left"):
 		get_viewport().set_input_as_handled()
+		_menu_repeat_dir = Vector2i(-1, 0)
+		_menu_repeat_timer = 0.0
 		_move_grid_focus(Vector2i(-1, 0))
 	elif event.is_action_pressed("arcade_right"):
 		get_viewport().set_input_as_handled()
+		_menu_repeat_dir = Vector2i(1, 0)
+		_menu_repeat_timer = 0.0
 		_move_grid_focus(Vector2i(1, 0))
 	elif event.is_action_pressed("arcade_up"):
 		get_viewport().set_input_as_handled()
+		_menu_repeat_dir = Vector2i(0, -1)
+		_menu_repeat_timer = 0.0
 		_move_grid_focus(Vector2i(0, -1))
 	elif event.is_action_pressed("arcade_down"):
 		get_viewport().set_input_as_handled()
+		_menu_repeat_dir = Vector2i(0, 1)
+		_menu_repeat_timer = 0.0
 		_move_grid_focus(Vector2i(0, 1))
 
 

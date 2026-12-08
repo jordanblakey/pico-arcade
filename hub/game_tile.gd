@@ -357,20 +357,21 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 3, ry, 1, 1), P8.WHITE, true)
 
 		"blastman":
-			# Mini Blastman left + sparking black bomb center + terracotta brick block right
-			draw_rect(Rect2(center.x - 14, center.y - 9, 2, 2), P8.PINK, true)
-			draw_rect(Rect2(center.x - 17, center.y - 7, 8, 6), P8.WHITE, true)
-			draw_rect(Rect2(center.x - 16, center.y - 5, 6, 3), P8.PEACH, true)
-			draw_rect(Rect2(center.x - 15, center.y - 4, 1, 2), P8.BLACK, true)
-			draw_rect(Rect2(center.x - 12, center.y - 4, 1, 2), P8.BLACK, true)
-			draw_rect(Rect2(center.x - 16, center.y - 1, 6, 5), P8.BLUE, true)
-			draw_rect(Rect2(center.x - 17, center.y + 4, 3, 2), P8.PINK, true)
-			draw_rect(Rect2(center.x - 12, center.y + 4, 3, 2), P8.PINK, true)
-			# Sparking bomb in center
-			draw_circle(center + Vector2(1, 2), 5.0, P8.BLACK)
-			draw_rect(Rect2(center.x - 2, center.y - 1, 2, 2), P8.LIGHT_GRAY, true)
-			draw_rect(Rect2(center.x + 1, center.y - 5, 2, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x + 3, center.y - 7, 2, 2), P8.RED, true)
+			# Mini Fusefall charge drone + sparking charge + terracotta brick block
+			draw_rect(Rect2(center.x - 17, center.y - 5, 10, 6), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 15, center.y - 7, 6, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 15, center.y + 1, 6, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 13, center.y - 4, 4, 2), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 12, center.y - 4, 2, 1), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 18, center.y - 2, 1, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x - 6, center.y - 2, 1, 2), P8.YELLOW, true)
+			# Contained plasma charge in the title-card artwork
+			draw_rect(Rect2(center.x - 5, center.y, 2, 4), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x + 3, center.y, 2, 4), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 3, center.y - 4, 6, 8), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 1, center.y - 2, 2, 4), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 6, center.y + 1, 1, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 5, center.y + 1, 1, 2), P8.PINK, true)
 			# Soft brick on right
 			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 10), P8.BROWN, true)
 			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 2), P8.ORANGE, true)

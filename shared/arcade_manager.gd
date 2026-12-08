@@ -34,7 +34,7 @@ var active_joy_device: int = 0
 var _save_data: Dictionary = {
 	"profiles": [null, null, null],
 	"leaderboards": {},
-	"settings": {"sfx_volume": 100, "fullscreen": false},
+	"settings": {"sfx_volume": 100, "fullscreen": true, "fullscreen_configured": false},
 }
 
 var _pause_layer: CanvasLayer
@@ -285,7 +285,7 @@ func get_hub_sort() -> String:
 
 func set_hub_sort(mode: String) -> void:
 	if not (_save_data.get("settings", null) is Dictionary):
-		_save_data["settings"] = {"sfx_volume": 100, "fullscreen": false}
+		_save_data["settings"] = {"sfx_volume": 100, "fullscreen": true, "fullscreen_configured": false}
 	_save_data["settings"]["hub_sort"] = mode
 	_write_save_data()
 
@@ -335,7 +335,7 @@ func record_score(game_id: String, score: int) -> int:
 
 
 func _load_save_data() -> void:
-	_save_data = {"profiles": [null, null, null], "leaderboards": {}, "settings": {"sfx_volume": 100, "fullscreen": false}}
+	_save_data = {"profiles": [null, null, null], "leaderboards": {}, "settings": {"sfx_volume": 100, "fullscreen": true, "fullscreen_configured": false}}
 	if FileAccess.file_exists(SAVE_PATH):
 		var raw := FileAccess.get_file_as_string(SAVE_PATH)
 		var parsed: Variant = JSON.parse_string(raw)
@@ -348,9 +348,12 @@ func _load_save_data() -> void:
 			if parsed.has("leaderboards") and parsed["leaderboards"] is Dictionary:
 				_save_data["leaderboards"] = parsed["leaderboards"]
 			if parsed.has("settings") and parsed["settings"] is Dictionary:
-				var settings := {"sfx_volume": 100, "fullscreen": false}
+				var settings := {"sfx_volume": 100, "fullscreen": true, "fullscreen_configured": false}
 				settings.merge(parsed["settings"], true)
+				if not parsed["settings"].has("fullscreen_configured"):
+					settings["fullscreen"] = true
 				_save_data["settings"] = settings
+				_write_save_data()
 			return
 
 	# One-time migration from legacy ConfigFile score if present
@@ -1103,7 +1106,7 @@ func _trigger_debug_stage(delta: int = 1) -> void:
 
 
 func _cycle_sfx_volume(step_dir: int = 1) -> void:
-	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": true})
 	var cur := int(settings.get("sfx_volume", 100))
 	var idx := SFX_STEPS.find(cur)
 	if idx == -1:
@@ -1117,7 +1120,7 @@ func _cycle_sfx_volume(step_dir: int = 1) -> void:
 
 
 func _apply_audio_settings() -> void:
-	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": true})
 	var vol := int(settings.get("sfx_volume", 100))
 	AudioServer.set_bus_mute(0, vol <= 0)
 	if vol > 0:
@@ -1148,8 +1151,9 @@ func _toggle_fullscreen(play_sound: bool = true) -> void:
 	var next_fullscreen := not is_fullscreen
 	var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if next_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 	DisplayServer.window_set_mode(mode)
-	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": false})
+	var settings: Dictionary = _save_data.get("settings", {"sfx_volume": 100, "fullscreen": true, "fullscreen_configured": false})
 	settings["fullscreen"] = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	settings["fullscreen_configured"] = true
 	_save_data["settings"] = settings
 	_write_save_data()
 	_update_display_btn()

@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://shared/arcade_cabinet.gd" id="1_cabinet"]
 [ext_resource type="Script" path="res://shared/retro_sfx.gd" id="2_sfx"]
+[ext_resource type="Script" path="res://shared/touch_controls.gd" id="3_touch"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bezel"]
 bg_color = Color(0, 0, 0, 1)
@@ -55,6 +56,11 @@ custom_minimum_size = Vector2(800, 600)
 layout_mode = 2
 texture = SubResource("ViewportTexture_crt")
 expand_mode = 1
+
+[node name="TouchControls" type="Control" parent="Center/Frame"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_touch")
 
 [node name="RetroSFX" type="Node" parent="."]
 script = ExtResource("2_sfx")
