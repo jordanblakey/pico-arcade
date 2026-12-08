@@ -393,7 +393,10 @@ func _build_ui() -> void:
 		_quit_btn.text = "QUIT GAME"
 		_quit_btn.custom_minimum_size = Vector2(0, 20)
 		_quit_btn.add_theme_font_size_override("font_size", 8)
-		_quit_btn.pressed.connect(func() -> void: get_tree().quit())
+		_quit_btn.pressed.connect(func() -> void:
+			ArcadeManager.play_ui("confirm")
+			get_tree().quit()
+		)
 		_slot_panel.add_child(_quit_btn)
 
 	# --- 3-Letter Initial Editor Panel ---
@@ -441,6 +444,7 @@ func _build_ui() -> void:
 	cancel_btn.text = "BACK"
 	cancel_btn.custom_minimum_size = Vector2(72, 22)
 	cancel_btn.pressed.connect(func() -> void:
+		ArcadeManager.play_ui("back")
 		_editing = false
 		_slot_panel.visible = true
 		_edit_panel.visible = false
