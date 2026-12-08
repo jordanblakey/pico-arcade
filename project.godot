@@ -35,6 +35,10 @@ movie_writer/movie_file="C:/Users/jorda/Videos/godot_recording.avi"
 
 theme/custom="res://shared/arcade_theme.tres"
 
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
 [input]
 
 p1_up={
