@@ -35,6 +35,11 @@ func activate() -> void:
 func _input(event: InputEvent) -> void:
 	if not _shown:
 		return
+	handle_pointer_event(event)
+
+func handle_pointer_event(event: InputEvent) -> void:
+	if not _shown:
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_press_at(event.index, _to_local(event.position))
