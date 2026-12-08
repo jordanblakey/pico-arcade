@@ -9,6 +9,9 @@
 - [ ] **Free Steam demo:** Consider releasing a small free Steam demo featuring three representative games, with a clear path to the full Pico Arcade collection.
 - [ ] **Store assets:** Create the four capsule variants using current Steamworks specifications; select 8–10 representative screenshots; cut a 30–45 second trailer from the 18 cabinet attract demos. Reuse the trailer and selected images on itch.io. https://partner.steamgames.com/admin/game/edit/1503401?activetab=tab_graphicalassets
 
+### Itch.io Release
+- [ ] **Release model and payments:** Decide whether itch.io should host a free demo first or the full collection, then configure the chosen price, revenue share, payout, and payment details.
+
 ### Build and Verification
 - [ ] **Release packaging and saves:** Prepare the Windows build and Steam depots; verify first launch, save location, and Steam Cloud sync across desktop and Steam Deck.
 
