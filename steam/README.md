@@ -1,29 +1,24 @@
 # SteamPipe Windows build
 
-This uploads App ID `5835070` using Windows Depot ID `5835071`. The depot ID was confirmed for this setup; verify it in Steamworks if the app's depots change.
+The GitHub Actions workflow at `.github/workflows/deploy-steam.yml` exports the Windows preset and deploys App ID `5835070` on pushes of tags matching `v*`. It uses Godot 4.7.2 and runs the catalog, integration, and save smoke checks before uploading.
 
-## Requirements
+## Configure GitHub secrets
 
-- Godot 4.7.2 with the Windows export template installed.
-- SteamCMD, either on `PATH` or at `C:\steamworks_sdk\tools\ContentBuilder\builder\steamcmd.exe`.
-- A Steamworks account with permission to upload builds for this app. Set `STEAM_USERNAME` or pass `-SteamUser`; SteamCMD prompts for the password and Steam Guard code.
-- A configured Steamworks branch for testing before attempting to make the build available to players.
+Add these repository secrets before creating a release tag:
 
-## Upload
+- `STEAM_USERNAME`: Steamworks upload account with permission for this app.
+- `STEAM_PASSWORD`: Password for that account.
+- `STEAM_CONFIG_VDF`: SteamCMD config VDF content used for authentication.
 
-From the repository root, set the Steamworks login and run:
+Use an account and credentials intended for CI. Do not commit credentials or the generated config file.
 
-```powershell
-$env:STEAM_USERNAME = "your_steamworks_login"
-.\steam\publish_steam.ps1
+## Release
+
+Push a version tag to start the workflow, for example:
+
+```shell
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-Override tool paths when needed:
-
-```powershell
-.\steam\publish_steam.ps1 -GodotExe "C:\path\to\godot.exe" -SteamCmd "C:\path\to\steamcmd.exe"
-```
-
-The script exports the `Windows Desktop` preset to `builds\windows\PicoArcade.exe`, then runs SteamCMD with the app build script. The current export preset embeds the PCK in the executable. Upload logs and build artifacts go under `steam\output\`, which is ignored by Git.
-
-`SetLive` is intentionally empty: uploading does not publish the build to a branch. Review the build in Steamworks, then explicitly set it live on the private test branch. Promote it to `default` only after testing.
+The workflow currently sets the build live on the `default` branch. Change `releaseBranch` in the workflow to a configured private test branch if releases should be tested before going live. App ID `5835070` uses the confirmed Windows Depot ID `5835071`; update the SteamPipe VDF files if the app's depot configuration changes.
