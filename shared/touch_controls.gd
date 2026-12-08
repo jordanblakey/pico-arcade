@@ -74,8 +74,15 @@ func _event_to_local(screen_point: Vector2, source: Control) -> Vector2:
 
 func _resolve_layout() -> void:
 	var viewport_size := get_viewport_rect().size
-	_layout_scale = minf(viewport_size.x / 800.0, viewport_size.y / 600.0)
-	_layout_origin = (viewport_size - Vector2(800.0, 600.0) * _layout_scale) * 0.5
+	var cabinet := get_parent().get_parent() as Node
+	var screen_display := cabinet.get_node_or_null("Center/Frame/ScreenDisplay") as Control if cabinet else null
+	if screen_display:
+		var display_rect := screen_display.get_global_rect()
+		_layout_scale = display_rect.size.x / 800.0
+		_layout_origin = display_rect.position
+	else:
+		_layout_scale = minf(viewport_size.x / 800.0, viewport_size.y / 600.0)
+		_layout_origin = (viewport_size - Vector2(800.0, 600.0) * _layout_scale) * 0.5
 	queue_redraw()
 
 func _press_at(index: int, pos: Vector2) -> void:
@@ -113,15 +120,15 @@ func _action_at(pos: Vector2) -> String:
 	var p := (pos - _layout_origin) / _layout_scale
 	if p.x < 0.0 or p.y < 0.0 or p.x > 800.0 or p.y > 600.0:
 		return ""
-	var dpad_center := Vector2(112.0, 486.0)
+	var dpad_center := Vector2(124.0, 486.0)
 	if p.distance_to(dpad_center) <= 78.0:
 		var delta := p - dpad_center
 		if absf(delta.x) > absf(delta.y):
 			return "arcade_right" if delta.x > 0.0 else "arcade_left"
 		return "arcade_down" if delta.y > 0.0 else "arcade_up"
-	if p.distance_to(Vector2(650.0, 490.0)) <= 58.0:
+	if p.distance_to(Vector2(632.0, 504.0)) <= 56.0:
 		return "arcade_b"
-	if p.distance_to(Vector2(730.0, 430.0)) <= 58.0:
+	if p.distance_to(Vector2(728.0, 428.0)) <= 56.0:
 		return "arcade_a"
 	if Rect2(350.0, 510.0, 100.0, 54.0).has_point(p):
 		return "arcade_start"
@@ -129,12 +136,12 @@ func _action_at(pos: Vector2) -> String:
 
 func _draw() -> void:
 	draw_set_transform(_layout_origin, 0.0, Vector2(_layout_scale, _layout_scale))
-	_draw_button(Vector2(76.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE, "arcade_up")
-	_draw_button(Vector2(76.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE, "arcade_down")
-	_draw_button(Vector2(4.0, 486.0), Vector2(72.0, 72.0), "LT", P8_BLUE, "arcade_left")
-	_draw_button(Vector2(148.0, 486.0), Vector2(72.0, 72.0), "RT", P8_BLUE, "arcade_right")
-	_draw_button(Vector2(672.0, 372.0), Vector2(116.0, 116.0), "A", P8_GREEN, "arcade_a")
-	_draw_button(Vector2(592.0, 448.0), Vector2(116.0, 116.0), "B", P8_PINK, "arcade_b")
+	_draw_button(Vector2(88.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE, "arcade_up")
+	_draw_button(Vector2(88.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE, "arcade_down")
+	_draw_button(Vector2(16.0, 486.0), Vector2(72.0, 72.0), "LT", P8_BLUE, "arcade_left")
+	_draw_button(Vector2(160.0, 486.0), Vector2(72.0, 72.0), "RT", P8_BLUE, "arcade_right")
+	_draw_button(Vector2(672.0, 372.0), Vector2(112.0, 112.0), "A", P8_GREEN, "arcade_a")
+	_draw_button(Vector2(576.0, 448.0), Vector2(112.0, 112.0), "B", P8_PINK, "arcade_b")
 	_draw_button(Vector2(350.0, 510.0), Vector2(100.0, 54.0), "START", P8_LIGHT_GRAY, "arcade_start")
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
