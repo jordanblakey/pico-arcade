@@ -19,6 +19,26 @@ $catalog = @(
     "moondrop", "pakku", "skyshield", "crawler", "toady", "xalaga",
     "vortex", "starguard", "barrelrun", "linecut", "blastman", "tetromino"
 )
+$gameNames = @{
+    pong = "PING"
+    breakout = "BRICKOUT"
+    snake = "SLITHER"
+    tankduel = "TANK DUEL"
+    invaders = "ASTRO INTRUDERS"
+    asteroids = "SPACE ROCKS"
+    moondrop = "MOON DROP"
+    pakku = "PAKKU"
+    skyshield = "SKY SHIELD"
+    crawler = "CRAWLER"
+    toady = "TOADY"
+    xalaga = "ZALAXA"
+    vortex = "VORTEX"
+    starguard = "STAR GUARD"
+    barrelrun = "BARREL RUN"
+    linecut = "LINE CUT"
+    blastman = "FUSEFALL"
+    tetromino = "TETROMINO"
+}
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("pico_arcade_supercut_" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot | Out-Null
 $clipList = Join-Path $tempRoot "clips.txt"
@@ -28,6 +48,7 @@ Add-Type -AssemblyName System.Drawing
 
 try {
     foreach ($gameId in $catalog) {
+        $gameName = $gameNames[$gameId]
         $gameDir = Join-Path $tempRoot $gameId
         $framesDir = Join-Path $gameDir "frames"
         New-Item -ItemType Directory -Path $framesDir -Force | Out-Null
@@ -57,7 +78,7 @@ try {
             }
         }
         if ($frameNumber -ne 480) {
-            throw "$gameId produced $frameNumber frames instead of 480."
+            throw "$gameName produced $frameNumber frames instead of 480."
         }
 
         $clipPath = Join-Path $gameDir "$gameId.mp4"
@@ -68,10 +89,10 @@ try {
             -t 8 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p `
             -c:a aac -b:a 160k -ar 48000 -ac 2 -shortest $clipPath
         if ($LASTEXITCODE -ne 0) {
-            throw "ffmpeg failed while encoding $gameId."
+            throw "ffmpeg failed while encoding $gameName."
         }
         $clipPaths += $clipPath
-        Write-Output ("Encoded {0}/18: {1}" -f $clipPaths.Count, $gameId)
+        Write-Output ("Encoded {0}/18: {1}" -f $clipPaths.Count, $gameName)
     }
 
     $clipPaths | ForEach-Object { "file '$($_ -replace "'", "'\''")'" } | Set-Content -LiteralPath $clipList -Encoding ascii
