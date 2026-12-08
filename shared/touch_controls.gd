@@ -74,14 +74,8 @@ func _event_to_local(screen_point: Vector2, source: Control) -> Vector2:
 
 func _resolve_layout() -> void:
 	var viewport_size := get_viewport_rect().size
-	var frame := get_parent().get_node_or_null("Center/Frame") as Control
-	var frame_rect := frame.get_global_rect() if frame else Rect2(Vector2.ZERO, viewport_size)
-	var pillar_width := maxf((viewport_size.x - frame_rect.size.x) * 0.5, 0.0)
 	_layout_scale = minf(viewport_size.x / 800.0, viewport_size.y / 600.0)
-	_layout_origin = Vector2.ZERO
-	if pillar_width >= 180.0:
-		_layout_scale = clampf(minf(pillar_width / 180.0, viewport_size.y / 600.0), 0.55, 1.0)
-		_layout_origin = Vector2(0.0 if get_global_mouse_position().x < viewport_size.x * 0.5 else viewport_size.x - 180.0 * _layout_scale, viewport_size.y * 0.5 - 300.0 * _layout_scale)
+	_layout_origin = (viewport_size - Vector2(800.0, 600.0) * _layout_scale) * 0.5
 	queue_redraw()
 
 func _press_at(index: int, pos: Vector2) -> void:
@@ -135,16 +129,19 @@ func _action_at(pos: Vector2) -> String:
 
 func _draw() -> void:
 	draw_set_transform(_layout_origin, 0.0, Vector2(_layout_scale, _layout_scale))
-	_draw_button(Vector2(76.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE)
-	_draw_button(Vector2(76.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE)
-	_draw_button(Vector2(4.0, 486.0), Vector2(72.0, 72.0), "LT", P8_BLUE)
-	_draw_button(Vector2(148.0, 486.0), Vector2(72.0, 72.0), "RT", P8_BLUE)
-	_draw_button(Vector2(672.0, 372.0), Vector2(116.0, 116.0), "A", P8_GREEN)
-	_draw_button(Vector2(592.0, 448.0), Vector2(116.0, 116.0), "B", P8_PINK)
-	_draw_button(Vector2(350.0, 510.0), Vector2(100.0, 54.0), "START", P8_LIGHT_GRAY)
+	_draw_button(Vector2(76.0, 450.0), Vector2(72.0, 72.0), "UP", P8_BLUE, "arcade_up")
+	_draw_button(Vector2(76.0, 522.0), Vector2(72.0, 72.0), "DN", P8_BLUE, "arcade_down")
+	_draw_button(Vector2(4.0, 486.0), Vector2(72.0, 72.0), "LT", P8_BLUE, "arcade_left")
+	_draw_button(Vector2(148.0, 486.0), Vector2(72.0, 72.0), "RT", P8_BLUE, "arcade_right")
+	_draw_button(Vector2(672.0, 372.0), Vector2(116.0, 116.0), "A", P8_GREEN, "arcade_a")
+	_draw_button(Vector2(592.0, 448.0), Vector2(116.0, 116.0), "B", P8_PINK, "arcade_b")
+	_draw_button(Vector2(350.0, 510.0), Vector2(100.0, 54.0), "START", P8_LIGHT_GRAY, "arcade_start")
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-func _draw_button(rect_pos: Vector2, rect_size: Vector2, label: String, color: Color) -> void:
-	draw_rect(Rect2(rect_pos, rect_size), Color(P8_BLACK, 0.72), true)
-	draw_rect(Rect2(rect_pos, rect_size), color, false, 3.0)
+func _draw_button(rect_pos: Vector2, rect_size: Vector2, label: String, color: Color, action: String) -> void:
+	var pressed := _touch_actions.values().has(action)
+	var fill := Color(color, 0.65) if pressed else Color(P8_BLACK, 0.72)
+	var border := P8_WHITE if pressed else color
+	draw_rect(Rect2(rect_pos, rect_size), fill, true)
+	draw_rect(Rect2(rect_pos, rect_size), border, false, 3.0)
 	draw_string(get_theme_default_font(), rect_pos + Vector2(rect_size.x * 0.5 - label.length() * 7.0, rect_size.y * 0.5 + 6.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 20, P8_WHITE)
