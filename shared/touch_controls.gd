@@ -37,30 +37,33 @@ func _input(event: InputEvent) -> void:
 		return
 	handle_pointer_event(event)
 
-func handle_pointer_event(event: InputEvent) -> void:
+func handle_pointer_event(event: InputEvent, source: Control = null) -> void:
 	if not _shown:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			_press_at(event.index, _to_local(event.position))
+			_press_at(event.index, _event_to_local(event.position, source))
 		else:
 			_release_point(event.index)
 		accept_event()
 	elif event is InputEventScreenDrag:
-		_move_point(event.index, _to_local(event.position))
+		_move_point(event.index, _event_to_local(event.position, source))
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
-			_press_at(0, _to_local(event.position))
+			_press_at(0, _event_to_local(event.position, source))
 		else:
 			_release_point(0)
 		accept_event()
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_move_point(0, _to_local(event.position))
+		_move_point(0, _event_to_local(event.position, source))
 		accept_event()
 
-func _to_local(screen_pos: Vector2) -> Vector2:
-	return to_local(screen_pos)
+func _event_to_local(position: Vector2, source: Control) -> Vector2:
+	var global_position := position
+	if source:
+		global_position = source.get_global_transform_with_canvas() * position
+	return to_local(global_position)
 
 func _resolve_layout() -> void:
 	var viewport_size := get_viewport_rect().size

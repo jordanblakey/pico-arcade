@@ -62,7 +62,7 @@ func _start_game() -> void:
 func _on_screen_gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventMouseMotion:
 		touch_controls.activate()
-		touch_controls.handle_pointer_event(event)
+		touch_controls.handle_pointer_event(event, screen_display)
 		return
 	if _game_over or world == null or not low_res_vp.is_inside_tree():
 		return
