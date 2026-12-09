@@ -290,8 +290,8 @@ func _update_menu_repeat(delta: float) -> void:
 
 
 func _on_screen_gui_input(event: InputEvent) -> void:
-	var is_touch := event is InputEventScreenTouch or event is InputEventScreenDrag
-	var is_mouse := event is InputEventMouse and not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)
+	var is_touch: bool = event is InputEventScreenTouch or event is InputEventScreenDrag
+	var is_mouse: bool = event is InputEventMouse and not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)
 	if (is_touch or is_mouse) and is_inside_tree() and low_res_vp.is_inside_tree():
 		_idle_timer = 0.0
 		var scaled: InputEvent = event.duplicate()
