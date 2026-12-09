@@ -51,6 +51,15 @@ const MAZE_TEMPLATE := [
 	"###########################",
 ]
 
+# Each stage after the classic layout opens a distinct set of connected routes.
+const MAZE_LAYOUT_OPENINGS := [
+	[],
+	[Vector2i(4, 2), Vector2i(4, 3), Vector2i(10, 2), Vector2i(10, 3), Vector2i(16, 2), Vector2i(16, 3), Vector2i(22, 2), Vector2i(22, 3)],
+	[Vector2i(3, 5), Vector2i(4, 5), Vector2i(5, 5), Vector2i(10, 5), Vector2i(13, 5), Vector2i(13, 6), Vector2i(16, 5), Vector2i(21, 5), Vector2i(22, 5), Vector2i(23, 5)],
+	[Vector2i(3, 17), Vector2i(4, 17), Vector2i(4, 18), Vector2i(4, 19), Vector2i(10, 19), Vector2i(13, 19), Vector2i(13, 20), Vector2i(16, 19), Vector2i(22, 17), Vector2i(22, 18), Vector2i(22, 19), Vector2i(23, 17)],
+	[Vector2i(4, 2), Vector2i(4, 3), Vector2i(13, 5), Vector2i(13, 6), Vector2i(22, 2), Vector2i(22, 3), Vector2i(4, 17), Vector2i(4, 18), Vector2i(4, 19), Vector2i(13, 19), Vector2i(13, 20), Vector2i(22, 17), Vector2i(22, 18), Vector2i(22, 19)],
+]
+
 # Authentic Pac-Man tie-break priority: UP, LEFT, DOWN, RIGHT
 const DIRS := [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]
 
@@ -74,6 +83,21 @@ const WAVE_SCHEDULE := [
 	["scatter", 5.0],
 	["chase", 9999.0],
 ]
+
+func _build_stage_grid(stage: int) -> Array:
+	var grid: Array = []
+	for r in MAZE_TEMPLATE.size():
+		var row: Array = []
+		var line: String = MAZE_TEMPLATE[r]
+		for c in line.length():
+			row.append(line[c])
+		grid.append(row)
+
+	var layout_index := (maxi(stage, 1) - 1) % MAZE_LAYOUT_OPENINGS.size()
+	for opening in MAZE_LAYOUT_OPENINGS[layout_index]:
+		var tile: Vector2i = opening
+		grid[tile.y][tile.x] = "."
+	return grid
 
 var sfx: Node
 
@@ -164,7 +188,7 @@ func debug_jump_stage(delta: int) -> void:
 
 
 func _load_stage() -> void:
-	_grid.clear()
+	_grid = _build_stage_grid(_stage)
 	_pellets_left = 0
 	_pellets_eaten = 0
 	_fruit_active = false
@@ -172,14 +196,10 @@ func _load_stage() -> void:
 	_fruit_spawns_done = 0
 	_clear_timer = 0.0
 	for r in ROWS:
-		var row_arr: Array = []
-		var line: String = MAZE_TEMPLATE[r]
 		for c in COLS:
-			var ch: String = line[c]
-			row_arr.append(ch)
+			var ch: String = _grid[r][c]
 			if ch == "." or ch == "O":
 				_pellets_left += 1
-		_grid.append(row_arr)
 	_reset_positions(2.35)
 	if sfx:
 		sfx.play("pakku_jingle", 0.0, 0.0)

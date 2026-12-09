@@ -14,11 +14,11 @@ Steam Store Page Coming Soon, AppID 5835070.
 
 | Arcade Hub | Tank Duel |
 | :---: | :---: |
-| ![Arcade Hub](marketing/screenshots/latest_arcade_hub.png) | ![Tank Duel](marketing/screenshots/latest_tankduel.png) |
+| ![Arcade Hub](marketing/screenshots/03_arcade_hub.png) | ![Tank Duel](marketing/screenshots/11_tankduel.png) |
 | **Pakku** | **Robo Rampage** |
-| ![Pakku](marketing/screenshots/latest_pakku.png) | ![Robo Rampage](marketing/screenshots/latest_robo_rampage.png) |
+| ![Pakku](marketing/screenshots/19_pakku.png) | ![Robo Rampage](marketing/screenshots/33_barrelrun.png) |
 | **Fusefall** | **Line Cut** |
-| ![Fusefall](marketing/screenshots/latest_fusefall.png) | ![Line Cut](marketing/screenshots/latest_linecut.png) |
+| ![Fusefall](marketing/screenshots/37_blastman.png) | ![Line Cut](marketing/screenshots/35_linecut.png) |
 
 ## Playable Cabinets (18 / 18 Complete)
 

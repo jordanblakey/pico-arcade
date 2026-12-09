@@ -353,7 +353,7 @@ func _load_save_data() -> void:
 				if not parsed["settings"].has("fullscreen_configured"):
 					settings["fullscreen"] = true
 				_save_data["settings"] = settings
-				_write_save_data()
+			_write_save_data()
 			return
 
 	# One-time migration from legacy ConfigFile score if present
@@ -367,7 +367,7 @@ func _load_save_data() -> void:
 				legacy_best = maxi(legacy_best, int(cfg.get_value("asteroids", "best_score", 0)))
 	if legacy_best > 0:
 		_save_data["leaderboards"]["asteroids"] = [{"initials": "ARC", "score": legacy_best}]
-		_write_save_data()
+	_write_save_data()
 
 
 func _write_save_data() -> void:

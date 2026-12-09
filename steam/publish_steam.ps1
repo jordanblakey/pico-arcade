@@ -85,6 +85,9 @@ if (-not (Test-Path $buildExe)) {
     throw "Windows export completed without producing '$buildExe'."
 }
 
+Write-Host "==> Running the exported Windows build smoke test..." -ForegroundColor Cyan
+& (Join-Path $repoRoot "tools\steam_build_smoke.ps1") -BuildExe $buildExe
+
 $appBuildContents = Get-Content $appBuildVdf -Raw
 $appBuildContents = $appBuildContents -replace '"Desc"\s+"[^"]*"', ('"Desc" "Pico Arcade - Windows Build v{0}"' -f $buildNumber)
 Set-Content -Path $generatedAppBuildVdf -Value $appBuildContents -NoNewline
