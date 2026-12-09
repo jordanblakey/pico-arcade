@@ -85,9 +85,9 @@ func _resolve_layout() -> void:
 		_layout_scale = display_rect.size.x / 800.0
 		_layout_origin = display_rect.position
 		var pillar_width := minf(display_rect.position.x, viewport_size.x - display_rect.end.x)
-		_pillar_layout = pillar_width >= 180.0
+		_pillar_layout = pillar_width >= 80.0
 		if _pillar_layout:
-			_panel_scale = clampf(pillar_width / 240.0, 0.75, 1.0)
+			_panel_scale = clampf(pillar_width / 240.0, 0.45, 0.8)
 			var panel_size := Vector2(240.0, 230.0) * _panel_scale
 			_left_panel_origin = Vector2(display_rect.position.x - panel_size.x, viewport_size.y - panel_size.y)
 			_right_panel_origin = Vector2(display_rect.end.x, viewport_size.y - panel_size.y)
