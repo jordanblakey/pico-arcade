@@ -60,15 +60,6 @@ func handle_pointer_event(event: InputEvent, source: Control = null) -> void:
 	elif event is InputEventScreenDrag:
 		_move_point(event.index, _event_to_local(event.position, source))
 		accept_event()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
-			_press_at(0, _event_to_local(event.position, source))
-		else:
-			_release_point(0)
-		accept_event()
-	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_move_point(0, _event_to_local(event.position, source))
-		accept_event()
 
 func _event_to_local(screen_point: Vector2, source: Control) -> Vector2:
 	var overlay_point := screen_point
