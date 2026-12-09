@@ -8,7 +8,6 @@ extends Control
 @onready var screen_display: TextureRect = $Center/Frame/ScreenDisplay
 @onready var sfx: Node = $RetroSFX
 @onready var controls_label: Label = $ControlsLabel
-@onready var touch_controls: Control = $TouchControlsLayer/TouchControls
 
 var world: Node2D
 var _pause_controls: Array = []
@@ -60,9 +59,6 @@ func _start_game() -> void:
 
 
 func _on_screen_gui_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton or event is InputEventMouseMotion:
-		touch_controls.activate()
-		return
 	if _game_over or world == null or not low_res_vp.is_inside_tree():
 		return
 	if event is InputEventMouseMotion or event is InputEventMouseButton:
