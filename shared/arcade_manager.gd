@@ -1189,11 +1189,14 @@ func _sync_bezel_hint_bar() -> void:
 
 
 func _on_pause_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouse and _pause_layer.visible and _pause_vp.is_inside_tree():
-		var scaled: InputEventMouse = event.duplicate()
+	var is_touch := event is InputEventScreenTouch or event is InputEventScreenDrag
+	var is_mouse := event is InputEventMouse and not ProjectSettings.get_setting("input_devices/pointing/emulate_touch_from_mouse", false)
+	if (is_touch or is_mouse) and _pause_layer.visible and _pause_vp.is_inside_tree():
+		var scaled: InputEvent = event.duplicate()
 		var scale_v := Vector2(320.0, 240.0) / _pause_display.size
-		scaled.position = event.position * scale_v
-		scaled.global_position = scaled.position
+		var event_position: Vector2 = event.get("position")
+		scaled.set("position", event_position * scale_v)
+		scaled.set("global_position", event_position * scale_v)
 		_pause_vp.push_input(scaled)
 
 
