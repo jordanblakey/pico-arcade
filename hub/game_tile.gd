@@ -198,45 +198,51 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(gx - 4, gy - 6, 8, 3), P8.ORANGE, true)
 			draw_rect(Rect2(gx - 5, gy - 3, 10, 2), P8.RED, true)
 			draw_rect(Rect2(gx - 5, gy - 1, 10, 2), P8.YELLOW, true)
-			draw_rect(Rect2(gx - 5, gy + 1, 10, 3), P8.BROWN, true)
-			draw_rect(Rect2(gx - 4, gy + 4, 8, 2), P8.ORANGE, true)
+			draw_rect(Rect2(gx - 4, gy + 1, 8, 3), P8.ORANGE, true)
 			draw_rect(Rect2(gx - 3, gy - 4, 2, 2), P8.WHITE, true)
 			draw_rect(Rect2(gx + 1, gy - 4, 2, 2), P8.WHITE, true)
 			draw_rect(Rect2(gx - 3, gy - 3, 1, 1), P8.BLACK, true)
 			draw_rect(Rect2(gx + 1, gy - 3, 1, 1), P8.BLACK, true)
 
 		"crawler":
-			# Segmented crawler weaving past two mushrooms
-			var segs := [
-				Vector2(-16, -6), Vector2(-10, -6), Vector2(-4, -6),
-				Vector2(2, -6), Vector2(8, -2), Vector2(14, -2),
-			]
+			# In-game crawler: green segments, red head, yellow legs, chipped mushrooms
+			var segs := [Vector2(-16, -6), Vector2(-10, -6), Vector2(-4, -6), Vector2(2, -6), Vector2(8, -2), Vector2(14, -2)]
 			for i in segs.size():
 				var sc: Color = P8.RED if i == segs.size() - 1 else P8.GREEN
 				var p: Vector2 = center + segs[i]
-				draw_rect(Rect2(p.x - 3, p.y - 3, 6, 5), sc, true)
-				draw_rect(Rect2(p.x - 2, p.y + 2, 1, 1), P8.YELLOW, true)
-				draw_rect(Rect2(p.x + 1, p.y + 2, 1, 1), P8.YELLOW, true)
-			# Mushroom below
-			draw_rect(Rect2(center.x - 12, center.y + 3, 8, 3), P8.ORANGE, true)
-			draw_rect(Rect2(center.x - 10, center.y + 6, 4, 3), P8.PEACH, true)
-			# Blaster + dart
-			draw_rect(Rect2(center.x + 4, center.y + 6, 6, 4), P8.WHITE, true)
-			draw_rect(Rect2(center.x + 6, center.y + 2, 2, 3), P8.YELLOW, true)
+				draw_rect(Rect2(p.x - 3, p.y - 2, 6, 5), sc, true)
+				draw_rect(Rect2(p.x - 2, p.y - 3, 4, 1), sc, true)
+				draw_rect(Rect2(p.x - 3, p.y + 3, 2, 1), P8.YELLOW, true)
+				draw_rect(Rect2(p.x + 1, p.y + 3, 2, 1), P8.YELLOW, true)
+				if i == segs.size() - 1:
+					draw_rect(Rect2(p.x + 1, p.y - 1, 2, 2), P8.WHITE, true)
+			for mushroom_x in [-14, 1]:
+				draw_rect(Rect2(center.x + mushroom_x - 3, center.y + 4, 6, 2), P8.ORANGE, true)
+				draw_rect(Rect2(center.x + mushroom_x - 2, center.y + 3, 4, 1), P8.ORANGE, true)
+				draw_rect(Rect2(center.x + mushroom_x - 1, center.y + 6, 2, 2), P8.PEACH, true)
+			# Player bug-blaster turret and white/yellow shot
+			draw_rect(Rect2(center.x + 10, center.y + 7, 8, 3), P8.WHITE, true)
+			draw_rect(Rect2(center.x + 13, center.y + 3, 2, 5), P8.BLUE, true)
+			draw_rect(Rect2(center.x + 14, center.y - 1, 1, 5), P8.YELLOW, true)
 
 		"toady":
-			# River band + log + cute PICO-8 green frog
-			draw_rect(Rect2(center.x - 18, center.y - 10, 36, 9), P8.DARK_BLUE, true)
-			draw_rect(Rect2(center.x - 12, center.y - 8, 24, 5), P8.BROWN, true)
-			draw_rect(Rect2(center.x - 10, center.y - 7, 20, 1), P8.ORANGE, true)
-			# Frog below hopping up
-			draw_rect(Rect2(center.x - 4, center.y + 2, 8, 7), P8.GREEN, true)
-			draw_rect(Rect2(center.x - 7, center.y + 3, 3, 2), P8.GREEN, true)
-			draw_rect(Rect2(center.x + 4, center.y + 3, 3, 2), P8.GREEN, true)
-			draw_rect(Rect2(center.x - 7, center.y + 7, 3, 2), P8.GREEN, true)
-			draw_rect(Rect2(center.x + 4, center.y + 7, 3, 2), P8.GREEN, true)
-			draw_rect(Rect2(center.x - 3, center.y + 3, 2, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x + 1, center.y + 3, 2, 2), P8.YELLOW, true)
+			# River logs, diving turtle, frog, and highway traffic
+			draw_rect(Rect2(center.x - 20, center.y - 11, 40, 8), P8.DARK_BLUE, true)
+			draw_rect(Rect2(center.x - 17, center.y - 9, 18, 4), P8.BROWN, true)
+			draw_rect(Rect2(center.x - 15, center.y - 8, 14, 1), P8.ORANGE, true)
+			draw_rect(Rect2(center.x + 8, center.y - 8, 9, 3), P8.DARK_GREEN, true)
+			draw_rect(Rect2(center.x + 10, center.y - 9, 5, 1), P8.GREEN, true)
+			# Frog hopping between river and road
+			draw_rect(Rect2(center.x - 4, center.y - 1, 8, 7), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 7, center.y, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 4, center.y, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 7, center.y + 6, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 4, center.y + 6, 3, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 3, center.y, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 1, center.y, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x - 19, center.y + 10, 38, 2), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 15, center.y + 8, 6, 3), P8.RED, true)
+			draw_rect(Rect2(center.x + 8, center.y + 8, 7, 3), P8.YELLOW, true)
 
 		"skyshield":
 			# Incoming red trails + glowing blast dome + skyline below
@@ -250,21 +256,21 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 3, center.y + 1, 6, 7), P8.BLUE, true)
 			draw_rect(Rect2(center.x + 7, center.y + 4, 5, 4), P8.BLUE, true)
 
-		"xalaga":
-			# Commander Boss above + starfighter below firing yellow twin laser
-			draw_rect(Rect2(center.x - 6, center.y - 11, 12, 4), P8.GREEN, true)
-			draw_rect(Rect2(center.x - 4, center.y - 13, 8, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x - 8, center.y - 9, 3, 3), P8.GREEN, true)
-			draw_rect(Rect2(center.x + 5, center.y - 9, 3, 3), P8.GREEN, true)
-			draw_rect(Rect2(center.x - 2, center.y - 9, 4, 2), P8.RED, true)
-			# Laser shot
-			draw_rect(Rect2(center.x - 1, center.y - 3, 2, 5), P8.YELLOW, true)
-			# Player starfighter
-			draw_rect(Rect2(center.x - 1, center.y + 4, 2, 7), P8.WHITE, true)
-			draw_rect(Rect2(center.x - 5, center.y + 7, 10, 3), P8.WHITE, true)
-			draw_rect(Rect2(center.x - 6, center.y + 8, 2, 3), P8.BLUE, true)
-			draw_rect(Rect2(center.x + 4, center.y + 8, 2, 3), P8.BLUE, true)
-			draw_rect(Rect2(center.x - 1, center.y + 6, 2, 2), P8.RED, true)
+		"zalaxa":
+			# Gameplay-matched white fighter beside the green Commander alien
+			draw_rect(Rect2(center.x + 8, center.y - 11, 8, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 6, center.y - 9, 12, 5), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 4, center.y - 7, 3, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 17, center.y - 7, 3, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 7, center.y - 7, 2, 2), P8.RED, true)
+			draw_rect(Rect2(center.x + 13, center.y - 7, 2, 2), P8.RED, true)
+			# Enlarged _draw_fighter() silhouette: white fuselage, swept blue wingtips, red cockpit
+			draw_rect(Rect2(center.x - 9, center.y - 11, 3, 12), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 12, center.y - 7, 9, 7), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 15, center.y - 4, 3, 5), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 3, center.y - 4, 3, 5), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 9, center.y - 8, 3, 2), P8.RED, true)
+			draw_rect(Rect2(center.x - 9, center.y + 1, 3, 3), P8.ORANGE, true)
 
 		"moondrop":
 			# Mini Apollo lander with thruster plume above jagged lunar ridge & green pad
@@ -300,20 +306,22 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 1, center.y + 6, 2, 2), P8.WHITE, true)
 
 		"starguard":
-			# Defender starfighter + horizontal streak laser + jagged orange ridge + green Lander
-			draw_line(center + Vector2(-18, 10), center + Vector2(-8, 5), P8.ORANGE, 1.0, false)
-			draw_line(center + Vector2(-8, 5), center + Vector2(2, 10), P8.ORANGE, 1.0, false)
-			draw_line(center + Vector2(2, 10), center + Vector2(12, 4), P8.ORANGE, 1.0, false)
-			draw_line(center + Vector2(12, 4), center + Vector2(18, 10), P8.ORANGE, 1.0, false)
-			# Starfighter left + streak laser
-			draw_rect(Rect2(center.x - 15, center.y - 3, 9, 4), P8.WHITE, true)
+			# Gameplay-matched Defender ship, laser, planet ridge, and green Lander
+			draw_line(center + Vector2(-20, 10), center + Vector2(-12, 5), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(-12, 5), center + Vector2(-4, 10), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(-4, 10), center + Vector2(5, 4), P8.ORANGE, 1.0, false)
+			draw_line(center + Vector2(5, 4), center + Vector2(19, 10), P8.ORANGE, 1.0, false)
+			# _draw_ship() silhouette: white hull, blue rear, red fin, blue cockpit
+			draw_rect(Rect2(center.x - 15, center.y - 3, 10, 4), P8.WHITE, true)
+			draw_rect(Rect2(center.x + 1, center.y - 2, 4, 2), P8.BLUE, true)
 			draw_rect(Rect2(center.x - 16, center.y - 5, 3, 2), P8.RED, true)
-			draw_rect(Rect2(center.x - 6, center.y - 2, 3, 2), P8.BLUE, true)
-			draw_rect(Rect2(center.x - 2, center.y - 2, 10, 1), P8.YELLOW, true)
-			draw_rect(Rect2(center.x + 5, center.y - 2, 3, 1), P8.WHITE, true)
-			# Green Lander on right
-			draw_rect(Rect2(center.x + 10, center.y - 6, 6, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 11, center.y - 2, 3, 2), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 3, center.y - 2, 8, 1), P8.YELLOW, true)
+			# Green lander with yellow core
+			draw_rect(Rect2(center.x + 10, center.y - 6, 7, 4), P8.GREEN, true)
 			draw_rect(Rect2(center.x + 12, center.y - 5, 2, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 9, center.y - 2, 2, 2), P8.GREEN, true)
+			draw_rect(Rect2(center.x + 16, center.y - 2, 2, 2), P8.GREEN, true)
 
 		"tetromino":
 			# Interlocking falling T-piece (pink) above stacked L/I/O blocks
@@ -356,26 +364,33 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x - 4, ry - 1, 3, 3), P8.RED, true)
 			draw_rect(Rect2(center.x - 3, ry, 1, 1), P8.WHITE, true)
 
-		"blastman":
-			# Mini Fusefall charge drone + sparking charge + terracotta brick block
-			draw_rect(Rect2(center.x - 17, center.y - 5, 10, 6), P8.DARK_GRAY, true)
-			draw_rect(Rect2(center.x - 15, center.y - 7, 6, 2), P8.ORANGE, true)
-			draw_rect(Rect2(center.x - 15, center.y + 1, 6, 2), P8.ORANGE, true)
-			draw_rect(Rect2(center.x - 13, center.y - 4, 4, 2), P8.BLUE, true)
-			draw_rect(Rect2(center.x - 12, center.y - 4, 2, 1), P8.WHITE, true)
-			draw_rect(Rect2(center.x - 18, center.y - 2, 1, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x - 6, center.y - 2, 1, 2), P8.YELLOW, true)
-			# Contained plasma charge in the title-card artwork
-			draw_rect(Rect2(center.x - 5, center.y, 2, 4), P8.DARK_GRAY, true)
-			draw_rect(Rect2(center.x + 3, center.y, 2, 4), P8.DARK_GRAY, true)
-			draw_rect(Rect2(center.x - 3, center.y - 4, 6, 8), P8.BLUE, true)
-			draw_rect(Rect2(center.x - 1, center.y - 2, 2, 4), P8.WHITE, true)
-			draw_rect(Rect2(center.x - 6, center.y + 1, 1, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x + 5, center.y + 1, 1, 2), P8.PINK, true)
-			# Soft brick on right
-			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 10), P8.BROWN, true)
-			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 2), P8.ORANGE, true)
-			draw_rect(Rect2(center.x + 10, center.y + 1, 10, 1), P8.BLACK, true)
+		"fusefall":
+			# Gameplay sprites: player drone, plasma bomb, and Stage 1 drifter
+			# Player drone: dark body, amber rails, cyan directional sensor
+			draw_rect(Rect2(center.x - 19, center.y - 4, 10, 7), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 17, center.y - 6, 6, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 17, center.y + 3, 6, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 15, center.y - 3, 4, 2), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 14, center.y - 3, 2, 1), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 20, center.y - 2, 1, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x - 9, center.y - 2, 1, 2), P8.YELLOW, true)
+			# Plasma bomb: compact square containment ring, blue body, and white core
+			draw_rect(Rect2(center.x - 5, center.y - 3, 2, 6), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x + 3, center.y - 3, 2, 6), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 3, center.y - 5, 6, 2), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 3, center.y + 3, 6, 2), P8.DARK_GRAY, true)
+			draw_rect(Rect2(center.x - 4, center.y - 4, 8, 8), P8.BLUE, true)
+			draw_rect(Rect2(center.x - 1, center.y - 1, 2, 2), P8.WHITE, true)
+			draw_rect(Rect2(center.x - 6, center.y - 1, 1, 2), P8.YELLOW, true)
+			draw_rect(Rect2(center.x + 5, center.y - 1, 1, 2), P8.PINK, true)
+			# In-game yellow drifter: compact square body, cap, skirt, left-facing eyes
+			draw_rect(Rect2(center.x + 10, center.y - 4, 10, 9), P8.ORANGE, true)
+			draw_rect(Rect2(center.x + 12, center.y - 5, 6, 2), P8.ORANGE, true)
+			draw_rect(Rect2(center.x + 13, center.y - 2, 2, 3), P8.WHITE, true)
+			draw_rect(Rect2(center.x + 17, center.y - 2, 2, 3), P8.WHITE, true)
+			# Pupils sit on the left edges so the enemy faces the player drone
+			draw_rect(Rect2(center.x + 13, center.y - 1, 1, 2), P8.BLACK, true)
+			draw_rect(Rect2(center.x + 17, center.y - 1, 1, 2), P8.BLACK, true)
 
 		"barrelrun":
 			# Sloped red girder + blue ladder + rolling brown barrel + mini jumper
@@ -386,14 +401,31 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			for ry in [-7, -3, 1]:
 				draw_rect(Rect2(center.x + 9, center.y + ry, 5, 1), P8.BLUE, true)
 			# Rolling gear center-left
-			draw_rect(Rect2(center.x - 9, center.y - 5, 2, 10), P8.LIGHT_GRAY, true)
-			draw_rect(Rect2(center.x - 13, center.y - 1, 10, 2), P8.LIGHT_GRAY, true)
-			draw_rect(Rect2(center.x - 11, center.y - 3, 6, 6), P8.ORANGE, true)
-			draw_rect(Rect2(center.x - 9, center.y - 1, 2, 2), P8.BLACK, true)
-			# Mini yellow-hardhat engineer leaping over barrel
-			draw_rect(Rect2(center.x - 2, center.y - 11, 5, 2), P8.YELLOW, true)
-			draw_rect(Rect2(center.x - 2, center.y - 9, 5, 3), P8.PEACH, true)
-			draw_rect(Rect2(center.x - 2, center.y - 6, 5, 4), P8.GREEN, true)
+			draw_rect(Rect2(center.x - 12, center.y - 5, 2, 10), P8.LIGHT_GRAY, true)
+			draw_rect(Rect2(center.x - 16, center.y - 1, 10, 2), P8.LIGHT_GRAY, true)
+			draw_rect(Rect2(center.x - 14, center.y - 3, 6, 6), P8.ORANGE, true)
+			draw_rect(Rect2(center.x - 12, center.y - 1, 2, 2), P8.BLACK, true)
+			# In-game hardhat engineer player leaping over the barrel
+			var player_x := center.x + 1
+			var player_y := center.y + 4
+			# Yellow safety hardhat + white headlamp
+			draw_rect(Rect2(player_x - 3, player_y - 14, 6, 2), P8.YELLOW, true)
+			draw_rect(Rect2(player_x - 4, player_y - 13, 8, 1), P8.YELLOW, true)
+			draw_rect(Rect2(player_x + 2, player_y - 14, 2, 1), P8.WHITE, true)
+			# Peach face and eye
+			draw_rect(Rect2(player_x - 3, player_y - 12, 6, 4), P8.PEACH, true)
+			draw_rect(Rect2(player_x + 1, player_y - 11, 1, 2), P8.BLACK, true)
+			# Green jumpsuit, belt, arms, and white gloves
+			draw_rect(Rect2(player_x - 3, player_y - 8, 6, 5), P8.GREEN, true)
+			draw_rect(Rect2(player_x - 3, player_y - 5, 6, 1), P8.DARK_GREEN, true)
+			draw_rect(Rect2(player_x - 1, player_y - 5, 2, 1), P8.YELLOW, true)
+			draw_rect(Rect2(player_x - 5, player_y - 10, 2, 3), P8.DARK_GREEN, true)
+			draw_rect(Rect2(player_x + 3, player_y - 9, 2, 3), P8.DARK_GREEN, true)
+			draw_rect(Rect2(player_x - 5, player_y - 7, 2, 2), P8.WHITE, true)
+			draw_rect(Rect2(player_x + 3, player_y - 6, 2, 2), P8.WHITE, true)
+			# Dark boots
+			draw_rect(Rect2(player_x - 4, player_y - 3, 3, 3), P8.DARK_GRAY, true)
+			draw_rect(Rect2(player_x + 1, player_y - 3, 3, 3), P8.DARK_GRAY, true)
 
 		"linecut":
 			# Territory frame + claimed blue/red blocks + neon Qix lines + pink laser cut
