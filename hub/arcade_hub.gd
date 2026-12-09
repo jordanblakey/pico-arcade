@@ -290,6 +290,8 @@ func _update_menu_repeat(delta: float) -> void:
 
 
 func _on_screen_gui_input(event: InputEvent) -> void:
+	if _title_overlay != null and _title_overlay.visible:
+		return
 	if event is InputEventMouse and is_inside_tree() and low_res_vp.is_inside_tree():
 		_idle_timer = 0.0
 		var scaled: InputEventMouse = event.duplicate()
