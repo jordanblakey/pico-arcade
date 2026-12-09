@@ -101,7 +101,7 @@ func _press_at(index: int, pos: Vector2) -> void:
 	_release_point(index)
 	var action := _action_at(pos)
 	if action != "":
-		Input.action_press(action)
+		_set_action(action, true)
 		_touch_actions[index] = action
 	_active_points[index] = pos
 	queue_redraw()
@@ -113,20 +113,31 @@ func _move_point(index: int, pos: Vector2) -> void:
 	var old_action: String = _touch_actions[index]
 	var new_action := _action_at(pos)
 	if old_action != new_action:
-		Input.action_release(old_action)
+		_set_action(old_action, false)
 		_touch_actions.erase(index)
 		if new_action != "":
-			Input.action_press(new_action)
+			_set_action(new_action, true)
 			_touch_actions[index] = new_action
 	_active_points[index] = pos
 	queue_redraw()
 
 func _release_point(index: int) -> void:
 	if _touch_actions.has(index):
-		Input.action_release(_touch_actions[index])
+		_set_action(_touch_actions[index], false)
 		_touch_actions.erase(index)
 	_active_points.erase(index)
 	queue_redraw()
+
+func _set_action(action: String, pressed: bool) -> void:
+	if pressed:
+		Input.action_press(action)
+	else:
+		Input.action_release(action)
+	var action_event := InputEventAction.new()
+	action_event.action = action
+	action_event.pressed = pressed
+	action_event.strength = 1.0 if pressed else 0.0
+	Input.parse_input_event(action_event)
 
 func _action_at(pos: Vector2) -> String:
 	if _pillar_layout:
