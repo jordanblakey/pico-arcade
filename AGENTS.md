@@ -34,7 +34,7 @@ Authoritative standards for building, styling, and verifying **Pico Arcade** car
   - `Tetromino` — A Harmonic Minor
   - `Tank Duel` — G Mixolydian
   - `Blastman` — B♭ Major
-  - `Barrel Run` — C Blues
+  - `Robo Rampage` — C Blues
   - `Line Cut` — C Octatonic (Half-Whole Diminished).
 
 ## 3. Shared Wrapper, HUD & Controls

@@ -31,7 +31,7 @@
 - [ ] **Pakku:** Prototype rotating maze layouts or wandering bonus fruit for Stage 2+.
 - [ ] **Crawler:** Prototype explosive DDT toadstools and original Stage 2+ critters.
 - [ ] **Fusefall:** Prototype bomb kicking, chain-blast multipliers, or sudden-death hurry-up pressure.
-- [ ] **Barrel Run:** Prototype rotating stage gimmicks such as conveyors, elevators, or gear-driven hazards.
+- [ ] **Robo Rampage:** Prototype rotating stage gimmicks such as conveyors, elevators, or gear-driven hazards.
 - [ ] **Sky Shield:** Refine the spritework while preserving the existing palette, pixel scale, and mouse/gamepad aiming readability.
 
 ### Modes

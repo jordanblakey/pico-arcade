@@ -15,12 +15,12 @@ Steam Store Page Coming Soon, AppID 5835070.
 | Arcade Hub | Tank Duel |
 | :---: | :---: |
 | ![Arcade Hub](marketing/screenshots/03_arcade_hub.png) | ![Tank Duel](marketing/screenshots/11_tankduel.png) |
-| **Pakku** | **Barrel Run** |
-| ![Pakku](marketing/screenshots/19_pakku.png) | ![Barrel Run](marketing/screenshots/33_barrelrun.png) |
+| **Pakku** | **Robo Rampage** |
+| ![Pakku](marketing/screenshots/19_pakku.png) | ![Robo Rampage](marketing/screenshots/33_barrelrun.png) |
 | **Fusefall** | **Line Cut** |
 | ![Fusefall](marketing/screenshots/37_blastman.png) | ![Line Cut](marketing/screenshots/35_linecut.png) |
 
-## Playable Cabinets (18 / 18)
+## Playable Cabinets (18 / 18 Complete)
 
 - **Ping** *(1972 · C Major)* (`games/ping/ping.tscn`) — Classic 1P vs CPU (Easy/Normal/Hard with smash & fake-out curveballs) & 2P Local paddle rally (Keyboard & 2-Gamepad support) with curveball spin, timed Power Smashes, rally streak scoring, and endless 1P set progression.
 - **Brickout** *(1976 · C Major)* (`games/brickout/brickout.tscn`) — 5 stages, armored bricks, power-ups (`W`, `3`, `+`), and ascending major-scale brick rows.
@@ -36,7 +36,7 @@ Steam Store Page Coming Soon, AppID 5835070.
 - **Zalaxa** *(1981 · B♭ Hirajoshi)* (`games/zalaxa/zalaxa.tscn`) — Swooping enemy squadrons, 2-HP Commander Bosses, Stage 2+ Tractor Beam capture & Dual Fighter rescue, and every-3rd-stage Challenging Stages.
 - **Vortex** *(1981 · E Whole-Tone)* (`games/vortex/vortex.tscn`) — 3D perspective color-vector tube shooter with 6 web shapes, Flippers, Tankers, Spikers, Fuseballs, Superzapper, and high-speed Warp Tunnels.
 - **Star Guard** *(1981 · F Minor)* (`games/starguard/starguard.tscn`) — Horizontal wrap-around planet defense with live top Scanner Radar, Lander abduction & mid-air Humanoid rescues, Mutants, Smart Bombs, and Wave 2+ Bombers & Pods.
-- **Barrel Run** *(1981 · C Blues)* (`games/barrelrun/barrelrun.tscn`) — Classic single-screen girder platformer with ladders, jump-over-barrel bonuses, oil-drum fireballs, smashing Hammer frenzy, Stage 2+ wild bouncing barrels, and 4 cycling stage color themes.
+- **Robo Rampage** *(1981 · C Blues)* (`games/barrelrun/barrelrun.tscn`) — Classic single-screen girder platformer with ladders, jump-over-barrel bonuses, oil-drum fireballs, smashing Hammer frenzy, Stage 2+ wild bouncing barrels, and 4 cycling stage color themes.
 - **Line Cut** *(1981 · C Octatonic)* (`games/linecut/linecut.tscn`) — Territory-claiming laser-line arcade with Fast (1×) & Slow (2×) cuts, stalling Fuse burn, Sparx perimeter chasers, bouncing neon Qix ribbons, and Stage 3+ Split-Qix bonuses.
 - **Fusefall** *(1983 · B♭ Major)* (`games/blastman/blastman.tscn`) — 19×13 destructible maze run with corner-sliding movement, chain-reaction cross blasts, hidden Exit Portal & charge/range/speed upgrades, 3 enemy tiers, hold-B 2× fast-forward, and 40-bar 3-voice BGM.
 - **Tetromino** *(1984 · A Harmonic Minor)* (`games/tetromino/tetromino.tscn`) — Classic 10×20 falling-block puzzle with 7-bag randomizer, wall kicks, Ghost Piece, DAS/ARR, Hard/Soft Drop, Next preview, 3 full-length BGM tracks (including Bach's BWV 814 Menuet), and pitch-locked panic tempo.

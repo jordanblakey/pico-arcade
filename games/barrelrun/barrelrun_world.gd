@@ -1,5 +1,5 @@
 extends ArcadeWorld
-## Barrel Run (1981 Donkey Kong-inspired single-screen arcade platformer)
+## Robo Rampage (1981 Donkey Kong-inspired single-screen arcade platformer)
 ## Strict 320x240 PICO-8 palette, C Blues Pico-POKEY audio, Stage 1 classic girders + Stage 2+ wild barrels & fireballs.
 
 const GAME_ID := "barrelrun"

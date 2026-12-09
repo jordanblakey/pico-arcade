@@ -1,5 +1,5 @@
 extends ArcadeCabinet
-## Barrel Run host scene built on the shared 320x240 ArcadeCabinet wrapper.
+## Robo Rampage host scene built on the shared 320x240 ArcadeCabinet wrapper.
 
 const WORLD_SCRIPT := preload("res://games/barrelrun/barrelrun_world.gd")
 
