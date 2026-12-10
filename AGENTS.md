@@ -2,13 +2,13 @@
 
 Authoritative standards for building, styling, and verifying **Pico Arcade** cartridges in Godot 4 (`4.7.2+`) and GDScript.
 
-## 1. Visual Standard (Strict Fantasy Console)
+## 1. Visual Standard (Retro Arcade Aesthetic)
 - **Native Resolution & Aspect Ratio:** True **`320×240` (4:3)** rendered inside a `SubViewport` (`canvas_item_default_texture_filter = 0` Nearest) and displayed via a `TextureRect` (`800×600`, `texture_filter = 1` Nearest) inside `shared/arcade_cabinet.tscn`.
 - **Palette:** Strict **PICO-8 16-color palette** (`res://shared/pico8.gd`), **100% opaque**, **zero alpha blending**, **zero gradients**.
 - **Particles & FX:** Discrete palette-stepped pixel bursts (`shared/pixel_burst.gd` or inline 2×2 → 1×1 sparks).
 - **Typography:** 1-bit pixel font **Silkscreen** (`res://shared/fonts/Silkscreen-Regular.ttf`, `antialiasing=0`), strictly at integer multiples of `8px` (`8px` body/HUD, `16px` headers/banners). Never use Unicode arrows (`←/→/↑`) that render as tofu in WebGL — use ASCII (`LEFT/RIGHT`, `UP`). In custom `_draw()` calls, always use `control.get_theme_default_font()` (never `ThemeDB.fallback_font`, which renders blurry anti-aliased OpenSans at 8px).
 - **Pixel-Exact Small Glyphs:** For tiny symmetric sprites/reticles (e.g., `5×5` target `X`), draw integer-snapped `1×1` `draw_rect()` pixels rather than diagonal `draw_line()` so rasterized size never wobbles at subpixel positions.
-- **Overlaid Banners:** Wave/Stage/Ready announcements rendered over busy playfields must sit inside a solid `P8.BLACK` box with a crisp 1px PICO-8 border (white or accent color).
+- **Overlaid Banners:** Wave/Stage/Ready announcements rendered over busy playfields must sit inside a solid `P8.BLACK` box with a crisp 1px palette border (white or accent color).
 - **CRT Shader:** Desktop uses `shared/crt.gdshader` (with mipmap bloom); WebGL uses `shared/crt_web.gdshader` (no `filter_linear_mipmap` so Chrome WebGL2 stays locked at 60 FPS).
 
 ## 2. Audio Standard (Pico-POKEY + Per-Cartridge Musical Key)
