@@ -7,40 +7,40 @@ const P8 := preload("res://shared/pico8.gd")
 
 const ENTRIES := [
 	{
-		"id": "pong",
+		"id": "ping",
 		"title": "PING",
 		"year": "1972",
 		"origin": "ARCADE ERA",
 		"subtitle": "Classic 2-player paddle rally.",
 		"history": "Inspired by Allan Alcorn's 1972 Atari hit Pong — the first smash arcade game, whose prototype famously jammed when the coin box overflowed with quarters.",
 		"scene": "res://games/ping/ping.tscn",
-		"icon": "pong",
+		"icon": "ping",
 		"color": P8.BLUE,
 		"scale_root": 523.25,
 		"scale_intervals": RetroSFX.SCALE_MAJOR,
 	},
 	{
-		"id": "breakout",
+		"id": "brickout",
 		"title": "BRICKOUT",
 		"year": "1976",
 		"origin": "ARCADE ERA",
 		"subtitle": "Brick-smashing paddle arcade.",
 		"history": "Inspired by the 1976 brick-breaker engineered in 4 days by Steve Wozniak and Steve Jobs — later expanded with armored stages and power-ups in 1986's Arkanoid.",
 		"scene": "res://games/brickout/brickout.tscn",
-		"icon": "breakout",
+		"icon": "brickout",
 		"color": P8.ORANGE,
 		"scale_root": 523.25,
 		"scale_intervals": RetroSFX.SCALE_MAJOR,
 	},
 	{
-		"id": "snake",
+		"id": "slither",
 		"title": "SLITHER",
 		"year": "1976",
 		"origin": "ARCADE ERA",
 		"subtitle": "Grid growth & speed combos.",
 		"history": "Inspired by Lane Hauck and Agostino Zondagh's 1976 Gremlin Industries hit — the growing-trail arcade concept that later became a global phenomenon on mobile phones.",
 		"scene": "res://games/slither/slither.tscn",
-		"icon": "snake",
+		"icon": "slither",
 		"color": P8.GREEN,
 		"scale_root": 349.23,
 		"scale_intervals": RetroSFX.SCALE_LYDIAN,
@@ -59,27 +59,27 @@ const ENTRIES := [
 		"scale_intervals": [0, 2, 4, 5, 7, 9, 10, 12],
 	},
 	{
-		"id": "invaders",
+		"id": "astrointruders",
 		"title": "ASTRO INTRUDERS",
 		"year": "1978",
 		"origin": "ARCADE ERA",
 		"subtitle": "Marching aliens & pixel bunkers.",
 		"history": "Inspired by Tomohiro Nishikado's 1978 shooter that sparked the golden age of arcades. Its accelerating heartbeat began as an accidental CPU speedup as aliens vanished.",
 		"scene": "res://games/astrointruders/astrointruders.tscn",
-		"icon": "invaders",
+		"icon": "astrointruders",
 		"color": P8.PINK,
 		"scale_root": 523.25,
 		"scale_intervals": RetroSFX.SCALE_PHRYGIAN,
 	},
 	{
-		"id": "asteroids",
+		"id": "spacerocks",
 		"title": "SPACE ROCKS",
 		"year": "1979",
 		"origin": "ARCADE ERA",
 		"subtitle": "Vector ship & splitting rocks.",
 		"history": "Inspired by Lyle Rains and Ed Logg's 1979 vector classic, which popularized Newtonian drift, wrap-around space, shooting saucers, and the risky Hyperspace button.",
 		"scene": "res://games/spacerocks/spacerocks.tscn",
-		"icon": "asteroids",
+		"icon": "spacerocks",
 		"color": P8.PINK,
 		"scale_root": 440.00,
 		"scale_intervals": RetroSFX.SCALE_MINOR,
@@ -150,7 +150,7 @@ const ENTRIES := [
 		"scale_intervals": [0, 2, 4, 7, 9, 12],
 	},
 	{
-		"id": "xalaga",
+		"id": "zalaxa",
 		"title": "ZALAXA",
 		"year": "1981",
 		"origin": "ARCADE ERA",
@@ -189,14 +189,14 @@ const ENTRIES := [
 		"scale_intervals": RetroSFX.SCALE_MINOR,
 	},
 	{
-		"id": "barrelrun",
+		"id": "roborampage",
 		"title": "ROBO RAMPAGE",
 		"year": "1981",
 		"origin": "ARCADE ERA",
 		"subtitle": "Sloped girders & rolling barrels.",
 		"history": "Inspired by Shigeru Miyamoto and Gunpei Yokoi's 1981 Nintendo arcade hit that pioneered single-screen jumping platformers and arcade storytelling.",
-		"scene": "res://games/barrelrun/barrelrun.tscn",
-		"icon": "barrelrun",
+		"scene": "res://games/roborampage/roborampage.tscn",
+		"icon": "roborampage",
 		"color": P8.ORANGE,
 		"scale_root": 261.63,
 		"scale_intervals": [0, 3, 5, 6, 7, 10, 12],
@@ -215,13 +215,13 @@ const ENTRIES := [
 		"scale_intervals": [0, 1, 3, 4, 6, 7, 9, 10, 12],
 	},
 	{
-		"id": "blastman",
+		"id": "fusefall",
 		"title": "FUSEFALL",
 		"year": "1983",
 		"origin": "ARCADE ERA",
 		"subtitle": "Fuse routes & chain reactions.",
 		"history": "An original arcade maze of timed charges, destructible cover, shifting routes, and escalating fuse-range upgrades.",
-		"scene": "res://games/blastman/blastman.tscn",
+		"scene": "res://games/fusefall/fusefall.tscn",
 		"icon": "fusefall",
 		"color": P8.RED,
 		"scale_root": 466.16,
@@ -242,7 +242,24 @@ const ENTRIES := [
 ]
 
 
+const LEGACY_ID_MAP := {
+	"pong": "ping",
+	"breakout": "brickout",
+	"snake": "slither",
+	"invaders": "astrointruders",
+	"asteroids": "spacerocks",
+	"xalaga": "zalaxa",
+	"barrelrun": "roborampage",
+	"blastman": "fusefall",
+}
+
+
+static func canonical_id(game_id: String) -> String:
+	return str(LEGACY_ID_MAP.get(game_id, game_id))
+
+
 static func get_entry(game_id: String) -> Dictionary:
+	game_id = canonical_id(game_id)
 	for entry in ENTRIES:
 		if str(entry.get("id", "")) == game_id:
 			return entry

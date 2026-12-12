@@ -7,7 +7,7 @@ signal player_acted
 const P8 := preload("res://shared/pico8.gd")
 const SILKSCREEN := preload("res://shared/fonts/Silkscreen-Regular.ttf")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
-const GAME_ID := "invaders"
+const GAME_ID := "astrointruders"
 
 # Original Pico Arcade 1-bit sci-fi intruder bitmaps (2 animation frames per tier)
 const SPRITE_SQUID := [

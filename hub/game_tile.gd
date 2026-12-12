@@ -111,14 +111,14 @@ func _draw() -> void:
 
 func _draw_icon(center: Vector2, col: Color) -> void:
 	match icon_type:
-		"pong":
+		"ping":
 			draw_rect(Rect2(center.x - 22, center.y - 10, 3, 14), P8.BLUE, true)
 			draw_rect(Rect2(center.x + 19, center.y - 4, 3, 14), P8.BLUE, true)
 			for i in 4:
 				draw_rect(Rect2(center.x - 1, center.y - 11 + i * 6, 1, 3), P8.INDIGO, true)
 			draw_rect(Rect2(center.x - 6, center.y - 4, 3, 3), P8.WHITE, true)
 
-		"asteroids":
+		"spacerocks":
 			var ship := PackedVector2Array([
 				center + Vector2(-6, -2),
 				center + Vector2(-16, -7),
@@ -139,7 +139,7 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			])
 			draw_polyline(rock, P8.YELLOW, 1.0, false)
 
-		"breakout":
+		"brickout":
 			var rcols := [P8.RED, P8.YELLOW, P8.GREEN]
 			for r in 3:
 				for b in 4:
@@ -149,7 +149,7 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x + 3, center.y + 4, 3, 3), P8.WHITE, true)
 			draw_rect(Rect2(center.x - 10, center.y + 10, 20, 3), P8.BLUE, true)
 
-		"snake":
+		"slither":
 			var segs := [
 				Vector2(-15, 6), Vector2(-10, 6), Vector2(-5, 6),
 				Vector2(-5, 1), Vector2(-5, -4), Vector2(0, -4), Vector2(5, -4)
@@ -159,7 +159,7 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 				draw_rect(Rect2(center + segs[i] - Vector2(2, 2), Vector2(4, 4)), sc, true)
 			draw_rect(Rect2(center + Vector2(13, -6), Vector2(4, 4)), P8.RED, true)
 
-		"invaders":
+		"astrointruders":
 			# Original Pico Arcade Swept-Wing Plasma Mantis + laser bolt
 			var mantis := [
 				"#.........#",
@@ -392,7 +392,7 @@ func _draw_icon(center: Vector2, col: Color) -> void:
 			draw_rect(Rect2(center.x + 13, center.y - 1, 1, 2), P8.BLACK, true)
 			draw_rect(Rect2(center.x + 17, center.y - 1, 1, 2), P8.BLACK, true)
 
-		"barrelrun":
+		"roborampage":
 			# Sloped red girder + blue ladder + rolling brown barrel + mini jumper
 			draw_rect(Rect2(center.x - 18, center.y + 5, 36, 4), P8.RED, true)
 			draw_rect(Rect2(center.x - 18, center.y + 5, 36, 1), P8.PINK, true)

@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Launches Pico Arcade briefly (windowed, GPU-rendered) to regenerate all
-    marketing screenshots in marketing/screenshots/ from hub/arcade_hub.gd CATALOG.
+    marketing screenshots in marketing/screenshots/ from ArcadeCatalog.ENTRIES.
 #>
 param(
     [string]$GodotExe = (Join-Path $env:LOCALAPPDATA "Programs\Godot\Godot_v4.7.2-stable_win64.exe")

@@ -7,6 +7,11 @@ const P8 := preload("res://shared/pico8.gd")
 const CRT_SHADER := preload("res://shared/crt.gdshader")
 const CRT_WEB_SHADER := preload("res://shared/crt_web.gdshader")
 const SAVE_PATH := "user://arcade_save.json"
+const STEAM_APP_ID := 5835070
+const STEAM_ACHIEVEMENT_PLAY_ALL_GAMES := "PLAY_ALL_GAMES"
+const STEAM_ACHIEVEMENT_SDK_TEST := "STEAM_SDK_TEST"
+const STEAM_API_INIT_RESULT_OK := 0
+const STEAM_RESULT_OK := 1
 const MAX_PROFILES := 3
 const MAX_TOP_SCORES := 3
 const SFX_STEPS := [100, 75, 50, 25, 0]
@@ -81,6 +86,12 @@ var _hub_btn: Button
 var _stick_dir := 0
 var _audio: ArcadeAudio
 var _demos: DemoManager
+var _steam_api: Object
+var _steam_initialized := false
+var _steam_play_all_games_synced := false
+var _steam_sdk_test_synced := false
+var _steam_grant_confirmation := false
+var _steam_reset_confirmation := false
 var _last_game_id := ""
 var _playtime_gid := ""
 var _playtime_accum := 0.0
@@ -124,6 +135,7 @@ func _ready() -> void:
 	_apply_audio_settings()
 	_apply_display_settings()
 	_build_crt_overlay()
+	_initialize_steam()
 
 
 func play_ui(kind: String) -> void:
@@ -234,6 +246,250 @@ func mark_game_played(game_id: String) -> void:
 		played.append(game_id)
 		profile["played"] = played
 		_write_save_data()
+	_try_unlock_play_all_games()
+
+
+func has_played_all_games() -> bool:
+	var playable_ids := ArcadeCatalog.get_playable_ids()
+	if playable_ids.is_empty():
+		return false
+
+	for profile_value in _save_data["profiles"]:
+		if not profile_value is Dictionary:
+			continue
+		var played: Variant = profile_value.get("played", [])
+		if not played is Array:
+			continue
+		var profile_has_played_all := true
+		for game_id in playable_ids:
+			if not played.has(game_id):
+				profile_has_played_all = false
+				break
+		if profile_has_played_all:
+			return true
+	return false
+
+
+func _initialize_steam() -> void:
+	if not Engine.has_singleton("Steam"):
+		_steam_debug("GodotSteam extension is unavailable; Steam features are disabled")
+		return
+
+	_steam_api = Engine.get_singleton("Steam")
+	_steam_debug("GodotSteam %s detected" % _steam_api.call("get_godotsteam_version"))
+	if not bool(_steam_api.call("isSteamRunning")):
+		_steam_debug("Steam client is not running; achievements are unavailable")
+		_steam_api = null
+		return
+
+	_steam_debug("Initializing Steamworks for app %d" % STEAM_APP_ID)
+	var response_value: Variant = _steam_api.call("steamInitEx", STEAM_APP_ID, true)
+	if not response_value is Dictionary:
+		push_warning("Steamworks initialization returned an invalid response")
+		_steam_debug("steamInitEx returned a non-dictionary response")
+		_steam_api = null
+		return
+
+	var response: Dictionary = response_value
+	var status := int(response.get("status", -1))
+	if status != STEAM_API_INIT_RESULT_OK:
+		var details := str(response.get("verbal", "No details"))
+		push_warning("Steamworks initialization failed (%d): %s" % [status, details])
+		_steam_debug("steamInitEx failed: status=%d details=%s" % [status, details])
+		_steam_api = null
+		return
+
+	_steam_initialized = true
+	_steam_debug("Steamworks initialized successfully for app %d" % STEAM_APP_ID)
+	if not _steam_api.has_signal("user_stats_stored"):
+		push_warning("GodotSteam does not expose the user_stats_stored callback")
+	elif _steam_api.connect("user_stats_stored", _on_steam_user_stats_stored) != OK:
+		push_warning("Could not connect to the Steam user_stats_stored callback")
+	else:
+		_steam_debug("Connected to user_stats_stored callback")
+	_try_unlock_steam_sdk_test()
+	_try_unlock_play_all_games()
+
+
+func _try_unlock_play_all_games() -> void:
+	if not _steam_initialized or _steam_play_all_games_synced or not has_played_all_games():
+		return
+
+	_steam_play_all_games_synced = _try_unlock_steam_achievement(STEAM_ACHIEVEMENT_PLAY_ALL_GAMES)
+
+
+func _try_unlock_steam_sdk_test() -> void:
+	if not OS.is_debug_build() or not _steam_initialized or _steam_sdk_test_synced:
+		return
+
+	_steam_sdk_test_synced = _try_unlock_steam_achievement(STEAM_ACHIEVEMENT_SDK_TEST)
+
+
+func _try_unlock_steam_achievement(achievement_id: String) -> bool:
+	_steam_debug("Checking achievement %s" % achievement_id)
+	var achievement_value: Variant = _steam_api.call("getAchievement", achievement_id)
+	if not achievement_value is Dictionary:
+		push_warning("Steam returned an invalid response for achievement %s" % achievement_id)
+		_steam_debug("getAchievement returned an invalid response for %s" % achievement_id)
+		return false
+
+	var achievement: Dictionary = achievement_value
+	if not bool(achievement.get("ret", false)):
+		push_warning("Steam achievement %s is unavailable; verify its API name, published settings, and app access" % achievement_id)
+		_steam_debug("Steam does not recognize %s; verify the API name and publish the app's Stats & Achievements settings" % achievement_id)
+		return false
+
+	if bool(achievement.get("achieved", false)):
+		_steam_debug("Achievement %s is already unlocked" % achievement_id)
+	else:
+		if not bool(_steam_api.call("setAchievement", achievement_id)):
+			push_warning("Steam failed to set achievement %s" % achievement_id)
+			_steam_debug("setAchievement failed for %s" % achievement_id)
+			return false
+		_steam_debug("setAchievement accepted for %s" % achievement_id)
+
+	if not bool(_steam_api.call("storeStats")):
+		push_warning("Steam failed to store achievement %s" % achievement_id)
+		_steam_debug("storeStats rejected the request for %s" % achievement_id)
+		return false
+	_steam_debug("storeStats request accepted for %s; waiting for Steam callback" % achievement_id)
+
+	return true
+
+
+func _on_steam_user_stats_stored(game_id: int, result: int) -> void:
+	_steam_debug("user_stats_stored callback: app_id=%d result=%d" % [game_id, result])
+	if result != STEAM_RESULT_OK:
+		push_warning("Steamworks failed to store stats for app %d (result %d)" % [game_id, result])
+
+
+func _steam_debug(message: String) -> void:
+	if OS.is_debug_build():
+		print("[Steamworks] %s" % message)
+
+
+func _request_steam_achievement_grant() -> void:
+	_steam_grant_confirmation = true
+	show_toast("CONFIRM TO GRANT ALL STEAM ACHIEVEMENTS", P8.RED, 3.0)
+	_open_debug_menu()
+
+
+func _cancel_steam_achievement_grant() -> void:
+	_steam_grant_confirmation = false
+	show_toast("STEAM ACHIEVEMENT GRANT CANCELLED", P8.YELLOW)
+	_open_debug_menu()
+
+
+func _request_steam_achievement_reset() -> void:
+	_steam_reset_confirmation = true
+	show_toast("CONFIRM TO RESET ALL STEAM ACHIEVEMENTS", P8.RED, 3.0)
+	_open_debug_menu()
+
+
+func _cancel_steam_achievement_reset() -> void:
+	_steam_reset_confirmation = false
+	show_toast("STEAM ACHIEVEMENT RESET CANCELLED", P8.YELLOW)
+	_open_debug_menu()
+
+
+func _grant_all_steam_achievements() -> void:
+	_steam_grant_confirmation = false
+	_run_bulk_steam_achievement_update(true)
+
+
+func _reset_all_steam_achievements() -> void:
+	_steam_reset_confirmation = false
+	_run_bulk_steam_achievement_update(false)
+
+
+func _run_bulk_steam_achievement_update(unlocked: bool) -> void:
+	if not OS.is_debug_build() or not _steam_initialized or _steam_api == null:
+		push_warning("Steam achievements can only be changed in a debug build with Steam initialized")
+		show_toast("STEAM ACHIEVEMENTS UNAVAILABLE", P8.RED)
+		_open_debug_menu()
+		return
+
+	var result := _apply_all_steam_achievements(unlocked)
+	var achievement_count := int(_steam_api.call("getNumAchievements"))
+	if achievement_count <= 0:
+		push_warning("Steam returned no achievements; verify published Stats & Achievements settings and app access")
+		_steam_debug("getNumAchievements returned %d" % achievement_count)
+		show_toast("NO STEAM ACHIEVEMENTS FOUND", P8.RED)
+		_open_debug_menu()
+		return
+
+	var changed_count := int(result.get("changed", 0))
+	var failed_ids: Array[String] = result.get("failures", [])
+	_steam_play_all_games_synced = true
+	_steam_sdk_test_synced = true
+	if changed_count > 0 and not bool(result.get("store_accepted", false)):
+		push_warning("Steam rejected the bulk achievement update")
+		_steam_debug("storeStats rejected the bulk achievement update")
+		show_toast("STEAM ACHIEVEMENT UPDATE FAILED", P8.RED)
+		_open_debug_menu()
+		return
+
+	if not failed_ids.is_empty():
+		push_warning("Steam could not update these achievements: %s" % ", ".join(PackedStringArray(failed_ids)))
+		show_toast("PARTIAL UPDATE - CHECK OUTPUT", P8.RED, 3.0)
+	elif changed_count == 0:
+		show_toast("ACHIEVEMENTS ALREADY %s" % ("UNLOCKED" if unlocked else "RESET"), P8.YELLOW, 3.0)
+	else:
+		var action := "GRANTING" if unlocked else "RESETTING"
+		show_toast("%s ALL ACHIEVEMENTS" % action, P8.YELLOW, 3.0)
+	_open_debug_menu()
+
+
+func _apply_all_steam_achievements(unlocked: bool) -> Dictionary:
+	var achievement_count := int(_steam_api.call("getNumAchievements"))
+	var changed_count := 0
+	var checked_count := 0
+	var failed_ids: Array[String] = []
+
+	for index in achievement_count:
+		var achievement_id := str(_steam_api.call("getAchievementName", index))
+		if achievement_id.is_empty():
+			failed_ids.append("INDEX_%d" % index)
+			continue
+
+		var achievement_value: Variant = _steam_api.call("getAchievement", achievement_id)
+		if not achievement_value is Dictionary:
+			failed_ids.append(achievement_id)
+			_steam_debug("getAchievement returned an invalid response for %s" % achievement_id)
+			continue
+
+		var achievement: Dictionary = achievement_value
+		if not bool(achievement.get("ret", false)):
+			failed_ids.append(achievement_id)
+			_steam_debug("Steam does not recognize achievement %s" % achievement_id)
+			continue
+
+		checked_count += 1
+		if bool(achievement.get("achieved", false)) == unlocked:
+			_steam_debug("Achievement %s is already %s" % [achievement_id, "unlocked" if unlocked else "reset"])
+			continue
+
+		var method_name := "setAchievement" if unlocked else "clearAchievement"
+		if bool(_steam_api.call(method_name, achievement_id)):
+			changed_count += 1
+			_steam_debug("%s accepted for %s" % [method_name, achievement_id])
+		else:
+			failed_ids.append(achievement_id)
+			_steam_debug("%s failed for %s" % [method_name, achievement_id])
+
+	var store_accepted := false
+	if changed_count > 0:
+		store_accepted = bool(_steam_api.call("storeStats"))
+		if store_accepted:
+			_steam_debug("storeStats accepted for %d achievement changes; waiting for Steam callback" % changed_count)
+
+	return {
+		"total": achievement_count,
+		"checked": checked_count,
+		"changed": changed_count,
+		"failures": failed_ids,
+		"store_accepted": store_accepted,
+	}
 
 
 func has_played_game(game_id: String) -> bool:
@@ -353,6 +609,7 @@ func _load_save_data() -> void:
 				if not parsed["settings"].has("fullscreen_configured"):
 					settings["fullscreen"] = true
 				_save_data["settings"] = settings
+			_migrate_saved_game_ids()
 			_write_save_data()
 			return
 
@@ -366,8 +623,52 @@ func _load_save_data() -> void:
 			if cfg.has_section_key("asteroids", "best_score"):
 				legacy_best = maxi(legacy_best, int(cfg.get_value("asteroids", "best_score", 0)))
 	if legacy_best > 0:
-		_save_data["leaderboards"]["asteroids"] = [{"initials": "ARC", "score": legacy_best}]
+		_save_data["leaderboards"]["spacerocks"] = [{"initials": "ARC", "score": legacy_best}]
 	_write_save_data()
+
+
+func _migrate_saved_game_ids() -> void:
+	for profile_value in _save_data["profiles"]:
+		if not profile_value is Dictionary:
+			continue
+		var profile: Dictionary = profile_value
+		var played_value: Variant = profile.get("played", [])
+		if played_value is Array:
+			var migrated_played: Array = []
+			for legacy_id in played_value:
+				var game_id := ArcadeCatalog.canonical_id(str(legacy_id))
+				if not migrated_played.has(game_id):
+					migrated_played.append(game_id)
+			profile["played"] = migrated_played
+
+		var playtime_value: Variant = profile.get("playtime", {})
+		if playtime_value is Dictionary:
+			var migrated_playtime: Dictionary = {}
+			for legacy_id in playtime_value:
+				var game_id := ArcadeCatalog.canonical_id(str(legacy_id))
+				migrated_playtime[game_id] = float(migrated_playtime.get(game_id, 0.0)) + float(playtime_value[legacy_id])
+			profile["playtime"] = migrated_playtime
+
+	var old_boards: Dictionary = _save_data["leaderboards"]
+	var migrated_boards: Dictionary = {}
+	for legacy_id in old_boards:
+		var game_id := ArcadeCatalog.canonical_id(str(legacy_id))
+		var entries: Variant = old_boards[legacy_id]
+		if not entries is Array:
+			continue
+		if not migrated_boards.has(game_id):
+			migrated_boards[game_id] = []
+		var merged: Array = migrated_boards[game_id]
+		for entry in entries:
+			if not merged.has(entry):
+				merged.append(entry)
+	for game_id in migrated_boards:
+		var entries: Array = migrated_boards[game_id]
+		entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return int(a.get("score", 0)) > int(b.get("score", 0))
+		)
+		migrated_boards[game_id] = entries.slice(0, 3)
+	_save_data["leaderboards"] = migrated_boards
 
 
 func _write_save_data() -> void:
@@ -1057,6 +1358,16 @@ func _open_debug_menu() -> void:
 		_add_debug_btn("RECORD 8s DEMO", func() -> void: start_demo_recording(gid))
 		if has_demo(gid):
 			_add_debug_btn("PLAY DEMO", func() -> void: start_demo_preview(gid))
+	if _steam_initialized:
+		if _steam_reset_confirmation:
+			_add_debug_btn("RESET ALL?", _reset_all_steam_achievements)
+			_add_debug_btn("CANCEL", _cancel_steam_achievement_reset)
+		elif _steam_grant_confirmation:
+			_add_debug_btn("GRANT ALL?", _grant_all_steam_achievements)
+			_add_debug_btn("CANCEL", _cancel_steam_achievement_grant)
+		else:
+			_add_debug_btn("GRANT ALL STEAM", _request_steam_achievement_grant)
+			_add_debug_btn("RESET ACHIEVEMENTS", _request_steam_achievement_reset)
 	_add_debug_btn("GAMEPAD TEST", _open_pad_tester)
 	_add_debug_btn("BACK", _close_debug_menu)
 
@@ -1078,6 +1389,8 @@ func _add_debug_btn(label: String, cb: Callable) -> void:
 
 func _close_debug_menu() -> void:
 	play_ui("back")
+	_steam_grant_confirmation = false
+	_steam_reset_confirmation = false
 	if _debug_panel != null:
 		_debug_panel.visible = false
 	_pause_panel.visible = true

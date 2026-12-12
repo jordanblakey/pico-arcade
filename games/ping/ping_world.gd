@@ -3,7 +3,7 @@ extends ArcadeWorld
 ## Strict 320x240 PICO-8 palette, C Major Pico-POKEY audio, 1P vs CPU (Easy/Normal/Hard) + 2P Local,
 ## curveball spin, timed Power Smash, rally scoring, and endless 1P set progression.
 
-const GAME_ID := "pong"
+const GAME_ID := "ping"
 
 const COURT_TOP := 28.0
 const COURT_BOT := 234.0

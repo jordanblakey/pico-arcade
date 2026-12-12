@@ -4,7 +4,7 @@ extends ArcadeWorld
 ## Stage 2+: Commander Tractor Beam capture & Dual Fighter rescue!
 ## Stage 3, 6, 9...: Challenging Stage (40 enemies, +10,000 PERFECT bonus!).
 
-const GAME_ID := "xalaga"
+const GAME_ID := "zalaxa"
 const PLAY_LEFT := 70.0
 const PLAY_RIGHT := 250.0
 const PLAY_W := 180.0

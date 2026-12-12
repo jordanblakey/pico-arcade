@@ -1,6 +1,6 @@
 extends SceneTree
 ## Automated screenshot generator for Pico Arcade marketing assets.
-## Dynamically discovers every playable cartridge from hub/arcade_hub.gd CATALOG
+## Dynamically discovers every playable cartridge from ArcadeCatalog.ENTRIES
 ## and saves PNG captures to marketing/screenshots/.
 ## Run via: .\marketing\capture.ps1 (windowed, NOT --headless, so the GPU renders).
 

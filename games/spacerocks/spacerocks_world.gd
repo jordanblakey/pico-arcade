@@ -10,7 +10,7 @@ const BULLET_SCENE := preload("res://games/spacerocks/bullet.tscn")
 const ASTEROID_SCENE := preload("res://games/spacerocks/rock.tscn")
 const UFO_SCRIPT := preload("res://games/spacerocks/ufo.gd")
 const PIXEL_BURST_SCRIPT := preload("res://shared/pixel_burst.gd")
-const GAME_ID := "asteroids"
+const GAME_ID := "spacerocks"
 const EXTRA_LIFE_STEP := 5000
 const VIEW_SIZE := Vector2(320.0, 240.0)
 

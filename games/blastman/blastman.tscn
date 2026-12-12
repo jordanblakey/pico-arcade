@@ -1,7 +1,0 @@
-[gd_scene load_steps=3 format=3]
-
-[ext_resource type="PackedScene" path="res://shared/arcade_cabinet.tscn" id="1_cab"]
-[ext_resource type="Script" path="res://games/blastman/blastman.gd" id="2_bm"]
-
-[node name="Fusefall" instance=ExtResource("1_cab")]
-script = ExtResource("2_bm")

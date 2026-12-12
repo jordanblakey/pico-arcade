@@ -1,8 +1,8 @@
 class_name RetroSFX
 extends Node
 ## Pico-POKEY Fantasy Sound Chip — synthesizes all Pico Arcade audio in memory.
-## Unified hardware constraints: 4 waveforms (square, pulse25, 5-bit metallic poly5,
-## 17-bit LFSR noise17), 60Hz register stepping, and 4-bit (16-level) volume quantization.
+## Uses square/pulse25 tones, stepped triangle harmony, LFSR poly5/noise17 timbres,
+## 60Hz register stepping, and 4-bit (16-level) volume quantization.
 
 const SAMPLE_RATE := 22050
 const TICK_HZ := 60.0

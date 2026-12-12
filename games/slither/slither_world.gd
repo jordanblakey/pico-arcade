@@ -6,7 +6,7 @@ signal game_over_triggered(score: int, best: int, rank: int)
 signal player_acted
 
 const SILKSCREEN_FONT := preload("res://shared/fonts/Silkscreen-Regular.ttf")
-const GAME_ID := "snake"
+const GAME_ID := "slither"
 
 # Authentic PICO-8 16-color subset (100% opaque, zero alpha blending)
 const P8_BLACK := Color("#000000")

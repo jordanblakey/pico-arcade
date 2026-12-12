@@ -15,28 +15,28 @@ if (-not (Test-Path -LiteralPath $ffmpeg)) {
 }
 
 $catalog = @(
-    "pong", "breakout", "snake", "tankduel", "invaders", "asteroids",
-    "moondrop", "pakku", "skyshield", "crawler", "toady", "xalaga",
-    "vortex", "starguard", "barrelrun", "linecut", "blastman", "tetromino"
+    "ping", "brickout", "slither", "tankduel", "astrointruders", "spacerocks",
+    "moondrop", "pakku", "skyshield", "crawler", "toady", "zalaxa",
+    "vortex", "starguard", "roborampage", "linecut", "fusefall", "tetromino"
 )
 $gameNames = @{
-    pong = "PING"
-    breakout = "BRICKOUT"
-    snake = "SLITHER"
+    ping = "PING"
+    brickout = "BRICKOUT"
+    slither = "SLITHER"
     tankduel = "TANK DUEL"
-    invaders = "ASTRO INTRUDERS"
-    asteroids = "SPACE ROCKS"
+    astrointruders = "ASTRO INTRUDERS"
+    spacerocks = "SPACE ROCKS"
     moondrop = "MOON DROP"
     pakku = "PAKKU"
     skyshield = "SKY SHIELD"
     crawler = "CRAWLER"
     toady = "TOADY"
-    xalaga = "ZALAXA"
+    zalaxa = "ZALAXA"
     vortex = "VORTEX"
     starguard = "STAR GUARD"
-    barrelrun = "ROBO RAMPAGE"
+    roborampage = "ROBO RAMPAGE"
     linecut = "LINE CUT"
-    blastman = "FUSEFALL"
+    fusefall = "FUSEFALL"
     tetromino = "TETROMINO"
 }
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("pico_arcade_supercut_" + [guid]::NewGuid().ToString("N"))
