@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="marketing/artwork/itch_cover.jpeg" alt="Pico Arcade Cover" width="540" />
+  <img src="./marketing/artwork/itch_cover.png" alt="Pico Arcade Cover" width="540" />
 </p>
 
 # Pico Arcade
