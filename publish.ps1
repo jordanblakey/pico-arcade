@@ -30,7 +30,7 @@ if ($SteamOnly) {
     if ([string]::IsNullOrWhiteSpace($SteamCmd)) {
         $steamCmdCandidates = @(
             (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages\Valve.SteamCMD_Microsoft.Winget.Source_8wekyb3d8bbwe\steamcmd.exe"),
-            "C:\steamworks_sdk\tools\ContentBuilder\builder\steamcmd.exe"
+            (Join-Path $PSScriptRoot "tools\steamworks_sdk\sdk\tools\ContentBuilder\builder\steamcmd.exe")
         )
         $SteamCmd = $steamCmdCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
     }

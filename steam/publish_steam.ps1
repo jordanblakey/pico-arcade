@@ -8,7 +8,7 @@
 #>
 param(
     [string]$GodotExe = (Join-Path $env:LOCALAPPDATA "Programs\Godot\Godot_v4.7.2-stable_win64.exe"),
-    [string]$SteamCmd = "C:\steamworks_sdk\tools\ContentBuilder\builder\steamcmd.exe",
+    [string]$SteamCmd = (Join-Path $PSScriptRoot "..\tools\steamworks_sdk\sdk\tools\ContentBuilder\builder\steamcmd.exe"),
     [string]$SteamUser = $env:STEAM_USERNAME
 )
 

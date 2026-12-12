@@ -8,7 +8,7 @@ Use a Steamworks upload account with permission for this app. Keep the account c
 
 Export the Windows build from Godot, then run SteamPipe locally with the app and depot VDF files in this directory. Complete Steam Guard on the trusted local machine when SteamCMD requests it.
 
-The Windows GodotSteam 4.24 GDExtension (source commit `bc2a881`) is built against Steamworks SDK 1.65 for Godot 4.7.2. Keep the full SDK outside the repository (the local build uses `C:\steamworks_sdk`); only the extension binaries and Steam API runtime DLL belong in the project. `ArcadeManager` initializes Steam only when the extension is present and the Steam client is running, so offline and Web play remain available.
+The Windows GodotSteam 4.24 GDExtension (source commit `bc2a881`) is built against Steamworks SDK 1.65 for Godot 4.7.2. The local SDK copy is in `tools/steamworks_sdk/sdk`; the GodotSteam source is in `tools/godotsteam_source_4.24`. Both are ignored by Git. Only the extension binaries and Steam API runtime DLL belong in the project. `ArcadeManager` initializes Steam only when the extension is present and the Steam client is running, so offline and Web play remain available.
 
 The first achievement uses the Steamworks API name `PLAY_ALL_GAMES`. Create and publish that achievement under the app's **Stats & Achievements** settings before testing it. Steam unlocks it once one local profile has launched every playable catalog entry.
 

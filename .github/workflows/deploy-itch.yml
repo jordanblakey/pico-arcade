@@ -6,10 +6,11 @@ on:
     paths-ignore:
       - "README.md"
       - "publish.ps1"
+  pull_request:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-itch
+  group: deploy-itch-${{ github.event_name == 'pull_request' && github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -59,10 +60,12 @@ jobs:
           ~/.local/bin/godot --headless --path . --script res://tools/validate_catalog.gd
           ~/.local/bin/godot --headless --path . --script res://tools/integration_smoke.gd
           ~/.local/bin/godot --headless --path . --script res://tools/save_smoke.gd
+          ~/.local/bin/godot --headless --path . --script res://tools/achievement_bulk_smoke.gd
           ~/.local/bin/godot --headless --export-release "Web"
           ~/.local/bin/godot --headless --export-release "Windows Desktop"
 
       - name: Install itch.io butler
+        if: github.event_name != 'pull_request'
         run: |
           curl -fL "https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default" -o /tmp/butler.zip
           unzip -q /tmp/butler.zip -d /tmp/butler
@@ -70,8 +73,60 @@ jobs:
           /tmp/butler/butler -V
 
       - name: Push builds to itch.io
+        if: github.event_name != 'pull_request'
         env:
           BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
         run: |
           /tmp/butler/butler push builds/web "${ITCH_TARGET}:html5"
           /tmp/butler/butler push builds/windows "${ITCH_TARGET}:windows"
+
+  windows-smoke:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot and export templates
+        shell: pwsh
+        run: |
+          $godotDir = Join-Path $env:RUNNER_TEMP "godot"
+          New-Item -ItemType Directory -Force -Path $godotDir | Out-Null
+          $godotZip = Join-Path $godotDir "godot.zip"
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_RELEASE }}/Godot_v${{ env.GODOT_RELEASE }}_win64.exe.zip" -OutFile $godotZip
+          Expand-Archive -LiteralPath $godotZip -DestinationPath $godotDir
+
+          $templatesZip = Join-Path $godotDir "templates.zip"
+          Invoke-WebRequest "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_RELEASE }}/Godot_v${{ env.GODOT_RELEASE }}_export_templates.tpz" -OutFile $templatesZip
+          $templatesArchiveDir = Join-Path $godotDir "templates-archive"
+          Expand-Archive -LiteralPath $templatesZip -DestinationPath $templatesArchiveDir
+          $templatesDir = Join-Path $env:APPDATA "Godot\export_templates\${{ env.GODOT_TEMPLATES_DIR }}"
+          New-Item -ItemType Directory -Force -Path $templatesDir | Out-Null
+          Copy-Item (Join-Path $templatesArchiveDir "templates\*") $templatesDir -Recurse -Force
+
+          "GODOT_EXE=$(Join-Path $godotDir 'Godot_v${{ env.GODOT_RELEASE }}_win64.exe')" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Run Godot smoke tests and export Windows build
+        shell: pwsh
+        run: |
+          & $env:GODOT_EXE --headless --path . --editor --quit
+          if ($LASTEXITCODE -ne 0) { throw "Godot project validation failed." }
+
+          $tests = @(
+            "validate_catalog.gd",
+            "integration_smoke.gd",
+            "save_smoke.gd",
+            "achievement_bulk_smoke.gd",
+            "steam_extension_smoke.gd"
+          )
+          foreach ($test in $tests) {
+            & $env:GODOT_EXE --headless --path . --script "res://tools/$test"
+            if ($LASTEXITCODE -ne 0) { throw "Smoke test failed: $test" }
+          }
+
+          New-Item -ItemType Directory -Force -Path "builds\windows" | Out-Null
+          & $env:GODOT_EXE --headless --path . --export-release "Windows Desktop" "builds\windows\PicoArcade.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Windows export failed." }
+
+          & .\tools\steam_build_smoke.ps1 -BuildExe .\builds\windows\PicoArcade.exe
+          if ($LASTEXITCODE -ne 0) { throw "Windows export smoke test failed." }

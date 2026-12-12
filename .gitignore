@@ -3,6 +3,8 @@
 /android/
 /builds/
 /steam/output/
+/tools/godotsteam_source_4.24/
+/tools/steamworks_sdk/
 .vscode/
 *.tmp
 
